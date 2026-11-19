@@ -1,0 +1,505 @@
+
+:root {
+    --primary: #3157D5;
+    --primary-dark: #2443AD;
+    --dark: #17181C;
+    --muted: #777D8A;
+    --background: #F7F8FC;
+    --border: #E5E7ED;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "DM Sans", sans-serif;
+    color: var(--dark);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Manrope", sans-serif;
+    font-weight: 800;
+}
+
+a {
+    text-decoration: none;
+}
+
+.navbar-brand {
+    font-family: "Manrope", sans-serif;
+    font-size: 1.5rem;
+    color: var(--dark);
+}
+
+.navbar-brand span {
+    color: var(--primary);
+}
+
+.nav-link {
+    color: #555B68;
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+.btn-primary-custom {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-primary-custom:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: white;
+}
+
+.btn-outline-dark {
+    border-radius: 8px;
+}
+
+.hero-section {
+    background: var(--background);
+    padding: 100px 0;
+}
+
+.section-label {
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.15;
+    letter-spacing: -2px;
+}
+
+.hero-title span {
+    color: var(--primary);
+}
+
+.hero-description {
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    max-width: 520px;
+}
+
+.hero-stat h4 {
+    font-size: 1rem;
+    margin-bottom: 5px;
+}
+
+.hero-stat p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.hero-visual {
+    padding: 30px;
+    background: #E6EBFC;
+    border-radius: 24px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(30, 45, 90, 0.08);
+}
+
+.profile-placeholder {
+    width: 42px;
+    height: 42px;
+    background: #E6EBFC;
+    color: var(--primary);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+.progress-card {
+    padding: 20px;
+    background: var(--background);
+    border-radius: 12px;
+}
+
+.progress {
+    height: 8px;
+    background: #DCE2F5;
+}
+
+.progress-bar {
+    background: var(--primary);
+}
+
+.mini-card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.mini-icon {
+    display: block;
+    color: var(--primary);
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.mini-card h6 {
+    font-size: 0.95rem;
+    margin-bottom: 5px;
+}
+
+.mini-card small {
+    color: var(--muted);
+}
+
+.section-padding {
+    padding: 100px 0;
+}
+
+.section-heading {
+    max-width: 650px;
+    margin: auto;
+}
+
+.section-heading h2,
+.section-title {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    margin-top: 15px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+.feature-card {
+    height: 100%;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: 0.2s ease;
+}
+
+.feature-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+}
+
+.feature-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    background: #E9EDFC;
+    color: var(--primary);
+    font-weight: 800;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.feature-card h5 {
+    font-size: 1.05rem;
+}
+
+.feature-card p,
+.step-card p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin: 10px 0 0;
+}
+
+.about-section {
+    background: var(--background);
+}
+
+.about-visual {
+    background: #DDE5FC;
+    padding: 35px;
+    border-radius: 20px;
+}
+
+.about-box {
+    background: white;
+    padding: 45px 35px;
+    border-radius: 14px;
+}
+
+.about-box h3 {
+    font-size: 2rem;
+    line-height: 1.3;
+    margin: 20px 0;
+}
+
+.about-box p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.step-card {
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    height: 100%;
+}
+
+.step-card span {
+    display: inline-block;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+}
+
+.step-card h5 {
+    font-size: 1.1rem;
+}
+
+.cta-section {
+    padding: 80px 20px;
+    background: var(--primary);
+    color: white;
+}
+
+.cta-section h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.cta-section p {
+    color: #E1E7FF;
+    margin: 15px 0 25px;
+}
+
+.footer {
+    padding: 35px 0;
+    border-top: 1px solid var(--border);
+}
+
+.footer .navbar-brand span {
+    color: var(--primary);
+}
+
+/* Authentication pages */
+
+.auth-body {
+    min-height: 100vh;
+    background: white;
+}
+
+.auth-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.auth-visual {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 55px;
+    background: var(--primary);
+    color: white;
+}
+
+.auth-visual .navbar-brand span {
+    color: #DCE4FF;
+}
+
+.auth-visual .section-label {
+    color: #DCE4FF;
+}
+
+.auth-visual-content {
+    max-width: 500px;
+    margin: auto;
+}
+
+.auth-visual-content h1 {
+    font-size: clamp(2.3rem, 4vw, 3.5rem);
+    line-height: 1.2;
+    margin: 20px 0;
+}
+
+.auth-visual-content p,
+.auth-visual-footer {
+    color: #E0E6FF;
+    line-height: 1.8;
+}
+
+.auth-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 25px;
+}
+
+.auth-form-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-form-wrapper h2 {
+    font-size: 2rem;
+}
+
+.back-link {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.back-link:hover,
+.small-link {
+    color: var(--primary);
+}
+
+.small-link {
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 48px;
+    border-color: var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.1);
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .form-control {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.form-check-label {
+    font-size: 0.85rem;
+    color: #555B68;
+}
+
+.form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.password-strength {
+    height: 5px;
+    background: #E9EAF0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.password-strength div {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    transition: 0.2s;
+}
+
+.form-message {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.form-message.success {
+    color: #198754;
+}
+
+.form-message.error {
+    color: #DC3545;
+}
+
+@media (max-width: 991px) {
+    .hero-section {
+        padding: 70px 0;
+    }
+
+    .auth-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visual {
+        min-height: 300px;
+        padding: 35px;
+    }
+
+    .auth-visual-content {
+        margin: 60px 0 30px;
+    }
+
+    .auth-visual-footer {
+        margin-bottom: 0;
+    }
+
+    .auth-content {
+        padding: 45px 25px;
+    }
+}
+
+@media (max-width: 576px) {
+    .section-padding {
+        padding: 70px 0;
+    }
+
+    .hero-visual {
+        padding: 15px;
+    }
+
+    .dashboard-card {
+        padding: 18px;
+    }
+
+    .about-visual {
+        padding: 15px;
+    }
+
+    .about-box {
+        padding: 30px 22px;
+    }
+
+    .auth-visual {
+        min-height: 270px;
+        padding: 25px;
+    }
+
+    .auth-visual-content h1 {
+        font-size: 2rem;
+    }
+}
