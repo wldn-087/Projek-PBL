@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#295cd1">
+  <title>Daftar | SiapLulus</title>
+  <link rel="icon" type="image/png" href="assets/Icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body>
+  <div class="auth-shell register-page">
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="form-title">
+        <a class="brand mobile-brand" href="index.html">
+          <img class="brand-logo" src="assets/Icon.png" alt="">
+          <span>SiapLulus</span>
+        </a>
+        <header class="form-heading">
+          <h2 id="form-title">Buat akun SiapLulus</h2>
+          <p>Isi data berikut untuk memulai perjalanan belajarmu.</p>
+        </header>
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+        <form id="auth-form" class="form-stack">
+          <div class="field">
+            <label for="fullname">Nama lengkap</label>
+            <input id="fullname" name="fullname" type="text" placeholder="Masukkan nama lengkap" autocomplete="name" required minlength="2">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="level">Jenjang pendidikan</label>
+            <select id="level" name="level" required>
+              <option value="" disabled selected>Pilih jenjang pendidikan</option>
+              <option value="smp">SMP</option>
+              <option value="sma">SMA / MA</option>
+              <option value="smk">SMK</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="password">Kata sandi</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password" required minlength="8">
+              <button class="show-password" type="button" data-toggle="password" aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+            <div class="password-strength" aria-hidden="true"><span id="strength-bar"></span></div>
+          </div>
+          <div class="field">
+            <label for="confirm-password">Konfirmasi kata sandi</label>
+            <div class="input-wrap">
+              <input id="confirm-password" name="confirm-password" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password" required minlength="8">
+              <button class="show-password" type="button" data-toggle="confirm-password" aria-label="Tampilkan konfirmasi kata sandi">Lihat</button>
+            </div>
+          </div>
+          <label class="check-label agreement">
+            <input id="agree" name="agree" type="checkbox" required>
+            <span>Saya menyetujui ketentuan penggunaan dan kebijakan privasi.</span>
+          </label>
+          <button class="primary-btn" type="submit">Buat akun</button>
+        </form>
+        <p class="switch-auth">Sudah punya akun? <a href="login.html">Login</a></p>
+        <p class="terms">Form pendaftaran belum terhubung ke server. Data akun tidak dikirim atau disimpan.</p>
+      </section>
+    </main>
+  </div>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>

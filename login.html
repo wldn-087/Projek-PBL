@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#295cd1">
+  <title>Login | SiapLulus</title>
+  <link rel="icon" type="image/png" href="assets/Icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body>
+  <div class="auth-shell login-page">
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="form-title">
+        <a class="brand mobile-brand" href="index.html">
+          <img class="brand-logo" src="assets/Icon.png" alt="">
+          <span>SiapLulus</span>
+        </a>
+        <header class="form-heading">
+          <h2 id="form-title">Selamat datang kembali!</h2>
+          <p>Masuk untuk melanjutkan perjalanan belajarmu.</p>
+        </header>
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+        <form id="auth-form" class="form-stack">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="password">Kata sandi</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required minlength="8">
+              <button class="show-password" type="button" data-toggle="password" aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="check-label"><input type="checkbox" name="remember"> Ingat saya</label>
+            <button class="small-link" type="button" id="forgot-link">Lupa kata sandi?</button>
+          </div>
+          <button class="primary-btn" type="submit">Masuk</button>
+        </form>
+        <p class="switch-auth">Belum punya akun? <a href="register.html">Daftar sekarang</a></p>
+        <p class="terms">Form login belum terhubung ke server. Data tidak dikirim atau disimpan.</p>
+      </section>
+    </main>
+  </div>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>
