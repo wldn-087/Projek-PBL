@@ -18,7 +18,7 @@ body {
   font-family: "DM Sans", sans-serif;
 }
 
-.su-nav {
+.app-nav {
   min-height: 72px;
   border-bottom: 1px solid var(--line);
   background: #fff;
@@ -37,39 +37,39 @@ body {
 .brand img { object-fit: contain; }
 .brand:hover { color: var(--ink); }
 
-.su-nav .nav-link {
+.app-nav .nav-link {
   padding: 10px 12px;
   color: var(--muted);
 }
 
-.su-nav .nav-link:hover { color: var(--blue); }
+.app-nav .nav-link:hover { color: var(--blue); }
 
-.btn-su,
-.btn-su-outline {
+.btn-app,
+.btn-app-outline {
   padding: 9px 18px;
   border-radius: 8px;
   font-weight: 600;
 }
 
-.btn-su {
+.btn-app {
   border-color: var(--blue);
   color: #fff;
   background: var(--blue);
 }
 
-.btn-su:hover {
+.btn-app:hover {
   border-color: var(--blue-dark);
   color: #fff;
   background: var(--blue-dark);
 }
 
-.btn-su-outline {
+.btn-app-outline {
   border: 1px solid var(--line);
   color: var(--blue);
   background: #fff;
 }
 
-.btn-su-outline:hover {
+.btn-app-outline:hover {
   border-color: var(--blue);
   color: var(--blue-dark);
   background: var(--light);
@@ -194,7 +194,7 @@ body {
 .footer-content p { margin: 0; color: var(--muted); }
 
 @media (max-width: 991.98px) {
-  .su-nav .navbar-collapse { padding: 12px 0; }
+  .app-nav .navbar-collapse { padding: 12px 0; }
   .nav-actions { padding-top: 8px; }
 }
 

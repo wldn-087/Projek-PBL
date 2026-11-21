@@ -20,7 +20,7 @@
   ];
 
   function icon(id) {
-    return '<i class="su-icon bi ' + ICON[id] + '" aria-hidden="true"></i>';
+    return '<i class="app-icon bi ' + ICON[id] + '" aria-hidden="true"></i>';
   }
 
   function link(item, active, className, text) {
@@ -29,28 +29,28 @@
     attrs += ' href="' + (item.ready ? item.href : "#") + '"';
     if (isActive) attrs += ' aria-current="page"';
     if (!item.ready) attrs += ' aria-disabled="true" title="Segera hadir"';
-    return "<a " + attrs + ">" + icon(item.id) + '<span class="su-label">' + text + "</span></a>";
+    return "<a " + attrs + ">" + icon(item.id) + '<span class="app-label">' + text + "</span></a>";
   }
 
   function build(active) {
     var sidebarLinks = ITEMS.map(function (item) {
-      return link(item, active, "su-link", item.label);
+      return link(item, active, "app-link", item.label);
     }).join("");
     var bottomLinks = ITEMS.map(function (item) {
-      return link(item, active, "su-tab", item.short || item.label);
+      return link(item, active, "app-tab", item.short || item.label);
     }).join("");
 
-    return '<aside class="su-sidebar" aria-label="Menu siswa">' +
-      '<a class="su-brand" href="dashboard.html" aria-label="SiapLulus, ke dashboard">' +
-        '<img class="su-brand-mark" src="../assets/Icon.png" alt="" aria-hidden="true"><span>SiapLulus</span></a>' +
-      '<p class="su-nav-label">MENU UTAMA</p>' +
-      '<nav class="su-links" aria-label="Navigasi utama">' + sidebarLinks + "</nav>" +
-      '<div class="su-bottom">' +
-        '<a class="su-logout" href="../login.html" aria-label="Keluar dari SiapLulus">' +
+    return '<aside class="app-sidebar" aria-label="Menu siswa">' +
+      '<a class="app-brand" href="dashboard.html" aria-label="SiapLulus, ke dashboard">' +
+        '<img class="app-brand-mark" src="../assets/Icon.png" alt="" aria-hidden="true"><span>SiapLulus</span></a>' +
+      '<p class="app-nav-label">MENU UTAMA</p>' +
+      '<nav class="app-links" aria-label="Navigasi utama">' + sidebarLinks + "</nav>" +
+      '<div class="app-bottom">' +
+        '<a class="app-logout" href="../login.html" aria-label="Keluar dari SiapLulus">' +
           icon("logout") + "<span>Keluar</span></a>" +
       "</div>" +
       "</aside>" +
-      '<nav class="su-tabs" aria-label="Menu siswa">' + bottomLinks + "</nav>";
+      '<nav class="app-tabs" aria-label="Menu siswa">' + bottomLinks + "</nav>";
   }
 
   function escapeHTML(value) {
@@ -68,19 +68,19 @@
     var initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "S";
 
-    return '<header class="su-topbar">' +
-      '<div class="su-crumb">SiapLulus <span>/</span> <strong>' + escapeHTML(title) + "</strong></div>" +
-      '<div class="su-top-right">' +
-        '<span class="su-avatar" aria-hidden="true">' + escapeHTML(initials) + "</span>" +
-        '<span class="su-user-name" title="' + escapeHTML(fullName) + '">' + escapeHTML(fullName) + "</span>" +
-        '<div class="su-user-menu">' +
-          '<button class="su-user-menu-toggle" type="button" aria-label="Menu akun" aria-expanded="false" aria-controls="su-user-dropdown">' +
-            '<span class="su-mobile-avatar" aria-hidden="true">' + escapeHTML(initials) + "</span>" +
-            '<i class="su-dropdown-chevron bi bi-chevron-down" aria-hidden="true"></i>' +
+    return '<header class="app-topbar">' +
+      '<div class="app-crumb">SiapLulus <span>/</span> <strong>' + escapeHTML(title) + "</strong></div>" +
+      '<div class="app-top-right">' +
+        '<span class="app-avatar" aria-hidden="true">' + escapeHTML(initials) + "</span>" +
+        '<span class="app-user-name" title="' + escapeHTML(fullName) + '">' + escapeHTML(fullName) + "</span>" +
+        '<div class="app-user-menu">' +
+          '<button class="app-user-menu-toggle" type="button" aria-label="Menu akun" aria-expanded="false" aria-controls="app-user-dropdown">' +
+            '<span class="app-mobile-avatar" aria-hidden="true">' + escapeHTML(initials) + "</span>" +
+            '<i class="app-dropdown-chevron bi bi-chevron-down" aria-hidden="true"></i>' +
           "</button>" +
-          '<div class="su-user-dropdown" id="su-user-dropdown" role="menu">' +
-            '<span class="su-dropdown-name">' + escapeHTML(fullName) + "</span>" +
-            '<a class="su-dropdown-logout" href="../login.html" role="menuitem">' + icon("logout") + "<span>Keluar</span></a>" +
+          '<div class="app-user-dropdown" id="app-user-dropdown" role="menu">' +
+            '<span class="app-dropdown-name">' + escapeHTML(fullName) + "</span>" +
+            '<a class="app-dropdown-logout" href="../login.html" role="menuitem">' + icon("logout") + "<span>Keluar</span></a>" +
           "</div>" +
         "</div>" +
       "</div>" +
@@ -107,23 +107,23 @@
     var linkElement = event.target.closest && event.target.closest("a.is-soon");
     if (linkElement) event.preventDefault();
 
-    var toggle = event.target.closest && event.target.closest(".su-user-menu-toggle");
-    var menu = document.querySelector(".su-user-menu");
+    var toggle = event.target.closest && event.target.closest(".app-user-menu-toggle");
+    var menu = document.querySelector(".app-user-menu");
     if (toggle && menu) {
       event.stopPropagation();
       var open = menu.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     } else if (menu) {
       menu.classList.remove("open");
-      var activeToggle = menu.querySelector(".su-user-menu-toggle");
+      var activeToggle = menu.querySelector(".app-user-menu-toggle");
       if (activeToggle) activeToggle.setAttribute("aria-expanded", "false");
     }
   });
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
-      var menu = document.querySelector(".su-user-menu");
-      var toggle = menu && menu.querySelector(".su-user-menu-toggle");
+      var menu = document.querySelector(".app-user-menu");
+      var toggle = menu && menu.querySelector(".app-user-menu-toggle");
       if (menu) menu.classList.remove("open");
       if (toggle) {
         toggle.setAttribute("aria-expanded", "false");
