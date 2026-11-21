@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "id": "q-persamaan-linear",
+      "topicId": "persamaan-linear",
+      "prompt": "Jika x + y = 10 dan x - y = 2, pasangan nilai x dan y adalah ...",
+      "options": [
+        { "id": "a", "text": "x = 6 dan y = 4" },
+        { "id": "b", "text": "x = 4 dan y = 6" },
+        { "id": "c", "text": "x = 5 dan y = 5" },
+        { "id": "d", "text": "x = 8 dan y = 2" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Jumlahkan kedua persamaan: 2x = 12, sehingga x = 6. Substitusikan ke x + y = 10, maka y = 4."
+    },
+    {
+      "id": "q-operasi-aljabar",
+      "topicId": "operasi-bentuk-aljabar",
+      "prompt": "Bentuk sederhana dari 3x + 2x - 4 adalah ...",
+      "options": [
+        { "id": "a", "text": "5x - 4" },
+        { "id": "b", "text": "5x + 4" },
+        { "id": "c", "text": "6x - 4" },
+        { "id": "d", "text": "x - 4" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Suku 3x dan 2x sejenis, sehingga koefisiennya dijumlahkan: 3x + 2x = 5x. Konstanta -4 tetap."
+    },
+    {
+      "id": "q-pythagoras",
+      "topicId": "teorema-pythagoras",
+      "prompt": "Segitiga siku-siku memiliki sisi tegak 6 cm dan 8 cm. Panjang sisi miringnya adalah ...",
+      "options": [
+        { "id": "a", "text": "9 cm" },
+        { "id": "b", "text": "10 cm" },
+        { "id": "c", "text": "12 cm" },
+        { "id": "d", "text": "14 cm" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Gunakan c² = 6² + 8² = 36 + 64 = 100. Jadi c = 10 cm."
+    },
+    {
+      "id": "q-luas-bangun-datar",
+      "topicId": "luas-bangun-datar",
+      "prompt": "Sebuah persegi panjang memiliki panjang 8 cm dan lebar 5 cm. Luasnya adalah ...",
+      "options": [
+        { "id": "a", "text": "13 cm²" },
+        { "id": "b", "text": "26 cm²" },
+        { "id": "c", "text": "40 cm²" },
+        { "id": "d", "text": "80 cm²" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Luas persegi panjang = panjang × lebar = 8 × 5 = 40 cm²."
+    },
+    {
+      "id": "q-tata-surya",
+      "topicId": "tata-surya",
+      "prompt": "Benda langit yang menjadi pusat tata surya adalah ...",
+      "options": [
+        { "id": "a", "text": "Bumi" },
+        { "id": "b", "text": "Bulan" },
+        { "id": "c", "text": "Matahari" },
+        { "id": "d", "text": "Jupiter" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Matahari merupakan bintang yang menjadi pusat tata surya. Planet dan benda langit lain mengitarinya."
+    },
+    {
+      "id": "q-rotasi-bumi",
+      "topicId": "rotasi-dan-revolusi-bumi",
+      "prompt": "Peristiwa yang terutama terjadi akibat rotasi Bumi adalah ...",
+      "options": [
+        { "id": "a", "text": "Pergantian siang dan malam" },
+        { "id": "b", "text": "Perubahan bentuk Bulan" },
+        { "id": "c", "text": "Gerhana Matahari setiap hari" },
+        { "id": "d", "text": "Perubahan jarak Bumi ke Matahari setiap hari" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Rotasi adalah perputaran Bumi pada porosnya. Bagian Bumi yang menghadap Matahari mengalami siang, sedangkan bagian lainnya mengalami malam."
+    },
+    {
+      "id": "q-komponen-ekosistem",
+      "topicId": "komponen-ekosistem",
+      "prompt": "Manakah yang termasuk komponen abiotik dalam ekosistem?",
+      "options": [
+        { "id": "a", "text": "Rumput" },
+        { "id": "b", "text": "Air" },
+        { "id": "c", "text": "Jamur" },
+        { "id": "d", "text": "Belalang" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Komponen abiotik adalah unsur tak hidup. Air termasuk abiotik, sedangkan rumput, jamur, dan belalang adalah makhluk hidup."
+    },
+    {
+      "id": "q-rantai-makanan",
+      "topicId": "rantai-makanan",
+      "prompt": "Dalam rantai makanan rumput → belalang → katak, rumput berperan sebagai ...",
+      "options": [
+        { "id": "a", "text": "Konsumen tingkat pertama" },
+        { "id": "b", "text": "Konsumen tingkat kedua" },
+        { "id": "c", "text": "Produsen" },
+        { "id": "d", "text": "Pengurai" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Rumput dapat membuat makanannya sendiri melalui fotosintesis, sehingga berperan sebagai produsen."
+    },
+    {
+      "id": "q-gagasan-utama",
+      "topicId": "gagasan-utama",
+      "prompt": "Bacalah paragraf berikut: “Pohon di tepi sungai membantu menahan tanah. Akarnya mengurangi risiko erosi dan menjaga air sungai tetap lebih jernih. Karena itu, penghijauan di sekitar sungai perlu dilakukan.” Gagasan utamanya adalah ...",
+      "options": [
+        { "id": "a", "text": "Air sungai selalu jernih sepanjang tahun" },
+        { "id": "b", "text": "Penghijauan di sekitar sungai bermanfaat dan perlu dilakukan" },
+        { "id": "c", "text": "Akar pohon hanya tumbuh di tepi sungai" },
+        { "id": "d", "text": "Erosi tidak dapat dicegah" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Kalimat terakhir merangkum inti paragraf: penghijauan di sekitar sungai perlu dilakukan karena membantu menjaga tanah dan air."
+    },
+    {
+      "id": "q-simpulan-teks",
+      "topicId": "simpulan-teks",
+      "prompt": "Perpustakaan sekolah membuka layanan peminjaman digital. Siswa dapat memesan buku melalui katalog daring dan mengambilnya saat jam istirahat. Simpulan yang tepat adalah ...",
+      "options": [
+        { "id": "a", "text": "Semua buku sekolah hanya tersedia secara digital" },
+        { "id": "b", "text": "Layanan digital memudahkan siswa memesan buku untuk dipinjam" },
+        { "id": "c", "text": "Siswa tidak boleh datang ke perpustakaan" },
+        { "id": "d", "text": "Jam istirahat adalah satu-satunya waktu belajar" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Informasi menyebut pemesanan melalui katalog daring dan pengambilan buku di sekolah, sehingga layanan tersebut memudahkan proses peminjaman."
+    },
+    {
+      "id": "q-teks-eksplanasi",
+      "topicId": "teks-eksplanasi",
+      "prompt": "Bagian teks eksplanasi yang menguraikan urutan proses atau hubungan sebab-akibat disebut ...",
+      "options": [
+        { "id": "a", "text": "Deretan penjelas" },
+        { "id": "b", "text": "Orientasi tokoh" },
+        { "id": "c", "text": "Komplikasi" },
+        { "id": "d", "text": "Abstrak cerita" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Deretan penjelas berisi urutan proses atau hubungan sebab-akibat yang menerangkan fenomena."
+    },
+    {
+      "id": "q-teks-persuasif",
+      "topicId": "teks-persuasif",
+      "prompt": "Tujuan utama teks persuasif adalah ...",
+      "options": [
+        { "id": "a", "text": "Menggambarkan tempat secara rinci" },
+        { "id": "b", "text": "Menceritakan pengalaman secara kronologis" },
+        { "id": "c", "text": "Mengajak atau memengaruhi pembaca dengan alasan" },
+        { "id": "d", "text": "Menjelaskan langkah membuat suatu benda" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Teks persuasif bertujuan mengajak atau memengaruhi pembaca, biasanya dengan dukungan alasan atau informasi."
+    },
+    {
+      "id": "q-simple-past",
+      "topicId": "simple-past",
+      "prompt": "Choose the correct word: “We ___ our grandparents last weekend.”",
+      "options": [
+        { "id": "a", "text": "visit" },
+        { "id": "b", "text": "visited" },
+        { "id": "c", "text": "visiting" },
+        { "id": "d", "text": "visits" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "“Last weekend” shows a finished time in the past, so the verb uses the past form: visited."
+    },
+    {
+      "id": "q-present-continuous",
+      "topicId": "present-continuous",
+      "prompt": "Choose the correct word: “They are ___ football now.”",
+      "options": [
+        { "id": "a", "text": "play" },
+        { "id": "b", "text": "played" },
+        { "id": "c", "text": "playing" },
+        { "id": "d", "text": "plays" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Present Continuous uses am/is/are + verb-ing. The correct phrase is “are playing.”"
+    },
+    {
+      "id": "q-descriptive-text",
+      "topicId": "descriptive-text",
+      "prompt": "The general structure of a descriptive text is ...",
+      "options": [
+        { "id": "a", "text": "Identification and description" },
+        { "id": "b", "text": "Orientation and complication" },
+        { "id": "c", "text": "Goal and materials" },
+        { "id": "d", "text": "Thesis and arguments" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A descriptive text introduces a specific person, place, or thing (identification), then describes its features (description)."
+    },
+    {
+      "id": "q-main-idea",
+      "topicId": "main-idea",
+      "prompt": "Read the paragraph: “Rina walks to school every morning. She saves money and gets exercise on the way. Her walk also helps reduce traffic near the school.” What is the main idea?",
+      "options": [
+        { "id": "a", "text": "Rina dislikes exercising" },
+        { "id": "b", "text": "Walking to school gives Rina several benefits" },
+        { "id": "c", "text": "The school is far from Rina's home" },
+        { "id": "d", "text": "Traffic is never a problem" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The details describe several benefits of Rina's walk, so the central idea is that walking to school is beneficial."
+    }
+  ],
+  "packages": [
+    {
+      "id": "tryout-paket-1",
+      "title": "Paket 1",
+      "questionIds": [
+        "q-persamaan-linear",
+        "q-tata-surya",
+        "q-gagasan-utama",
+        "q-simple-past",
+        "q-pythagoras",
+        "q-teks-eksplanasi",
+        "q-rantai-makanan",
+        "q-present-continuous"
+      ]
+    },
+    {
+      "id": "tryout-paket-2",
+      "title": "Paket 2",
+      "questionIds": [
+        "q-operasi-aljabar",
+        "q-rotasi-bumi",
+        "q-simpulan-teks",
+        "q-descriptive-text",
+        "q-luas-bangun-datar",
+        "q-komponen-ekosistem",
+        "q-teks-persuasif",
+        "q-main-idea"
+      ]
+    }
+  ]
+}

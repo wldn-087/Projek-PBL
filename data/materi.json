@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "subjects": [
+    {
+      "id": "matematika",
+      "name": "Matematika",
+      "icon": "bi-calculator",
+      "chapters": [
+        {
+          "id": "aljabar",
+          "name": "Aljabar",
+          "topics": [
+            {
+              "id": "persamaan-linear",
+              "levels": ["smp", "smk"],
+              "title": "Persamaan Linear Dua Variabel",
+              "duration": "15 menit",
+              "intro": "Pelajari cara mengenali dan menyelesaikan dua persamaan linear dengan dua variabel.",
+              "sections": [
+                {
+                  "title": "Mengenal persamaan linear",
+                  "paragraphs": ["Persamaan linear dua variabel (PLDV) memuat dua variabel, biasanya x dan y, dengan pangkat tertinggi masing-masing satu. Bentuk umumnya ax + by = c."]
+                },
+                {
+                  "title": "Menyelesaikan sistem persamaan",
+                  "paragraphs": ["Sistem persamaan linear dua variabel (SPLDV) terdiri dari dua PLDV yang harus dipenuhi secara bersamaan. Metode yang umum digunakan adalah substitusi dan eliminasi."],
+                  "bullets": ["Substitusi: nyatakan satu variabel dalam variabel lain, lalu masukkan ke persamaan kedua.", "Eliminasi: jumlahkan atau kurangkan persamaan untuk menghilangkan salah satu variabel."]
+                },
+                {
+                  "title": "Contoh singkat",
+                  "paragraphs": ["Untuk sistem 2x + y = 11 dan x - y = 1, jumlahkan kedua persamaan sehingga diperoleh 3x = 12. Jadi x = 4, lalu y = 3."]
+                }
+              ],
+              "summary": "SPLDV memiliki pasangan nilai (x, y) yang memenuhi kedua persamaan. Gunakan substitusi atau eliminasi untuk menemukannya."
+            },
+            {
+              "id": "operasi-bentuk-aljabar",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Operasi Bentuk Aljabar",
+              "duration": "12 menit",
+              "intro": "Pahami variabel, koefisien, konstanta, dan cara menyederhanakan bentuk aljabar.",
+              "sections": [
+                {
+                  "title": "Bagian bentuk aljabar",
+                  "paragraphs": ["Pada bentuk 3x + 5, x adalah variabel, 3 adalah koefisien, dan 5 adalah konstanta. Suku-suku sejenis memiliki variabel dan pangkat yang sama."]
+                },
+                {
+                  "title": "Menyederhanakan",
+                  "paragraphs": ["Gabungkan hanya suku-suku sejenis. Contohnya, 2x + 5x - 3 menjadi 7x - 3."],
+                  "bullets": ["Penjumlahan dan pengurangan: kelompokkan suku sejenis.", "Perkalian: gunakan sifat distributif, misalnya 2(x + 3) = 2x + 6."]
+                }
+              ],
+              "summary": "Sederhanakan bentuk aljabar dengan mengelompokkan suku sejenis dan menerapkan operasi secara konsisten."
+            }
+          ]
+        },
+        {
+          "id": "geometri",
+          "name": "Geometri",
+          "topics": [
+            {
+              "id": "teorema-pythagoras",
+              "levels": ["smp", "smk"],
+              "title": "Teorema Pythagoras",
+              "duration": "10 menit",
+              "intro": "Gunakan hubungan sisi-sisi pada segitiga siku-siku untuk menentukan panjang sisi yang belum diketahui.",
+              "sections": [
+                {
+                  "title": "Rumus Pythagoras",
+                  "paragraphs": ["Pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi lainnya: a² + b² = c². Sisi c adalah sisi yang berhadapan dengan sudut siku-siku."]
+                },
+                {
+                  "title": "Langkah penggunaan",
+                  "paragraphs": ["Tentukan sisi miring dan sisi yang diketahui, masukkan nilainya ke rumus, lalu hitung panjang sisi yang dicari. Pastikan satuan panjangnya sama."]
+                }
+              ],
+              "summary": "Teorema Pythagoras berlaku khusus untuk segitiga siku-siku: a² + b² = c²."
+            },
+            {
+              "id": "luas-bangun-datar",
+              "levels": ["smp", "smk"],
+              "title": "Luas Bangun Datar",
+              "duration": "12 menit",
+              "intro": "Kenali rumus luas bangun datar dan pilih rumus yang sesuai dengan informasi pada soal.",
+              "sections": [
+                {
+                  "title": "Rumus yang sering digunakan",
+                  "paragraphs": ["Luas menyatakan besar daerah di dalam bangun. Perhatikan satuan luas, yaitu satuan panjang kuadrat."],
+                  "bullets": ["Persegi: sisi × sisi.", "Persegi panjang: panjang × lebar.", "Segitiga: ½ × alas × tinggi.", "Lingkaran: π × jari-jari²."]
+                },
+                {
+                  "title": "Tips mengerjakan soal",
+                  "paragraphs": ["Tuliskan ukuran yang diketahui, samakan satuan, lalu pilih rumus. Untuk soal gabungan, pecah bangun menjadi beberapa bentuk sederhana."]
+                }
+              ],
+              "summary": "Pilih rumus berdasarkan bentuk bangun dan pastikan hasil luas ditulis dalam satuan kuadrat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ipa",
+      "name": "Ilmu Pengetahuan Alam",
+      "icon": "bi-stars",
+      "chapters": [
+        {
+          "id": "tata-surya",
+          "name": "Tata Surya",
+          "topics": [
+            {
+              "id": "tata-surya",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Tata Surya",
+              "duration": "15 menit",
+              "intro": "Kenali Matahari sebagai pusat tata surya serta benda-benda langit yang bergerak mengitarinya.",
+              "sections": [
+                {
+                  "title": "Anggota tata surya",
+                  "paragraphs": ["Tata surya terdiri atas Matahari dan benda-benda langit yang terikat oleh gaya gravitasi, termasuk planet, satelit alami, asteroid, komet, dan meteoroid."]
+                },
+                {
+                  "title": "Planet dalam dan planet luar",
+                  "paragraphs": ["Empat planet yang lebih dekat dengan Matahari adalah Merkurius, Venus, Bumi, dan Mars. Jupiter, Saturnus, Uranus, dan Neptunus berada lebih jauh dari Matahari."]
+                },
+                {
+                  "title": "Rotasi dan revolusi",
+                  "paragraphs": ["Rotasi adalah perputaran benda pada porosnya, sedangkan revolusi adalah pergerakan benda mengelilingi benda lain. Bumi berotasi pada porosnya dan berevolusi mengelilingi Matahari."]
+                }
+              ],
+              "summary": "Tata surya terdiri atas Matahari dan benda langit yang mengitarinya; bedakan rotasi pada poros dan revolusi pada orbit."
+            },
+            {
+              "id": "rotasi-dan-revolusi-bumi",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Rotasi dan Revolusi Bumi",
+              "duration": "12 menit",
+              "intro": "Pelajari gerak Bumi dan kaitannya dengan pergantian siang-malam serta perubahan musim.",
+              "sections": [
+                {
+                  "title": "Rotasi Bumi",
+                  "paragraphs": ["Bumi berotasi dari barat ke timur. Rotasi menyebabkan pergantian siang dan malam serta perbedaan waktu di berbagai wilayah."]
+                },
+                {
+                  "title": "Revolusi Bumi",
+                  "paragraphs": ["Bumi berevolusi mengelilingi Matahari. Bersama kemiringan sumbu Bumi, revolusi berperan dalam perubahan musim di wilayah tertentu dan perubahan kenampakan rasi bintang."]
+                }
+              ],
+              "summary": "Rotasi Bumi berkaitan dengan siang-malam, sedangkan revolusi Bumi bersama kemiringan sumbunya berkaitan dengan perubahan musim."
+            }
+          ]
+        },
+        {
+          "id": "ekosistem",
+          "name": "Ekosistem",
+          "topics": [
+            {
+              "id": "komponen-ekosistem",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Komponen Ekosistem",
+              "duration": "10 menit",
+              "intro": "Pahami hubungan antara makhluk hidup dan lingkungan tempat mereka tinggal.",
+              "sections": [
+                {
+                  "title": "Biotik dan abiotik",
+                  "paragraphs": ["Komponen biotik adalah makhluk hidup, seperti tumbuhan, hewan, dan mikroorganisme. Komponen abiotik adalah unsur tak hidup, seperti air, cahaya, udara, tanah, dan suhu."]
+                },
+                {
+                  "title": "Interaksi dalam ekosistem",
+                  "paragraphs": ["Organisme berinteraksi satu sama lain dan dengan lingkungannya. Contohnya adalah hubungan makan dan dimakan, persaingan, dan simbiosis."]
+                }
+              ],
+              "summary": "Ekosistem terbentuk dari interaksi komponen biotik dengan komponen abiotik."
+            },
+            {
+              "id": "rantai-makanan",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Rantai Makanan",
+              "duration": "10 menit",
+              "intro": "Telusuri perpindahan energi melalui hubungan makan dan dimakan dalam ekosistem.",
+              "sections": [
+                {
+                  "title": "Tingkat trofik",
+                  "paragraphs": ["Rantai makanan umumnya dimulai dari produsen, dilanjutkan konsumen, dan dapat berakhir pada pengurai. Panah menunjukkan arah perpindahan energi, dari organisme yang dimakan menuju pemakan."]
+                },
+                {
+                  "title": "Contoh",
+                  "paragraphs": ["Rumput → belalang → katak → ular merupakan contoh rantai makanan. Rumput berperan sebagai produsen dan belalang sebagai konsumen tingkat pertama."]
+                }
+              ],
+              "summary": "Dalam rantai makanan, energi berpindah dari organisme yang dimakan menuju organisme pemakan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bahasa-indonesia",
+      "name": "Bahasa Indonesia",
+      "icon": "bi-chat-square-text",
+      "chapters": [
+        {
+          "id": "teks",
+          "name": "Memahami Teks",
+          "topics": [
+            {
+              "id": "gagasan-utama",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Gagasan Utama dan Gagasan Pendukung",
+              "duration": "10 menit",
+              "intro": "Temukan inti pembahasan paragraf dan bedakan informasi utama dari penjelasnya.",
+              "sections": [
+                {
+                  "title": "Gagasan utama",
+                  "paragraphs": ["Gagasan utama adalah inti yang dibahas dalam paragraf. Letaknya dapat di awal, akhir, atau tersirat dalam paragraf."]
+                },
+                {
+                  "title": "Gagasan pendukung",
+                  "paragraphs": ["Gagasan pendukung menjelaskan, memberi contoh, atau memperkuat gagasan utama. Baca seluruh paragraf sebelum menentukan hubungan antarkalimat."]
+                },
+                {
+                  "title": "Cara menemukan gagasan utama",
+                  "bullets": ["Tentukan topik yang dibahas.", "Cari kalimat yang mencakup inti paragraf.", "Pastikan kalimat lain berfungsi menjelaskan atau mendukungnya."]
+                }
+              ],
+              "summary": "Gagasan utama menyatakan inti paragraf, sedangkan gagasan pendukung memberi penjelasan atau bukti."
+            },
+            {
+              "id": "simpulan-teks",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Menyimpulkan Isi Teks",
+              "duration": "10 menit",
+              "intro": "Rangkum informasi penting dengan tetap menjaga makna teks.",
+              "sections": [
+                {
+                  "title": "Menyusun simpulan",
+                  "paragraphs": ["Simpulan merangkum pokok informasi berdasarkan isi teks. Simpulan yang baik mencakup hal penting tanpa menambahkan pendapat atau informasi yang tidak didukung teks."],
+                  "bullets": ["Tandai informasi penting.", "Hubungkan informasi yang saling berkaitan.", "Tuliskan kembali secara ringkas dengan bahasa sendiri."]
+                }
+              ],
+              "summary": "Simpulan harus ringkas, sesuai isi teks, dan tidak menambahkan informasi di luar bacaan."
+            }
+          ]
+        },
+        {
+          "id": "jenis-teks",
+          "name": "Jenis Teks",
+          "topics": [
+            {
+              "id": "teks-eksplanasi",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Teks Eksplanasi",
+              "duration": "12 menit",
+              "intro": "Kenali teks yang menjelaskan proses terjadinya suatu peristiwa atau fenomena.",
+              "sections": [
+                {
+                  "title": "Tujuan dan struktur",
+                  "paragraphs": ["Teks eksplanasi menjelaskan bagaimana atau mengapa suatu fenomena terjadi. Strukturnya umumnya terdiri atas pernyataan umum, deretan penjelas, dan interpretasi atau penutup."]
+                },
+                {
+                  "title": "Ciri kebahasaan",
+                  "paragraphs": ["Teks eksplanasi sering menggunakan istilah sesuai topik dan konjungsi yang menunjukkan hubungan sebab-akibat atau urutan waktu."]
+                }
+              ],
+              "summary": "Teks eksplanasi menjelaskan proses atau sebab suatu fenomena dengan urutan dan hubungan yang logis."
+            },
+            {
+              "id": "teks-persuasif",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Teks Persuasif",
+              "duration": "12 menit",
+              "intro": "Pelajari cara teks persuasif menyampaikan ajakan atau bujukan yang didukung alasan.",
+              "sections": [
+                {
+                  "title": "Tujuan dan ciri",
+                  "paragraphs": ["Teks persuasif bertujuan memengaruhi pembaca agar melakukan atau meyakini sesuatu. Ajakan sebaiknya didukung alasan dan informasi yang relevan."]
+                },
+                {
+                  "title": "Mengenali ajakan",
+                  "paragraphs": ["Perhatikan kata ajakan seperti ayo, mari, dan hendaknya, lalu cermati alasan atau bukti yang digunakan untuk memperkuat ajakan."]
+                }
+              ],
+              "summary": "Teks persuasif menyampaikan ajakan yang diperkuat alasan atau informasi pendukung."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bahasa-inggris",
+      "name": "Bahasa Inggris",
+      "icon": "bi-translate",
+      "chapters": [
+        {
+          "id": "grammar",
+          "name": "Grammar",
+          "topics": [
+            {
+              "id": "simple-past",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Simple Past Tense",
+              "duration": "12 menit",
+              "intro": "Gunakan Simple Past Tense untuk membicarakan kejadian yang telah selesai di masa lampau.",
+              "sections": [
+                {
+                  "title": "Pola kalimat",
+                  "paragraphs": ["Kalimat positif umumnya menggunakan subject + verb 2. Untuk kalimat negatif dan pertanyaan, gunakan did/didn't diikuti verb 1."],
+                  "bullets": ["Positive: She visited her grandmother yesterday.", "Negative: She didn't visit her grandmother yesterday.", "Question: Did she visit her grandmother yesterday?"]
+                },
+                {
+                  "title": "Keterangan waktu",
+                  "paragraphs": ["Keterangan seperti yesterday, last week, dan two days ago sering digunakan untuk menunjukkan waktu lampau."]
+                }
+              ],
+              "summary": "Gunakan verb 2 pada kalimat positif Simple Past. Setelah did atau didn't, gunakan verb 1."
+            },
+            {
+              "id": "present-continuous",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Present Continuous Tense",
+              "duration": "10 menit",
+              "intro": "Pelajari bentuk kalimat untuk menyatakan kegiatan yang sedang berlangsung.",
+              "sections": [
+                {
+                  "title": "Pola kalimat",
+                  "paragraphs": ["Gunakan subject + am/is/are + verb-ing. Pilih am untuk I, is untuk he/she/it, dan are untuk you/we/they."],
+                  "bullets": ["I am reading a book.", "They are studying English.", "She is not watching television."]
+                },
+                {
+                  "title": "Penggunaan",
+                  "paragraphs": ["Present Continuous umumnya digunakan untuk kegiatan yang sedang berlangsung saat ini atau situasi sementara."]
+                }
+              ],
+              "summary": "Present Continuous menggunakan am/is/are + verb-ing untuk kegiatan yang sedang berlangsung."
+            }
+          ]
+        },
+        {
+          "id": "reading",
+          "name": "Reading",
+          "topics": [
+            {
+              "id": "descriptive-text",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Descriptive Text",
+              "duration": "10 menit",
+              "intro": "Pahami teks yang menggambarkan orang, tempat, atau benda secara khusus.",
+              "sections": [
+                {
+                  "title": "Tujuan dan struktur",
+                  "paragraphs": ["Descriptive text menggambarkan objek tertentu agar pembaca dapat mengenali ciri-cirinya. Struktur umumnya terdiri atas identification dan description."]
+                },
+                {
+                  "title": "Menemukan detail",
+                  "paragraphs": ["Perhatikan kata sifat dan detail tentang penampilan, sifat, lokasi, atau bagian-bagian objek. Informasi tersebut membantu membedakan objek yang dibahas."]
+                }
+              ],
+              "summary": "Descriptive text mengenalkan objek tertentu lalu menggambarkan ciri-cirinya secara jelas."
+            },
+            {
+              "id": "main-idea",
+              "levels": ["smp", "sma", "smk"],
+              "title": "Finding the Main Idea",
+              "duration": "10 menit",
+              "intro": "Latih kemampuan menemukan ide utama dari sebuah paragraf berbahasa Inggris.",
+              "sections": [
+                {
+                  "title": "Mencari ide utama",
+                  "paragraphs": ["The main idea is the most important point in a paragraph. Supporting details explain or give examples of that point."]
+                },
+                {
+                  "title": "Strategi membaca",
+                  "bullets": ["Read the whole paragraph first.", "Notice repeated words or ideas.", "Check whether the supporting details relate to your chosen main idea."]
+                }
+              ],
+              "summary": "The main idea states the paragraph's central point; supporting details explain it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

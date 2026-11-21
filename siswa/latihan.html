@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#295cd1">
+  <title>Latihan Soal | SiapLulus</title>
+  <link rel="icon" type="image/x-icon" href="../assets/Icon(BG).jpg">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../assets/css/siswa-nav.css">
+</head>
+<body>
+  <div id="siswa-nav" data-active="latihan"></div>
+  <main class="main-content">
+    <div id="siswa-topbar" data-title="Latihan Soal"></div>
+    <div class="alert alert-danger mt-3" id="latihan-load-error" role="alert" hidden></div>
+    <section class="py-4 pb-5" aria-labelledby="page-title">
+      <header class="mb-4">
+        <p class="text-primary fw-semibold mb-1">ASAH PEMAHAMANMU</p>
+        <h1 class="h3 mb-1" id="page-title">Latihan Soal</h1>
+        <p class="text-secondary mb-0">Berlatih per submateri atau kerjakan tryout dalam paket.</p>
+      </header>
+
+      <nav class="nav nav-pills gap-2 mb-4" role="tablist" aria-label="Jenis latihan">
+        <button class="nav-link active" id="practice-tab" type="button" role="tab" aria-selected="true" aria-controls="practice-panel">
+          <i class="bi bi-journal-check me-1" aria-hidden="true"></i>Latihan Materi
+        </button>
+        <button class="nav-link" id="tryout-tab" type="button" role="tab" aria-selected="false" aria-controls="tryout-panel">
+          <i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Tryout
+        </button>
+      </nav>
+
+      <section id="practice-panel" role="tabpanel" aria-labelledby="practice-tab">
+        <div class="card border-0 shadow-sm rounded-4 mb-4" id="practice-setup">
+          <div class="card-body p-4">
+            <h2 class="h5 mb-1">Pilih materi</h2>
+            <p class="text-secondary mb-3">Pilih mata pelajaran dan submateri untuk mulai berlatih.</p>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label fw-semibold" for="practice-subject">Mata pelajaran</label>
+                <select class="form-select" id="practice-subject"></select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label fw-semibold" for="practice-topic">Submateri</label>
+                <select class="form-select" id="practice-topic"></select>
+              </div>
+              <div class="col-md-2 d-grid">
+                <button class="btn btn-primary rounded-3" id="practice-start" type="button">Mulai</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning" id="practice-empty" role="status" hidden></div>
+
+        <section class="card border-0 shadow-sm rounded-4 mb-4" id="practice-session" aria-labelledby="practice-session-title" hidden>
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-3">
+              <div>
+                <p class="small text-primary fw-semibold mb-1" id="practice-topic-label"></p>
+                <h2 class="h5 mb-0" id="practice-session-title">Latihan Materi</h2>
+              </div>
+              <span class="badge text-bg-light border text-secondary rounded-pill px-3 py-2 align-self-sm-start" id="practice-step"></span>
+            </div>
+            <div class="progress mb-4" role="progressbar" id="practice-progress" aria-label="Progres latihan" aria-valuemin="0" aria-valuemax="100" style="height: 8px">
+              <div class="progress-bar" id="practice-progress-bar"></div>
+            </div>
+            <h3 class="h5 lh-base mb-4" id="practice-prompt"></h3>
+            <div class="vstack gap-2" id="practice-options"></div>
+            <div class="alert mt-4 mb-0" id="practice-feedback" role="status" aria-live="polite" hidden></div>
+            <div class="d-flex justify-content-end mt-4">
+              <button class="btn btn-primary rounded-3" id="practice-check" type="button" disabled>
+                Periksa jawaban
+              </button>
+              <button class="btn btn-primary rounded-3" id="practice-next" type="button" hidden>
+                Soal berikutnya <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-4 mb-4" id="practice-result" aria-live="polite" hidden>
+          <div class="card-body p-4">
+            <p class="text-primary fw-semibold mb-1">LATIHAN SELESAI</p>
+            <h2 class="h4 mb-2" id="practice-result-score"></h2>
+            <p class="text-secondary" id="practice-result-message"></p>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-primary rounded-3" id="practice-retry" type="button">Ulangi latihan</button>
+              <button class="btn btn-outline-primary rounded-3" id="practice-change-topic" type="button">Pilih submateri lain</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="tryout-panel" role="tabpanel" aria-labelledby="tryout-tab" hidden>
+        <div class="row g-3" id="tryout-packages"></div>
+
+        <section class="card border-0 shadow-sm rounded-4 my-4" id="tryout-session" aria-labelledby="tryout-session-title" hidden>
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-3">
+              <div>
+                <p class="small text-primary fw-semibold mb-1">TRYOUT PAKET</p>
+                <h2 class="h5 mb-0" id="tryout-session-title"></h2>
+              </div>
+              <span class="badge text-bg-light border text-secondary rounded-pill px-3 py-2 align-self-sm-start" id="tryout-step"></span>
+            </div>
+            <div class="d-flex justify-content-between small text-secondary mb-2">
+              <span id="tryout-progress-label"></span>
+              <span id="tryout-answered"></span>
+            </div>
+            <div class="progress mb-4" role="progressbar" id="tryout-progress" aria-label="Progres tryout" aria-valuemin="0" aria-valuemax="100" style="height: 8px">
+              <div class="progress-bar" id="tryout-progress-bar"></div>
+            </div>
+            <h3 class="h5 lh-base mb-4" id="tryout-prompt"></h3>
+            <div class="vstack gap-2" id="tryout-options"></div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4">
+              <button class="btn btn-outline-primary rounded-3" id="tryout-previous" type="button">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sebelumnya
+              </button>
+              <div class="d-flex flex-column flex-sm-row gap-2">
+                <button class="btn btn-outline-primary rounded-3" id="tryout-next" type="button">
+                  Berikutnya<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </button>
+                <button class="btn btn-primary rounded-3" id="tryout-submit" type="button">
+                  Kumpulkan tryout
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-4 my-4" id="tryout-result" aria-live="polite" hidden>
+          <div class="card-body p-4 p-lg-5">
+            <p class="text-primary fw-semibold mb-1">HASIL TRYOUT</p>
+            <h2 class="h3 mb-2" id="tryout-result-title"></h2>
+            <p class="text-secondary mb-4" id="tryout-result-summary"></p>
+            <div class="vstack gap-3 mb-4" id="tryout-review"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-primary rounded-3" id="tryout-retry" type="button">Ulangi Tryout</button>
+              <button class="btn btn-outline-primary rounded-3" id="tryout-back" type="button">Pilih Tryoout lain</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <script src="../assets/js/siswa-nav.js"></script>
+  <script src="../assets/js/latihan.js"></script>
+</body>
+</html>

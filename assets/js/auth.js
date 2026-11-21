@@ -65,6 +65,8 @@ authForm.addEventListener("submit", (event) => {
       localStorage.setItem("siaplulusFullName", fullNameInput.value.trim());
       localStorage.setItem("siaplulusUserName", fullNameInput.value.trim());
     }
+    const levelInput = document.querySelector("#level");
+    if (levelInput) localStorage.setItem("siaplulusLevel", levelInput.value);
   }
   window.location.href = isRegistration ? "login.html" : "siswa/dashboard.html";
 });

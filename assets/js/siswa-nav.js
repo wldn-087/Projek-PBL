@@ -13,8 +13,8 @@
 
   var ITEMS = [
     { id: "dashboard", label: "Dashboard", href: "dashboard.html", ready: true },
-    { id: "materi", label: "Materi", href: "materi.html", ready: false },
-    { id: "latihan", label: "Latihan Soal", short: "Latihan", href: "latihan.html", ready: false },
+    { id: "materi", label: "Materi", href: "materi.html", ready: true },
+    { id: "latihan", label: "Latihan Soal", short: "Latihan", href: "latihan.html", ready: true },
     { id: "diskusi", label: "Diskusi", href: "diskusi.html", ready: false },
     { id: "progress", label: "Progress", href: "progress.html", ready: false }
   ];
