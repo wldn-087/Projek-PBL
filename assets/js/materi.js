@@ -19,6 +19,7 @@
     var topicSummary = document.getElementById("materi-topic-summary");
     var previousButton = document.getElementById("materi-previous");
     var nextButton = document.getElementById("materi-next");
+    var completeToggle = document.getElementById("materi-complete-toggle");
     var activeSubject;
     var activeTopic;
 
@@ -182,6 +183,11 @@
       topicCount.textContent = levelFilter.value === "all"
         ? recommendedTopics(activeSubject).length + " submateri"
         : recommendedTopics(activeSubject).length + " rekomendasi submateri";
+      var isCompleted = window.SiapLulusProgress.isTopicCompleted(activeTopic.id);
+      completeToggle.setAttribute("aria-pressed", isCompleted ? "true" : "false");
+      completeToggle.textContent = isCompleted ? "Batalkan selesai" : "Tandai selesai";
+      completeToggle.classList.toggle("btn-success", isCompleted);
+      completeToggle.classList.toggle("btn-outline-success", !isCompleted);
       renderSubjects();
       renderChapters();
     }
@@ -234,6 +240,12 @@
       } else {
         renderTopic();
       }
+    });
+
+    completeToggle.addEventListener("click", function () {
+      var isCompleted = !window.SiapLulusProgress.isTopicCompleted(activeTopic.id);
+      window.SiapLulusProgress.setTopicCompleted(activeTopic.id, isCompleted);
+      renderTopic();
     });
 
     previousButton.addEventListener("click", function () {

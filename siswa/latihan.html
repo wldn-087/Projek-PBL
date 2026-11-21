@@ -104,8 +104,12 @@
                 <p class="small text-primary fw-semibold mb-1">TRYOUT PAKET</p>
                 <h2 class="h5 mb-0" id="tryout-session-title"></h2>
               </div>
-              <span class="badge text-bg-light border text-secondary rounded-pill px-3 py-2 align-self-sm-start" id="tryout-step"></span>
+              <div class="d-flex align-items-center gap-2 align-self-sm-start">
+                <span class="badge text-bg-danger rounded-pill px-3 py-2" id="tryout-timer" role="timer" aria-label="Waktu tersisa" aria-live="off"></span>
+                <span class="badge text-bg-light border text-secondary rounded-pill px-3 py-2" id="tryout-step"></span>
+              </div>
             </div>
+            <span class="visually-hidden" id="tryout-timer-status" aria-live="assertive"></span>
             <div class="d-flex justify-content-between small text-secondary mb-2">
               <span id="tryout-progress-label"></span>
               <span id="tryout-answered"></span>
@@ -139,7 +143,7 @@
             <div class="vstack gap-3 mb-4" id="tryout-review"></div>
             <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-primary rounded-3" id="tryout-retry" type="button">Ulangi Tryout</button>
-              <button class="btn btn-outline-primary rounded-3" id="tryout-back" type="button">Pilih Tryoout lain</button>
+              <button class="btn btn-outline-primary rounded-3" id="tryout-back" type="button">Pilih tryout lain</button>
             </div>
           </div>
         </section>
@@ -147,6 +151,7 @@
     </section>
   </main>
   <script src="../assets/js/siswa-nav.js"></script>
+  <script src="../assets/js/progress.js"></script>
   <script src="../assets/js/latihan.js"></script>
 </body>
 </html>

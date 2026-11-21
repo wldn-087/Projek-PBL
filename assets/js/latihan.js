@@ -39,6 +39,8 @@
     quizData.packages.forEach(function (quizPackage) {
       if (!Array.isArray(quizPackage.questionIds) ||
           !quizPackage.questionIds.length ||
+          typeof quizPackage.durationMinutes !== "number" ||
+          quizPackage.durationMinutes <= 0 ||
           quizPackage.questionIds.some(function (id) { return !questionsById[id]; })) {
         throw new Error("Paket tryout tidak valid: " + quizPackage.id);
       }
@@ -69,6 +71,8 @@
     var tryoutSession = document.getElementById("tryout-session");
     var tryoutSessionTitle = document.getElementById("tryout-session-title");
     var tryoutStep = document.getElementById("tryout-step");
+    var tryoutTimer = document.getElementById("tryout-timer");
+    var tryoutTimerStatus = document.getElementById("tryout-timer-status");
     var tryoutProgressLabel = document.getElementById("tryout-progress-label");
     var tryoutAnswered = document.getElementById("tryout-answered");
     var tryoutProgress = document.getElementById("tryout-progress");
@@ -89,6 +93,9 @@
     var tryoutQuestions = [];
     var tryoutAnswers = Object.create(null);
     var tryoutIndex = 0;
+    var tryoutDeadline = 0;
+    var tryoutTimerInterval = null;
+    var tryoutSubmitted = false;
 
     function element(tag, className, text) {
       var node = document.createElement(tag);
@@ -213,10 +220,60 @@
       var correct = practiceQuestions.filter(function (question) {
         return practiceAnswers[question.id] === question.correctOptionId;
       }).length;
+      var topicId = practiceQuestions[0].topicId;
+      window.SiapLulusProgress.recordAttempt({
+        type: "practice",
+        title: topicsById[topicId].topic.title,
+        score: (correct / practiceQuestions.length) * 100,
+        correct: correct,
+        total: practiceQuestions.length,
+        answered: practiceQuestions.length,
+        topicResults: [{
+          topicId: topicId,
+          correct: correct,
+          total: practiceQuestions.length,
+          answered: practiceQuestions.length
+        }]
+      });
       practiceSession.hidden = true;
       practiceResult.hidden = false;
       practiceResultScore.textContent = correct + " dari " + practiceQuestions.length + " soal benar";
       practiceResultMessage.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
+    }
+
+    function stopTryoutTimer() {
+      if (tryoutTimerInterval !== null) {
+        window.clearInterval(tryoutTimerInterval);
+        tryoutTimerInterval = null;
+      }
+    }
+
+    function formatTime(seconds) {
+      var minutes = Math.floor(seconds / 60);
+      var remainingSeconds = seconds % 60;
+      return (minutes < 10 ? "0" : "") + minutes + ":" +
+        (remainingSeconds < 10 ? "0" : "") + remainingSeconds;
+    }
+
+    function updateTryoutTimer() {
+      var secondsLeft = Math.max(0, Math.ceil((tryoutDeadline - Date.now()) / 1000));
+      tryoutTimer.textContent = formatTime(secondsLeft);
+      tryoutTimer.classList.toggle("text-bg-warning", secondsLeft > 0 && secondsLeft <= 60);
+      tryoutTimer.classList.toggle("text-bg-danger", secondsLeft > 60 || secondsLeft === 0);
+      if (secondsLeft === 0) {
+        tryoutTimerStatus.textContent = "Waktu habis. Tryout dikumpulkan otomatis.";
+        submitTryout(true);
+      }
+    }
+
+    function startTryoutTimer(durationMinutes) {
+      stopTryoutTimer();
+      tryoutTimerStatus.textContent = "";
+      tryoutDeadline = Date.now() + durationMinutes * 60 * 1000;
+      updateTryoutTimer();
+      if (!tryoutSubmitted) {
+        tryoutTimerInterval = window.setInterval(updateTryoutTimer, 1000);
+      }
     }
 
     function renderTryoutPackages() {
@@ -230,7 +287,8 @@
         body.lastChild.style.height = "44px";
         body.lastChild.appendChild(element("i", "bi bi-collection fs-5", ""));
         body.appendChild(element("h2", "h5", quizPackage.title));
-        body.appendChild(element("p", "small text-secondary mb-4", quizPackage.questionIds.length + " soal"));
+        body.appendChild(element("p", "small text-secondary mb-4",
+          quizPackage.questionIds.length + " soal · " + quizPackage.durationMinutes + " menit"));
         var startButton = element("button", "btn btn-primary rounded-3 mt-auto", "Mulai tryout");
         startButton.type = "button";
         startButton.dataset.packageId = quizPackage.id;
@@ -273,10 +331,12 @@
       });
       tryoutAnswers = Object.create(null);
       tryoutIndex = 0;
+      tryoutSubmitted = false;
       tryoutSessionTitle.textContent = quizPackage.title;
       tryoutPackages.hidden = true;
       tryoutResult.hidden = true;
       tryoutSession.hidden = false;
+      startTryoutTimer(quizPackage.durationMinutes);
       renderTryoutQuestion();
     }
 
@@ -285,18 +345,38 @@
       return option ? option.text : "Belum dijawab";
     }
 
-    function submitTryout() {
+    function submitTryout(expired) {
+      if (tryoutSubmitted) return;
+      tryoutSubmitted = true;
+      stopTryoutTimer();
       var correct = tryoutQuestions.filter(function (question) {
         return tryoutAnswers[question.id] === question.correctOptionId;
       }).length;
       var answered = answeredCount();
       var score = Math.round((correct / tryoutQuestions.length) * 100);
+      window.SiapLulusProgress.recordAttempt({
+        type: "tryout",
+        title: currentPackage.title,
+        score: score,
+        correct: correct,
+        total: tryoutQuestions.length,
+        answered: answered,
+        topicResults: tryoutQuestions.map(function (question) {
+          return {
+            topicId: question.topicId,
+            correct: tryoutAnswers[question.id] === question.correctOptionId ? 1 : 0,
+            total: 1,
+            answered: tryoutAnswers[question.id] ? 1 : 0
+          };
+        })
+      });
       tryoutSession.hidden = true;
       tryoutResult.hidden = false;
       tryoutResultTitle.textContent = score + " / 100";
       tryoutResultSummary.textContent =
         correct + " dari " + tryoutQuestions.length + " soal benar · " +
-        answered + " dari " + tryoutQuestions.length + " soal dijawab";
+        answered + " dari " + tryoutQuestions.length + " soal dijawab" +
+        (expired ? " · Waktu habis, tryout dikumpulkan otomatis." : "");
       tryoutReview.replaceChildren();
 
       tryoutQuestions.forEach(function (question, index) {
@@ -363,7 +443,9 @@
         renderTryoutQuestion();
       }
     });
-    tryoutSubmit.addEventListener("click", submitTryout);
+    tryoutSubmit.addEventListener("click", function () {
+      submitTryout(false);
+    });
     document.getElementById("tryout-retry").addEventListener("click", function () {
       startTryout(currentPackage);
     });

@@ -16,7 +16,7 @@
     { id: "materi", label: "Materi", href: "materi.html", ready: true },
     { id: "latihan", label: "Latihan Soal", short: "Latihan", href: "latihan.html", ready: true },
     { id: "diskusi", label: "Diskusi", href: "diskusi.html", ready: false },
-    { id: "progress", label: "Progress", href: "progress.html", ready: false }
+    { id: "progress", label: "Progress", href: "progress.html", ready: true }
   ];
 
   function icon(id) {

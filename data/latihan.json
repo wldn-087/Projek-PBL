@@ -214,6 +214,7 @@
     {
       "id": "tryout-paket-1",
       "title": "Paket 1",
+      "durationMinutes": 15,
       "questionIds": [
         "q-persamaan-linear",
         "q-tata-surya",
@@ -228,6 +229,7 @@
     {
       "id": "tryout-paket-2",
       "title": "Paket 2",
+      "durationMinutes": 15,
       "questionIds": [
         "q-operasi-aljabar",
         "q-rotasi-bumi",
