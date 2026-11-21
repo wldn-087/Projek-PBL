@@ -1,0 +1,353 @@
+/* Navigasi siswa bersama (sidebar, bottom nav, dan topbar). */
+:root {
+  --su-blue: #295cd1;
+  --su-blue-dark: #1e3a80;
+  --su-blue-soft: #e8efff;
+  --su-ink: #17263d;
+  --su-muted: #667790;
+  --su-line: #e0e8f0;
+  --su-nav-w: 246px;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--su-ink);
+  background: #f8fafc;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.su-sidebar,
+.su-tabs,
+.su-topbar {
+  box-sizing: border-box;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.su-sidebar *,
+.su-tabs *,
+.su-topbar * {
+  box-sizing: border-box;
+}
+
+.su-sidebar a,
+.su-tabs a {
+  text-decoration: none;
+}
+
+.su-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  width: var(--su-nav-w);
+  flex-direction: column;
+  padding: 28px 18px 18px;
+  border-right: 1px solid var(--su-line);
+  background: #fff;
+}
+
+.su-brand {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: var(--su-blue-dark);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.su-brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--su-blue);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.su-nav-label {
+  margin: 40px 12px 12px;
+  color: #8793a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.su-links {
+  display: grid;
+  gap: 4px;
+}
+
+.su-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  color: var(--su-muted);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .15s, color .15s;
+}
+
+.su-link:hover {
+  color: var(--su-blue);
+  background: #f4f7ff;
+}
+
+.su-link.active {
+  color: var(--su-blue);
+  background: var(--su-blue-soft);
+}
+
+.su-icon {
+  flex: 0 0 auto;
+}
+
+.su-link.is-soon,
+.su-tab.is-soon {
+  opacity: .55;
+  cursor: default;
+}
+
+.su-link.is-soon:hover {
+  color: var(--su-muted);
+  background: transparent;
+}
+
+.su-link:focus-visible,
+.su-tab:focus-visible,
+.su-brand:focus-visible,
+.su-logout:focus-visible,
+.su-mobile-logout:focus-visible {
+  outline: 2px solid var(--su-blue);
+  outline-offset: 2px;
+}
+
+.su-bottom {
+  margin-top: auto;
+}
+
+.su-logout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #ffe0dc;
+  border-radius: 11px;
+  color: #b42318;
+  background: #fff4f2;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background .15s, color .15s;
+}
+
+.su-logout:hover,
+.su-logout:focus-visible {
+  color: #fff;
+  background: #b42318;
+}
+
+.su-topbar {
+  display: flex;
+  height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--su-line);
+}
+
+.su-crumb {
+  color: #8793a8;
+  font-size: 12px;
+}
+
+.su-crumb span {
+  margin: 0 8px;
+}
+
+.su-crumb strong {
+  color: var(--su-ink);
+  font-weight: 700;
+}
+
+.su-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--su-muted);
+  font-size: 12px;
+}
+
+.su-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #36c995;
+  box-shadow: 0 0 0 4px #e3f8ef;
+}
+
+.su-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--su-blue);
+  background: var(--su-blue-soft);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.su-user-name {
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--su-ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.su-mobile-logout {
+  display: none;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffe0dc;
+  border-radius: 10px;
+  color: #b42318;
+  background: #fff4f2;
+}
+
+.su-mobile-logout:hover,
+.su-mobile-logout:focus-visible {
+  color: #fff;
+  background: #b42318;
+}
+
+.main-content {
+  min-height: 100vh;
+  margin-left: var(--su-nav-w);
+  padding: 0 42px;
+}
+
+.su-tabs {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .main-content {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+}
+
+@media (max-width: 760px) {
+  .su-sidebar {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 0 18px 96px;
+  }
+
+  .su-topbar {
+    height: 60px;
+    gap: 8px;
+  }
+
+  .su-top-text,
+  .su-dot {
+    display: none;
+  }
+
+  .su-top-right {
+    gap: 7px;
+  }
+
+  .su-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .su-user-name {
+    display: block;
+    max-width: clamp(64px, 24vw, 130px);
+    font-size: 11px;
+  }
+
+  .su-mobile-logout {
+    display: flex;
+  }
+
+  .su-crumb {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .su-crumb strong {
+    display: inline-block;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+
+  .su-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--su-line);
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 -5px 20px rgba(28, 44, 88, .06);
+    backdrop-filter: blur(14px);
+  }
+
+  .su-tab {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 2px 0;
+    color: #8793a8;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .su-tab .su-icon {
+    box-sizing: border-box;
+    width: 36px;
+    height: 28px;
+    padding: 4px 8px;
+    border-radius: 9px;
+  }
+
+  .su-tab.active {
+    color: var(--su-blue);
+  }
+
+  .su-tab.active .su-icon {
+    background: var(--su-blue-soft);
+  }
+}

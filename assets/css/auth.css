@@ -159,26 +159,12 @@ select { font: inherit; }
   line-height: 1.25;
 }
 
-.form-heading p,
-.terms {
+.form-heading p {
   margin: 0;
   color: var(--auth-muted);
   line-height: 1.6;
 }
 
-.notice {
-  display: none;
-  margin-bottom: 18px;
-  padding: 12px 14px;
-  border: 1px solid #d5e0f7;
-  border-radius: 8px;
-  color: var(--auth-blue-dark);
-  background: #f2f6ff;
-  font-size: .9rem;
-  line-height: 1.5;
-}
-
-.notice.is-visible { display: block; }
 .form-stack { display: grid; gap: 16px; }
 .field { display: grid; gap: 7px; }
 
@@ -208,21 +194,43 @@ select { font: inherit; }
 }
 
 .input-wrap { position: relative; }
-.input-wrap input { padding-right: 76px; }
+.input-wrap input { padding-right: 52px; }
 
 .show-password {
+  display: grid;
+  width: 36px;
+  height: 36px;
   position: absolute;
   top: 50%;
-  right: 12px;
-  padding: 4px;
+  right: 6px;
+  place-items: center;
+  padding: 0;
   border: 0;
+  border-radius: 6px;
   color: var(--auth-blue);
   background: transparent;
   cursor: pointer;
-  font-size: .85rem;
-  font-weight: 600;
   transform: translateY(-50%);
 }
+
+.show-password:focus-visible {
+  outline: 2px solid var(--auth-blue);
+  outline-offset: 1px;
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.eye-slash { display: block; }
+.show-password[data-state="visible"] .eye-slash { display: none; }
+.show-password[data-state="hidden"] { opacity: .55; }
 
 .password-strength {
   height: 4px;
@@ -322,8 +330,6 @@ select { font: inherit; }
   font-weight: 700;
   text-decoration: none;
 }
-
-.terms { font-size: .78rem; text-align: center; }
 
 @media (max-width: 900px) {
   .auth-shell { grid-template-columns: minmax(280px, .8fr) 1.2fr; }

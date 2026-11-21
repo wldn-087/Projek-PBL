@@ -1,13 +1,11 @@
 const authForm = document.querySelector("#auth-form");
-const notice = document.querySelector("#notice");
 const isRegistration = Boolean(document.querySelector("#fullname"));
 const password = document.querySelector("#password");
 const confirmPassword = document.querySelector("#confirm-password");
 const strengthMeter = document.querySelector(".password-strength");
 
-function showNotice(message) {
-  notice.textContent = message;
-  notice.classList.add("is-visible");
+function showAlert(message) {
+  window.alert(message);
 }
 
 document.querySelectorAll("[data-toggle]").forEach((button) => {
@@ -15,7 +13,8 @@ document.querySelectorAll("[data-toggle]").forEach((button) => {
     const input = document.getElementById(button.dataset.toggle);
     const isVisible = input.type === "text";
     input.type = isVisible ? "password" : "text";
-    button.textContent = isVisible ? "Lihat" : "Sembunyikan";
+    button.dataset.state = isVisible ? "hidden" : "visible";
+    button.setAttribute("aria-pressed", String(!isVisible));
     button.setAttribute(
       "aria-label",
       `${isVisible ? "Tampilkan" : "Sembunyikan"} ${input.labels[0].textContent.toLowerCase()}`
@@ -57,13 +56,9 @@ if (isRegistration) {
 
 authForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  showNotice(
-    isRegistration
-      ? "Formulir valid, tetapi pendaftaran belum terhubung ke server. Data tidak disimpan."
-      : "Login belum terhubung ke server. Data tidak dikirim atau disimpan."
-  );
+  window.location.href = isRegistration ? "login.html" : "siswa/dashboard.html";
 });
 
 document.querySelector("#forgot-link")?.addEventListener("click", () => {
-  showNotice("Fitur pemulihan kata sandi belum tersedia.");
+  showAlert("Fitur pemulihan kata sandi belum tersedia.");
 });
