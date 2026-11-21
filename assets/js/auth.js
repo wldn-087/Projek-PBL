@@ -14,6 +14,9 @@ document.querySelectorAll("[data-toggle]").forEach((button) => {
     const isVisible = input.type === "text";
     input.type = isVisible ? "password" : "text";
     button.dataset.state = isVisible ? "hidden" : "visible";
+    const icon = button.querySelector("i");
+    icon.classList.toggle("bi-eye-slash-fill", isVisible);
+    icon.classList.toggle("bi-eye-fill", !isVisible);
     button.setAttribute("aria-pressed", String(!isVisible));
     button.setAttribute(
       "aria-label",
@@ -56,6 +59,13 @@ if (isRegistration) {
 
 authForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (isRegistration) {
+    var fullNameInput = document.querySelector("#fullname");
+    if (fullNameInput) {
+      localStorage.setItem("siaplulusFullName", fullNameInput.value.trim());
+      localStorage.setItem("siaplulusUserName", fullNameInput.value.trim());
+    }
+  }
   window.location.href = isRegistration ? "login.html" : "siswa/dashboard.html";
 });
 
