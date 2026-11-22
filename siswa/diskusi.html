@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#295cd1">
+  <title>Diskusi | SiapLulus</title>
+  <link rel="icon" type="image/x-icon" href="../assets/Icon(BG).jpg">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../assets/css/siswa-nav.css">
+  <link rel="stylesheet" href="../assets/css/diskusi.css">
+</head>
+<body>
+  <div id="siswa-nav" data-active="diskusi"></div>
+  <main class="main-content">
+    <div id="siswa-topbar" data-title="Diskusi"></div>
+
+    <section class="py-4 pb-5" aria-labelledby="page-title">
+      <header class="d-flex align-items-end justify-content-between gap-3 mb-4">
+        <div>
+          <p class="text-primary fw-semibold mb-1">RUANG KOLABORASI SISWA</p>
+          <h1 class="h3 mb-1" id="page-title">Diskusi</h1>
+          <p class="text-secondary mb-0">Tanyakan materi, berbagi jawaban, dan belajar bersama.</p>
+        </div>
+      </header>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <button class="card diskusi-compose card border-0 shadow-sm rounded-4 mb-3 w-100 text-start" type="button" data-bs-toggle="modal" data-bs-target="#composeModal">
+            <span class="card-body d-flex align-items-center gap-3 p-3 p-md-4">
+              <span class="diskusi-avatar" id="compose-avatar" aria-hidden="true">S</span>
+              <span class="diskusi-compose-placeholder">Apa yang ingin kamu diskusikan?</span>
+              <span class="btn btn-primary rounded-pill ms-auto px-3">Buat posting</span>
+            </span>
+          </button>
+
+          <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-3">
+              <div class="row g-2">
+                <div class="col-md-7">
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input class="form-control border-start-0" id="discussion-search" type="search" placeholder="Cari diskusi" autocomplete="off">
+                  </div>
+                </div>
+                <div class="col-md-5">
+                  <select class="form-select" id="discussion-filter" aria-label="Filter diskusi">
+                    <option value="latest">Terbaru</option>
+                    <option value="popular">Terpopuler</option>
+                    <option value="answered">Sudah terjawab</option>
+                    <option value="unanswered">Belum terjawab</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vstack gap-3" id="discussion-feed" aria-live="polite"></div>
+          <div class="card border-0 shadow-sm rounded-4 p-4 text-center" id="discussion-empty" hidden>
+            <i class="bi bi-chat-square-text text-primary fs-2 d-block mb-2" aria-hidden="true"></i>
+            <h2 class="h6 mb-1">Diskusi tidak ditemukan</h2>
+            <p class="small text-secondary mb-0">Coba kata kunci atau filter lain.</p>
+          </div>
+        </div>
+
+        <aside class="col-lg-4">
+          <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4">
+              <h2 class="h6 mb-3">Topik populer</h2>
+              <div class="vstack gap-3" id="popular-topics"></div>
+            </div>
+          </div>
+          <div class="card border-0 bg-primary text-white rounded-4">
+            <div class="card-body p-4">
+              <i class="bi bi-lightbulb fs-4 mb-3 d-block" aria-hidden="true"></i>
+              <h2 class="h6">Diskusi yang baik</h2>
+              <p class="small mb-0 opacity-75">Tulis pertanyaan jelas, sertakan materi terkait, dan selalu jaga sopan santun.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="composeModal" tabindex="-1" aria-labelledby="composeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content rounded-4 border-0" id="compose-form">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title h5" id="composeModalLabel">Buat diskusi baru</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body vstack gap-3">
+          <div>
+            <label class="form-label fw-semibold" for="compose-subject">Mata pelajaran</label>
+            <select class="form-select" id="compose-subject" required>
+              <option value="">Pilih mata pelajaran</option>
+              <option>Matematika</option>
+              <option>Bahasa Indonesia</option>
+              <option>Bahasa Inggris</option>
+              <option>Ilmu Pengetahuan Alam</option>
+              <option>Ilmu Pengetahuan Sosial</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label fw-semibold" for="compose-title">Judul</label>
+            <input class="form-control" id="compose-title" maxlength="120" required placeholder="Ringkas pertanyaanmu">
+          </div>
+          <div>
+            <label class="form-label fw-semibold" for="compose-body">Pertanyaan</label>
+            <textarea class="form-control" id="compose-body" rows="5" maxlength="1000" required placeholder="Tulis pertanyaan atau konteks yang ingin dibahas"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-3">Posting diskusi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/siswa-nav.js"></script>
+  <script src="../assets/js/diskusi.js"></script>
+</body>
+</html>

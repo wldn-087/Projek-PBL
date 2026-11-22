@@ -1,0 +1,154 @@
+.diskusi-compose {
+  color: var(--app-ink);
+  background: #fff;
+}
+
+.diskusi-compose:hover {
+  border-color: #b9c9ee !important;
+  background: #fbfdff;
+}
+
+.diskusi-avatar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--app-blue);
+  background: var(--app-blue-soft);
+  font-weight: 800;
+}
+
+.diskusi-compose-placeholder {
+  color: var(--app-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.diskusi-thread {
+  overflow: hidden;
+}
+
+.diskusi-thread-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.diskusi-author-avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, var(--app-blue), #668bf0);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.diskusi-author-avatar.seed {
+  background: linear-gradient(135deg, #4e6e96, #91a9c6);
+}
+
+.diskusi-thread-actions {
+  margin-left: auto;
+}
+
+.diskusi-title {
+  color: var(--app-ink);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.diskusi-body {
+  color: #4f5f75;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.diskusi-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--app-muted);
+  background: transparent;
+  font-size: 13px;
+}
+
+.diskusi-action:hover,
+.diskusi-action.active {
+  color: var(--app-blue);
+  background: var(--app-blue-soft);
+}
+
+.diskusi-replies {
+  border-top: 1px solid var(--app-line);
+}
+
+.diskusi-reply {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.diskusi-reply:last-child {
+  border-bottom: 0;
+}
+
+.diskusi-reply-avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--app-blue);
+  background: var(--app-blue-soft);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.diskusi-reply-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.diskusi-reply-form .form-control {
+  resize: none;
+}
+
+.popular-topic {
+  display: block;
+  color: var(--app-ink);
+  text-decoration: none;
+}
+
+.popular-topic:hover {
+  color: var(--app-blue);
+}
+
+@media (max-width: 575.98px) {
+  .diskusi-compose-placeholder {
+    display: none;
+  }
+
+  .diskusi-compose .btn {
+    font-size: 12px;
+  }
+
+  .diskusi-thread-actions {
+    display: none;
+  }
+
+  .diskusi-reply-form {
+    align-items: stretch;
+  }
+}

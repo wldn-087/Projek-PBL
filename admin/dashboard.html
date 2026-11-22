@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#295cd1">
+  <title>Panel Admin | SiapLulus</title>
+  <link rel="icon" type="image/x-icon" href="../assets/Icon(BG).jpg">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../assets/css/siswa-nav.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+  <aside class="admin-sidebar" aria-label="Menu administrasi">
+    <a class="app-brand" href="dashboard.html" aria-label="SiapLulus, ke dashboard admin">
+      <img class="app-brand-mark" src="../assets/Icon.png" alt="" aria-hidden="true">
+      <span>SiapLulus</span>
+    </a>
+    <p class="app-nav-label">PANEL ADMIN</p>
+    <nav class="app-links" id="admin-nav" aria-label="Navigasi admin"></nav>
+    <div class="app-bottom">
+      <a class="app-logout" href="../login.html" aria-label="Keluar dari panel admin">
+        <i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <nav class="app-tabs" id="admin-tabs" aria-label="Menu administrasi"></nav>
+
+  <main class="main-content">
+    <header class="app-topbar">
+      <div class="app-crumb">SiapLulus <span>/</span> <strong id="admin-page-title">Dashboard</strong></div>
+      <div class="app-top-right">
+        <span class="app-avatar" aria-hidden="true">A</span>
+        <span class="app-user-name">Administrator</span>
+      </div>
+    </header>
+
+    <section class="py-4 pb-5">
+      <section class="admin-panel" data-panel="dashboard">
+        <header class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+          <div>
+            <p class="text-primary fw-semibold mb-1">ADMINISTRATOR / RINGKASAN</p>
+            <h1 class="h3 mb-1">Dashboard Admin</h1>
+            <p class="text-secondary mb-0">Pantau konten pembelajaran dan buka pengelolaan yang dibutuhkan.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2 rounded-3 bg-white border px-3 py-2">
+            <i class="bi bi-calendar3 text-primary" aria-hidden="true"></i>
+            <div><span class="d-block text-secondary small">Hari ini</span><time class="fw-semibold small" id="dashboard-date"></time></div>
+          </div>
+        </header>
+        <div class="row g-3 mb-4" aria-label="Statistik platform">
+          <div class="col-6 col-xl">
+            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+              <i class="bi bi-people text-primary fs-4 mb-3 d-block" aria-hidden="true"></i>
+              <span class="text-secondary small">Total siswa</span><p class="h4 mb-0 mt-2">1.248</p>
+            </div></article>
+          </div>
+          <div class="col-6 col-xl">
+            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+              <i class="bi bi-person-badge text-primary fs-4 mb-3 d-block" aria-hidden="true"></i>
+              <span class="text-secondary small">Pengajar aktif</span><p class="h4 mb-0 mt-2">24</p>
+            </div></article>
+          </div>
+          <div class="col-6 col-xl">
+            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+              <i class="bi bi-book text-primary fs-4 mb-3 d-block" aria-hidden="true"></i>
+              <span class="text-secondary small">Materi belajar</span><p class="h4 mb-0 mt-2">86</p>
+            </div></article>
+          </div>
+          <div class="col-6 col-xl">
+            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+              <i class="bi bi-ui-checks text-primary fs-4 mb-3 d-block" aria-hidden="true"></i>
+              <span class="text-secondary small">Total soal</span><p class="h4 mb-0 mt-2">520</p>
+            </div></article>
+          </div>
+          <div class="col-12 col-xl">
+            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+              <i class="bi bi-award text-primary fs-4 mb-3 d-block" aria-hidden="true"></i>
+              <span class="text-secondary small">Rata-rata nilai</span><p class="h4 mb-0 mt-2">79</p>
+            </div></article>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <article class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+                <p class="text-primary small fw-semibold mb-1">AKTIVITAS PLATFORM</p>
+                <h2 class="h5 mb-1">Aktivitas belajar siswa</h2>
+                <p class="small text-secondary mb-0">Ringkasan materi dan latihan selama tujuh hari terakhir.</p>
+              </div>
+              <div class="card-body px-4">
+                <div class="d-flex flex-wrap gap-3 small text-secondary mb-3">
+                  <span><i class="bi bi-circle-fill text-primary me-1" aria-hidden="true"></i>Materi dipelajari</span>
+                  <span><i class="bi bi-circle-fill text-success me-1" aria-hidden="true"></i>Latihan dikerjakan</span>
+                </div>
+                <div class="vstack gap-3" role="img" aria-label="Grafik aktivitas belajar selama tujuh hari">
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Sen</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Senin" aria-valuenow="48" aria-valuemin="0" aria-valuemax="100" style="width:48%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Senin" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100" style="width:35%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Sel</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Selasa" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width:60%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Selasa" aria-valuenow="43" aria-valuemin="0" aria-valuemax="100" style="width:43%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Rab</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Rabu" aria-valuenow="44" aria-valuemin="0" aria-valuemax="100" style="width:44%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Rabu" aria-valuenow="53" aria-valuemin="0" aria-valuemax="100" style="width:53%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Kam</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Kamis" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" style="width:75%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Kamis" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100" style="width:55%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Jum</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Jumat" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" style="width:62%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Jumat" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" style="width:70%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Sab</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Sabtu" aria-valuenow="86" aria-valuemin="0" aria-valuemax="100" style="width:86%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Sabtu" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" style="width:64%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                  <div class="row align-items-center g-2"><span class="col-2 col-sm-1 small text-secondary">Min</span><div class="col"><div class="progress-stacked"><div class="progress" role="progressbar" aria-label="Materi Minggu" aria-valuenow="69" aria-valuemin="0" aria-valuemax="100" style="width:69%"><div class="progress-bar"></div></div><div class="progress" role="progressbar" aria-label="Latihan Minggu" aria-valuenow="81" aria-valuemin="0" aria-valuemax="100" style="width:81%"><div class="progress-bar bg-success"></div></div></div></div></div>
+                </div>
+                <div class="row g-3 border-top mt-4 pt-3">
+                  <div class="col-sm-6"><span class="d-block small text-secondary">Materi dipelajari</span><strong>486</strong></div>
+                  <div class="col-sm-6"><span class="d-block small text-secondary">Latihan diselesaikan</span><strong>372</strong></div>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="col-lg-4">
+            <article class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-header bg-white border-0 px-4 pt-4 pb-2"><p class="text-primary small fw-semibold mb-1">AKSES CEPAT</p><h2 class="h5 mb-0">Kelola platform</h2></div>
+              <div class="list-group list-group-flush px-3 pb-3">
+                <a class="list-group-item list-group-item-action border-0 rounded-3 d-flex align-items-center gap-3 py-3" href="#materi"><i class="bi bi-book text-primary fs-5" aria-hidden="true"></i><span class="flex-grow-1"><strong class="d-block small">Tambah materi</strong><span class="text-secondary small">Susun materi belajar baru</span></span><i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i></a>
+                <a class="list-group-item list-group-item-action border-0 rounded-3 d-flex align-items-center gap-3 py-3" href="#soal"><i class="bi bi-ui-checks text-primary fs-5" aria-hidden="true"></i><span class="flex-grow-1"><strong class="d-block small">Kelola bank soal</strong><span class="text-secondary small">Atur soal dan paket latihan</span></span><i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i></a>
+                <a class="list-group-item list-group-item-action border-0 rounded-3 d-flex align-items-center gap-3 py-3" href="#pengajar"><i class="bi bi-person-badge text-primary fs-5" aria-hidden="true"></i><span class="flex-grow-1"><strong class="d-block small">Data pengajar</strong><span class="text-secondary small">Kelola pengajar platform</span></span><i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i></a>
+                <a class="list-group-item list-group-item-action border-0 rounded-3 d-flex align-items-center gap-3 py-3" href="#progress"><i class="bi bi-bar-chart-line text-primary fs-5" aria-hidden="true"></i><span class="flex-grow-1"><strong class="d-block small">Laporan progress</strong><span class="text-secondary small">Tinjau capaian belajar siswa</span></span><i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i></a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-7">
+            <article class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex align-items-start justify-content-between gap-3">
+                <div><p class="text-primary small fw-semibold mb-1">KONTEN PEMBELAJARAN</p><h2 class="h5 mb-1">Materi terbaru</h2><p class="small text-secondary mb-0">Materi yang baru ditambahkan atau diperbarui.</p></div>
+                <a class="btn btn-outline-primary btn-sm rounded-3" href="#materi">Lihat semua</a>
+              </div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                  <thead><tr><th class="px-4">Materi</th><th>Mata pelajaran</th><th>Pengajar</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td class="px-4 fw-semibold">Persamaan Linear</td><td>Matematika</td><td>Rina Putri</td><td><span class="badge text-bg-success">Terbit</span></td></tr>
+                    <tr><td class="px-4 fw-semibold">Teks Eksplanasi</td><td>Bahasa Indonesia</td><td>Dimas Pratama</td><td><span class="badge text-bg-success">Terbit</span></td></tr>
+                    <tr><td class="px-4 fw-semibold">Sistem Tata Surya</td><td>IPA</td><td>Siti Rahma</td><td><span class="badge text-bg-warning">Perlu tinjauan</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+          <div class="col-lg-5">
+            <article class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex align-items-start justify-content-between gap-2">
+                <div><p class="text-primary small fw-semibold mb-1">EVALUASI</p><h2 class="h5 mb-1">Ringkasan bank soal</h2><p class="small text-secondary mb-0">Jumlah soal per mata pelajaran.</p></div>
+                <a class="btn btn-outline-primary btn-sm rounded-3" href="#soal">Kelola soal</a>
+              </div>
+              <div class="card-body pt-2">
+                <div class="mb-3"><div class="d-flex justify-content-between small mb-2"><span>Matematika</span><strong>160</strong></div><div class="progress" role="progressbar" aria-label="Soal Matematika" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:82%"></div></div></div>
+                <div class="mb-3"><div class="d-flex justify-content-between small mb-2"><span>Bahasa Indonesia</span><strong>140</strong></div><div class="progress" role="progressbar" aria-label="Soal Bahasa Indonesia" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-info" style="width:72%"></div></div></div>
+                <div class="mb-3"><div class="d-flex justify-content-between small mb-2"><span>IPA</span><strong>125</strong></div><div class="progress" role="progressbar" aria-label="Soal IPA" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:64%"></div></div></div>
+                <div><div class="d-flex justify-content-between small mb-2"><span>Bahasa Inggris</span><strong>95</strong></div><div class="progress" role="progressbar" aria-label="Soal Bahasa Inggris" aria-valuenow="49" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-warning" style="width:49%"></div></div></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <article class="card border-0 shadow-sm rounded-4 mb-4">
+          <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div><p class="text-primary small fw-semibold mb-1">PEMANTAUAN BELAJAR</p><h2 class="h5 mb-1">Progress siswa</h2><p class="small text-secondary mb-0">Ringkasan aktivitas dan hasil belajar siswa.</p></div>
+            <div class="d-flex gap-2">
+              <input class="form-control form-control-sm" id="student-search" type="search" placeholder="Cari siswa" aria-label="Cari siswa">
+              <button class="btn btn-outline-primary btn-sm text-nowrap" id="export-students" type="button"><i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor CSV</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0" id="student-table">
+              <thead><tr><th class="px-4">Nama siswa</th><th>Materi selesai</th><th>Latihan soal</th><th>Nilai rata-rata</th><th>Aktivitas terakhir</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="px-4 fw-semibold">Nadia Aulia</td><td>18 / 24</td><td>32 paket</td><td>88</td><td>Hari ini, 09.40</td><td><span class="badge text-bg-success">Aktif</span></td></tr>
+                <tr><td class="px-4 fw-semibold">Rafi Firmansyah</td><td>14 / 24</td><td>26 paket</td><td>82</td><td>Hari ini, 08.15</td><td><span class="badge text-bg-success">Aktif</span></td></tr>
+                <tr><td class="px-4 fw-semibold">Dewi Puspita</td><td>10 / 24</td><td>18 paket</td><td>76</td><td>2 hari lalu</td><td><span class="badge text-bg-warning">Perlu dipantau</span></td></tr>
+                <tr><td class="px-4 fw-semibold">Andi Saputra</td><td>7 / 24</td><td>12 paket</td><td>68</td><td>5 hari lalu</td><td><span class="badge text-bg-warning">Perlu dipantau</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer bg-white border-0 px-4 py-3 d-flex justify-content-between align-items-center">
+            <span class="small text-secondary" id="student-count">Menampilkan 4 dari 1.248 siswa</span>
+            <a class="small text-decoration-none" href="#progress">Buka laporan lengkap <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <article class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex align-items-start justify-content-between gap-3">
+            <div><p class="text-primary small fw-semibold mb-1">TIM PENGAJAR</p><h2 class="h5 mb-1">Pengajar terbaru</h2><p class="small text-secondary mb-0">Status pengajar pada platform.</p></div>
+            <a class="btn btn-outline-primary btn-sm rounded-3" href="#pengajar">Kelola pengajar</a>
+          </div>
+          <div class="list-group list-group-flush px-3 pb-3">
+            <div class="list-group-item border-0 px-2 py-3 d-flex align-items-center gap-3"><span class="app-avatar" aria-hidden="true">RP</span><span class="flex-grow-1"><strong class="d-block small">Rina Putri, S.Pd.</strong><span class="text-secondary small">Matematika, 12 materi</span></span><span class="badge text-bg-success">Aktif</span></div>
+            <div class="list-group-item border-0 px-2 py-3 d-flex align-items-center gap-3"><span class="app-avatar" aria-hidden="true">DP</span><span class="flex-grow-1"><strong class="d-block small">Dimas Pratama, S.Pd.</strong><span class="text-secondary small">Bahasa Indonesia, 9 materi</span></span><span class="badge text-bg-success">Aktif</span></div>
+            <div class="list-group-item border-0 px-2 py-3 d-flex align-items-center gap-3"><span class="app-avatar" aria-hidden="true">SR</span><span class="flex-grow-1"><strong class="d-block small">Siti Rahma, S.Pd.</strong><span class="text-secondary small">IPA, 8 materi</span></span><span class="badge text-bg-warning">Menunggu verifikasi</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="admin-panel" data-panel="materi" hidden>
+        <header class="d-flex align-items-end justify-content-between gap-3 mb-4">
+          <div><p class="text-primary fw-semibold mb-1">KONTEN PEMBELAJARAN</p><h1 class="h3 mb-1">Manajemen Materi</h1><p class="text-secondary mb-0">Kelola mata pelajaran, bab, dan submateri.</p></div>
+          <button class="btn btn-primary rounded-3" type="button" data-admin-toast="Form tambah materi siap digunakan"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah materi</button>
+        </header>
+        <div class="card border-0 shadow-sm rounded-4"><div class="table-responsive">
+          <table class="table align-middle mb-0"><thead><tr><th class="px-4">Materi</th><th>Mata pelajaran</th><th>Jenjang</th><th>Status</th><th class="text-end px-4">Aksi</th></tr></thead>
+            <tbody>
+              <tr><td class="px-4 fw-semibold">Persamaan Linear Dua Variabel</td><td>Matematika</td><td>SMP / SMK</td><td><span class="badge text-bg-success">Aktif</span></td><td class="text-end px-4"><button class="btn btn-sm btn-light" type="button" aria-label="Edit materi"><i class="bi bi-pencil"></i></button></td></tr>
+              <tr><td class="px-4 fw-semibold">Tata Surya</td><td>IPA</td><td>SMP</td><td><span class="badge text-bg-success">Aktif</span></td><td class="text-end px-4"><button class="btn btn-sm btn-light" type="button" aria-label="Edit materi"><i class="bi bi-pencil"></i></button></td></tr>
+              <tr><td class="px-4 fw-semibold">Passive Voice</td><td>Bahasa Inggris</td><td>SMA / SMK</td><td><span class="badge text-bg-secondary">Draft</span></td><td class="text-end px-4"><button class="btn btn-sm btn-light" type="button" aria-label="Edit materi"><i class="bi bi-pencil"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </section>
+
+      <section class="admin-panel" data-panel="soal" hidden>
+        <header class="d-flex align-items-end justify-content-between gap-3 mb-4">
+          <div><p class="text-primary fw-semibold mb-1">BANK PERTANYAAN</p><h1 class="h3 mb-1">Manajemen Soal</h1><p class="text-secondary mb-0">Kelola latihan, tryout, jawaban, dan pembahasan.</p></div>
+          <button class="btn btn-primary rounded-3" type="button" data-admin-toast="Form tambah soal siap digunakan"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah soal</button>
+        </header>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4"><article class="card border-0 shadow-sm rounded-4"><div class="card-body"><span class="text-secondary small">Soal latihan</span><p class="h4 mb-0 mt-2">244</p></div></article></div>
+          <div class="col-md-4"><article class="card border-0 shadow-sm rounded-4"><div class="card-body"><span class="text-secondary small">Paket tryout</span><p class="h4 mb-0 mt-2">16</p></div></article></div>
+          <div class="col-md-4"><article class="card border-0 shadow-sm rounded-4"><div class="card-body"><span class="text-secondary small">Menunggu review</span><p class="h4 mb-0 mt-2">7</p></div></article></div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 p-4"><p class="text-secondary mb-3">Kategori soal</p><div class="d-flex flex-wrap gap-2"><span class="badge rounded-pill text-bg-primary p-2 px-3">Matematika</span><span class="badge rounded-pill text-bg-success p-2 px-3">IPA</span><span class="badge rounded-pill text-bg-info p-2 px-3">Bahasa Inggris</span><span class="badge rounded-pill text-bg-warning p-2 px-3">IPS</span></div></div>
+      </section>
+
+      <section class="admin-panel" data-panel="progress" hidden>
+        <header class="mb-4"><p class="text-primary fw-semibold mb-1">MONITOR PEMBELAJARAN</p><h1 class="h3 mb-1">Laporan Progress Siswa</h1><p class="text-secondary mb-0">Pantau penyelesaian materi, nilai, dan siswa yang perlu bimbingan.</p></header>
+        <div class="card border-0 shadow-sm rounded-4"><div class="table-responsive">
+          <table class="table align-middle mb-0"><thead><tr><th class="px-4">Siswa</th><th>Materi selesai</th><th>Latihan</th><th>Rata-rata</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="px-4 fw-semibold">Aulia Rahma</td><td>82%</td><td>36</td><td>88</td><td><span class="badge text-bg-success">Aktif</span></td></tr>
+              <tr><td class="px-4 fw-semibold">Raka Maulana</td><td>68%</td><td>24</td><td>82</td><td><span class="badge text-bg-success">Aktif</span></td></tr>
+              <tr><td class="px-4 fw-semibold">Nanda Putri</td><td>41%</td><td>12</td><td>65</td><td><span class="badge text-bg-warning">Perlu bimbingan</span></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </section>
+
+      <section class="admin-panel" data-panel="pengajar" hidden>
+        <header class="d-flex align-items-end justify-content-between gap-3 mb-4">
+          <div><p class="text-primary fw-semibold mb-1">TIM PEMBELAJARAN</p><h1 class="h3 mb-1">Manajemen Pengajar</h1><p class="text-secondary mb-0"><span id="teacher-count">0</span> pengajar terdaftar. Kelola mata pelajaran dan status pengajar.</p></div>
+          <button class="btn btn-primary rounded-3" type="button" data-bs-toggle="modal" data-bs-target="#teacherModal"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengajar</button>
+        </header>
+        <div class="card border-0 shadow-sm rounded-4"><div class="table-responsive">
+          <table class="table align-middle mb-0"><thead><tr><th class="px-4">Nama</th><th>Mata pelajaran</th><th>Status</th><th class="text-end px-4">Aksi</th></tr></thead>
+            <tbody id="teacher-list"></tbody>
+          </table>
+        </div></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal fade" id="teacherModal" tabindex="-1" aria-labelledby="teacherModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content border-0 rounded-4" id="teacher-form">
+        <div class="modal-header border-0 pb-0"><h2 class="modal-title h5" id="teacherModalLabel">Tambah Pengajar</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body vstack gap-3">
+          <div><label class="form-label fw-semibold" for="teacher-name">Nama pengajar</label><input class="form-control" id="teacher-name" required></div>
+          <div><label class="form-label fw-semibold" for="teacher-subject">Mata pelajaran</label><input class="form-control" id="teacher-subject" required></div>
+        </div>
+        <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Tambah</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast align-items-center text-bg-primary border-0" id="admin-toast" role="status" aria-live="polite">
+      <div class="d-flex"><div class="toast-body" id="admin-toast-text"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>

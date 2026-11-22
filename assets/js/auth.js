@@ -68,7 +68,19 @@ authForm.addEventListener("submit", (event) => {
     const levelInput = document.querySelector("#level");
     if (levelInput) localStorage.setItem("siaplulusLevel", levelInput.value);
   }
-  window.location.href = isRegistration ? "login.html" : "siswa/dashboard.html";
+  if (!isRegistration) {
+    const identityInput = document.querySelector("#email");
+    const identity = identityInput ? identityInput.value.trim().toLocaleLowerCase("id") : "";
+    const adminIdentities = ["admin", "admin@siaplulus.id"];
+    const role = adminIdentities.includes(identity) ? "admin" : "siswa";
+    localStorage.setItem("siaplulusRole", role);
+    localStorage.setItem("siaplulusUserName",
+      role === "admin" ? "Administrator" : "Siswa SiapLulus");
+    window.location.href = role === "admin" ? "admin/dashboard.html" : "siswa/dashboard.html";
+  } else {
+    localStorage.setItem("siaplulusRole", "siswa");
+    window.location.href = "login.html";
+  }
 });
 
 document.querySelector("#forgot-link")?.addEventListener("click", () => {

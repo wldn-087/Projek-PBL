@@ -1,0 +1,49 @@
+.admin-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  width: var(--app-nav-w);
+  flex-direction: column;
+  padding: 28px 18px 18px;
+  border-right: 1px solid var(--app-line);
+  background: #fff;
+  font-family: "DM Sans", sans-serif;
+}
+
+.admin-sidebar,
+.app-tabs {
+  box-sizing: border-box;
+  font-family: "DM Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.admin-sidebar *,
+.app-tabs * {
+  box-sizing: border-box;
+}
+
+.admin-sidebar a,
+.app-tabs a {
+  text-decoration: none;
+}
+
+.admin-sidebar .app-link:focus-visible,
+.admin-sidebar .app-brand:focus-visible,
+.admin-sidebar .app-logout:focus-visible,
+.app-tab:focus-visible {
+  outline: 2px solid var(--app-blue);
+  outline-offset: 2px;
+}
+
+.admin-panel {
+  min-height: calc(100vh - 76px);
+}
+
+@media (max-width: 760px) {
+  .admin-sidebar {
+    display: none;
+  }
+}
