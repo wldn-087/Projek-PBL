@@ -271,10 +271,40 @@
       return response.json();
     })
     .then(function (data) {
-      if (!data || !Array.isArray(data.subjects) || data.subjects.length === 0) {
+      var saved = localStorage.getItem("siaplulusMateriaData");
+      if (saved) data = JSON.parse(saved);
+      if (!data || !Array.isArray(data.subjects) || data.subjects.length === 0 ||
+          data.subjects.some(function (subject) {
+            return !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
+              return !Array.isArray(chapter.topics);
+            });
+          })) {
         throw new Error("Format data materi tidak valid.");
       }
-      initialize(data.subjects);
+      var publishedSubjects = data.subjects.map(function (subject) {
+        return {
+          id: subject.id,
+          name: subject.name,
+          icon: subject.icon,
+          chapters: subject.chapters.map(function (chapter) {
+            return {
+              id: chapter.id,
+              name: chapter.name,
+              topics: chapter.topics.filter(function (topic) {
+                return !topic.status || topic.status === "published";
+              })
+            };
+          }).filter(function (chapter) {
+            return chapter.topics.length > 0;
+          })
+        };
+      }).filter(function (subject) {
+        return subject.chapters.length > 0;
+      });
+      if (!publishedSubjects.length) {
+        throw new Error("Belum ada materi yang diterbitkan.");
+      }
+      initialize(publishedSubjects);
     })
     .catch(function (error) {
       var message = document.getElementById("materi-load-error");

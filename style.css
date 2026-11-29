@@ -35,7 +35,6 @@ body {
 }
 
 .brand img { object-fit: contain; }
-.brand:hover { color: var(--ink); }
 
 .app-nav .nav-link {
   padding: 10px 12px;
