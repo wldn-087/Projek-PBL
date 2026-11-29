@@ -222,7 +222,7 @@
       <section class="admin-panel" data-panel="materi" hidden>
         <header class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2 mb-4">
           <div><p class="text-primary fw-semibold mb-1">KONTEN PEMBELAJARAN</p><h1 class="h3 mb-1">Kelola Materi</h1><p class="text-secondary mb-0">Tambah, tinjau, dan perbarui materi pembelajaran.</p></div>
-          <a class="btn btn-primary rounded-3" href="#materi-form"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah materi</a>
+          <a class="btn btn-primary rounded-3" href="materi-form.html"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah materi</a>
         </header>
         <div class="alert alert-danger" id="material-error" role="alert" hidden></div>
         <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -230,6 +230,9 @@
             <div><h2 class="h5 mb-1">Daftar Materi</h2><p class="small text-secondary mb-0"><span id="material-count">0</span> materi</p></div>
             <div class="d-flex flex-column flex-sm-row gap-2">
               <input class="form-control form-control-sm" id="material-search" type="search" placeholder="Cari materi" aria-label="Cari materi">
+              <select class="form-select form-select-sm" id="material-subject-filter" aria-label="Filter mata pelajaran materi">
+                <option value="all">Semua mata pelajaran</option>
+              </select>
               <select class="form-select form-select-sm" id="material-status-filter" aria-label="Filter status materi">
                 <option value="all">Semua status</option><option value="published">Terbit</option><option value="review">Perlu tinjauan</option><option value="draft">Draft</option>
               </select>
@@ -243,71 +246,6 @@
           </div>
           <div class="px-4 py-3 small text-secondary" id="material-empty" hidden>Tidak ada materi yang cocok dengan pencarian.</div>
         </article>
-      </section>
-
-      <section class="admin-panel" data-panel="materi-form" hidden>
-        <header class="mb-4">
-          <a class="small text-decoration-none" href="#materi"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke daftar materi</a>
-          <p class="text-primary fw-semibold mb-1 mt-3">KONTEN PEMBELAJARAN</p>
-          <h1 class="h3 mb-1" id="material-form-heading">Tambah Materi</h1>
-          <p class="text-secondary mb-0">Isi informasi dan konten materi, lalu simpan sebagai draft atau terbitkan.</p>
-        </header>
-        <div class="alert alert-danger" id="material-form-error" role="alert" hidden></div>
-        <form class="card border-0 shadow-sm rounded-4" id="material-form">
-          <div class="card-body p-4">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-semibold" for="material-subject">Mata pelajaran</label>
-                <select class="form-select" id="material-subject" required></select>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-semibold" for="material-chapter">Bab</label>
-                <input class="form-control" id="material-chapter" required maxlength="100" placeholder="Contoh: Aljabar">
-              </div>
-              <div class="col-md-8">
-                <label class="form-label fw-semibold" for="material-title">Judul materi</label>
-                <input class="form-control" id="material-title" required maxlength="140">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label fw-semibold" for="material-duration">Estimasi waktu</label>
-                <input class="form-control" id="material-duration" required maxlength="40" placeholder="Contoh: 15 menit">
-              </div>
-              <div class="col-12">
-                <label class="form-label fw-semibold" for="material-levels">Jenjang yang disarankan</label>
-                <select class="form-select" id="material-levels" multiple required size="3">
-                  <option value="smp">SMP</option><option value="sma">SMA / MA</option><option value="smk">SMK</option>
-                </select>
-                <div class="form-text">Gunakan Ctrl (Windows) atau Command (Mac) untuk memilih lebih dari satu.</div>
-              </div>
-              <div class="col-12">
-                <label class="form-label fw-semibold" for="material-intro">Pengantar</label>
-                <textarea class="form-control" id="material-intro" rows="2" required maxlength="500"></textarea>
-              </div>
-              <div class="col-12">
-                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                  <label class="form-label fw-semibold mb-0">Isi materi</label>
-                  <button class="btn btn-sm btn-outline-primary rounded-3" type="button" id="material-add-section"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah bagian</button>
-                </div>
-                <div class="vstack gap-3" id="material-sections"></div>
-              </div>
-              <div class="col-md-8">
-                <label class="form-label fw-semibold" for="material-summary">Ringkasan materi</label>
-                <textarea class="form-control" id="material-summary" rows="3" required maxlength="700"></textarea>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label fw-semibold" for="material-status">Status</label>
-                <select class="form-select" id="material-status">
-                  <option value="draft">Draft</option><option value="review">Perlu tinjauan</option><option value="published">Terbit</option>
-                </select>
-                <div class="form-text">Materi berstatus Terbit akan muncul di halaman siswa.</div>
-              </div>
-            </div>
-          </div>
-          <div class="card-footer bg-white border-0 px-4 pb-4 d-flex justify-content-end gap-2">
-            <a class="btn btn-light rounded-3" href="#materi">Batal</a>
-            <button class="btn btn-primary rounded-3" type="submit"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Simpan materi</button>
-          </div>
-        </form>
       </section>
 
       <section class="admin-panel" data-panel="materi-review" hidden>
@@ -343,22 +281,59 @@
 
       <section class="admin-panel" data-panel="soal" hidden>
         <header class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2 mb-4">
-          <div><p class="text-primary fw-semibold mb-1">BANK PERTANYAAN</p><h1 class="h3 mb-1">Manajemen Soal</h1><p class="text-secondary mb-0">Kelola latihan, tryout, jawaban, dan pembahasan.</p></div>
-          <button class="btn btn-primary rounded-3" type="button" data-admin-toast="Form tambah soal siap digunakan"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah soal</button>
+          <div><p class="text-primary fw-semibold mb-1">BANK PERTANYAAN</p><h1 class="h3 mb-1">Kelola Latihan Soal</h1><p class="text-secondary mb-0">Buat, tinjau, dan perbarui soal pilihan ganda.</p></div>
+          <a class="btn btn-primary rounded-3" href="soal-form.html"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah soal</a>
         </header>
+        <div class="alert alert-danger" id="question-error" role="alert" hidden></div>
         <div class="row g-3 mb-4">
-          <div class="col-6 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Soal latihan</span><i class="bi bi-ui-checks text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0">244</p></div></article></div>
-          <div class="col-6 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Paket tryout</span><i class="bi bi-stopwatch text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0">16</p></div></article></div>
-          <div class="col-12 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Menunggu review</span><i class="bi bi-hourglass-split text-warning fs-5" aria-hidden="true"></i></div><p class="h4 mb-0">7</p></div></article></div>
+          <div class="col-6 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Total soal</span><i class="bi bi-ui-checks text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="question-count">0</p></div></article></div>
+          <div class="col-6 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Perlu tinjauan</span><i class="bi bi-hourglass-split text-warning fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="question-review-count">0</p></div></article></div>
+          <div class="col-12 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Paket tryout</span><i class="bi bi-stopwatch text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="question-package-count">0</p></div></article></div>
         </div>
+        <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="card-header bg-white border-0 px-4 pt-4 pb-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <h2 class="h5 mb-0">Daftar Soal</h2>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+              <input class="form-control form-control-sm" id="question-search" type="search" placeholder="Cari soal" aria-label="Cari soal">
+              <select class="form-select form-select-sm" id="question-subject-filter" aria-label="Filter mata pelajaran soal">
+                <option value="all">Semua mata pelajaran</option>
+              </select>
+              <select class="form-select form-select-sm" id="question-status-filter" aria-label="Filter status soal">
+                <option value="all">Semua status</option><option value="published">Terbit</option><option value="review">Perlu tinjauan</option><option value="draft">Draft</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th class="px-4" scope="col">Pertanyaan</th><th scope="col">Submateri</th><th scope="col">Mata pelajaran</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
+              <tbody id="question-list"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-3 small text-secondary" id="question-empty" hidden>Tidak ada soal yang cocok dengan pencarian.</div>
+        </article>
+      </section>
+
+      <section class="admin-panel" data-panel="soal-review" hidden>
+        <header class="mb-4">
+          <a class="small text-decoration-none" href="#soal"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke daftar soal</a>
+          <p class="text-primary fw-semibold mb-1 mt-3">PRATINJAU SOAL</p>
+          <h1 class="h3 mb-1" id="question-review-title"></h1>
+          <p class="text-secondary mb-0" id="question-review-topic"></p>
+        </header>
+        <div class="alert alert-danger" id="question-review-error" role="alert" hidden></div>
         <article class="card border-0 shadow-sm rounded-4">
-          <div class="card-body p-4">
-            <h2 class="h5 mb-3">Mata Pelajaran</h2>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2"><i class="bi bi-calculator me-1" aria-hidden="true"></i>Matematika</span>
-              <span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2"><i class="bi bi-flask me-1" aria-hidden="true"></i>IPA</span>
-              <span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2"><i class="bi bi-translate me-1" aria-hidden="true"></i>Bahasa Inggris</span>
-              <span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2"><i class="bi bi-globe me-1" aria-hidden="true"></i>IPS</span>
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="badge text-bg-primary rounded-pill" id="question-review-subject"></span>
+              <span class="badge rounded-pill" id="question-review-status"></span>
+            </div>
+            <h2 class="h5 lh-base mb-4" id="question-review-prompt"></h2>
+            <div class="vstack gap-2 mb-4" id="question-review-options"></div>
+            <div class="alert alert-success border-0 rounded-3 mb-3" id="question-review-answer"></div>
+            <div class="alert alert-light border rounded-3 mb-4"><strong class="d-block mb-1">Pembahasan</strong><span id="question-review-explanation"></span></div>
+            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+              <a class="btn btn-light rounded-3" href="#soal">Tutup</a>
+              <button class="btn btn-primary rounded-3" type="button" id="question-review-edit"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit soal</button>
             </div>
           </div>
         </article>

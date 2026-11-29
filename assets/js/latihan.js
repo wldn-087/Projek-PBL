@@ -459,7 +459,55 @@
     loadJSON("../data/materi.json"),
     loadJSON("../data/latihan.json")
   ]).then(function (data) {
-    initialize(data[0], data[1]);
+    var savedMaterials = localStorage.getItem("siaplulusMateriaData");
+    var savedQuiz = localStorage.getItem("siaplulusLatihanData");
+    var materialData = savedMaterials ? JSON.parse(savedMaterials) : data[0];
+    var quizData = savedQuiz ? JSON.parse(savedQuiz) : data[1];
+    var publishedMaterials = materialData.subjects.map(function (subject) {
+      return {
+        id: subject.id,
+        name: subject.name,
+        icon: subject.icon,
+        chapters: subject.chapters.map(function (chapter) {
+          return {
+            id: chapter.id,
+            name: chapter.name,
+            topics: chapter.topics.filter(function (topic) {
+              return !topic.status || topic.status === "published";
+            })
+          };
+        }).filter(function (chapter) {
+          return chapter.topics.length > 0;
+        })
+      };
+    }).filter(function (subject) {
+      return subject.chapters.length > 0;
+    });
+    var topicIds = Object.create(null);
+    publishedMaterials.forEach(function (subject) {
+      subject.chapters.forEach(function (chapter) {
+        chapter.topics.forEach(function (topic) { topicIds[topic.id] = true; });
+      });
+    });
+    var publishedQuestions = quizData.questions.filter(function (question) {
+      return (!question.status || question.status === "published") && topicIds[question.topicId];
+    });
+    var questionIds = Object.create(null);
+    publishedQuestions.forEach(function (question) { questionIds[question.id] = true; });
+    var publishedPackages = quizData.packages.map(function (quizPackage) {
+      return {
+        id: quizPackage.id,
+        title: quizPackage.title,
+        durationMinutes: quizPackage.durationMinutes,
+        questionIds: quizPackage.questionIds.filter(function (id) { return questionIds[id]; })
+      };
+    }).filter(function (quizPackage) {
+      return quizPackage.questionIds.length > 0;
+    });
+    initialize(publishedMaterials, {
+      questions: publishedQuestions,
+      packages: publishedPackages
+    });
   }).catch(function (error) {
     var message = document.getElementById("latihan-load-error");
     if (message) {

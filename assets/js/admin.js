@@ -8,9 +8,9 @@
 
   var TEACHER_KEY = "siaplulusTeachers";
   var MATERIAL_KEY = "siaplulusMateriaData";
+  var QUIZ_KEY = "siaplulusLatihanData";
   var materialsData = null;
-  var editingMaterialId = null;
-  var sectionEditorCount = 0;
+  var quizData = null;
   var items = [
     { id: "dashboard", label: "Dashboard", icon: "bi-speedometer2" },
     { id: "materi", label: "Materi", icon: "bi-book" },
@@ -21,12 +21,12 @@
 
   function currentPanel() {
     var panel = location.hash.slice(1).split("/")[0];
-    return ["dashboard", "materi", "materi-form", "materi-review", "soal", "progress", "pengajar"].indexOf(panel) !== -1
+    return ["dashboard", "materi", "materi-review", "soal", "soal-review", "progress", "pengajar"].indexOf(panel) !== -1
       ? panel
       : "dashboard";
   }
 
-  function materialRouteId() {
+  function contentRouteId() {
     var parts = location.hash.slice(1).split("/");
     if (parts.length < 2) return "";
     try {
@@ -44,7 +44,9 @@
 
   function renderNavigation() {
     var active = currentPanel();
-    var activeItem = active.indexOf("materi") === 0 ? "materi" : active;
+    var activeItem = active.indexOf("materi") === 0
+      ? "materi"
+      : (active.indexOf("soal") === 0 ? "soal" : active);
     var desktop = document.getElementById("admin-nav");
     var mobile = document.getElementById("admin-tabs");
 
@@ -66,12 +68,12 @@
       panel.hidden = !visible;
     });
     var item = items.find(function (entry) { return entry.id === active; });
-    var title = active === "materi-form"
-      ? (materialRouteId() ? "Edit Materi" : "Tambah Materi")
-      : (active === "materi-review" ? "Review Materi" : (item ? item.label : "Dashboard"));
+    var title = active === "materi-review"
+      ? "Review Materi"
+      : (active === "soal-review" ? "Review Soal" : (item ? item.label : "Dashboard"));
     document.getElementById("admin-page-title").textContent = title;
     renderNavigation();
-    renderMaterialRoute();
+    renderContentRoute();
   }
 
   function seedTeachers() {
@@ -155,10 +157,21 @@
     }).join(", ");
   }
 
+  function populateSubjectFilter(id) {
+    var select = document.getElementById(id);
+    materialsData.subjects.forEach(function (subject) {
+      var option = document.createElement("option");
+      option.value = subject.id;
+      option.textContent = subject.name;
+      select.appendChild(option);
+    });
+  }
+
   function renderMaterialList() {
     if (!materialsData) return;
     var entries = getMaterialEntries();
     var query = document.getElementById("material-search").value.trim().toLocaleLowerCase("id");
+    var selectedSubject = document.getElementById("material-subject-filter").value;
     var selectedStatus = document.getElementById("material-status-filter").value;
     var filtered = entries.filter(function (entry) {
       var searchable = [
@@ -166,7 +179,9 @@
         entry.subject.name,
         entry.chapter.name
       ].join(" ").toLocaleLowerCase("id");
-      return (selectedStatus === "all" || entry.status === selectedStatus) && searchable.indexOf(query) !== -1;
+      return (selectedSubject === "all" || entry.subject.id === selectedSubject) &&
+        (selectedStatus === "all" || entry.status === selectedStatus) &&
+        searchable.indexOf(query) !== -1;
     });
 
     document.getElementById("material-count").textContent = String(entries.length);
@@ -183,129 +198,9 @@
         '<td><span class="badge rounded-pill ' + status.badge + '">' + status.label + "</span></td>" +
         '<td class="text-end px-4 text-nowrap">' +
         '<a class="btn btn-sm btn-outline-primary rounded-3 me-1" href="#materi-review/' + safeId + '" aria-label="Review ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-eye" aria-hidden="true"></i></a>' +
-        '<a class="btn btn-sm btn-outline-secondary rounded-3" href="#materi-form/' + safeId + '" aria-label="Edit ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        '<a class="btn btn-sm btn-outline-secondary rounded-3" href="materi-form.html?edit=' + safeId + '" aria-label="Edit ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
         "</td></tr>";
     }).join("");
-  }
-
-  function populateMaterialSubjects() {
-    var select = document.getElementById("material-subject");
-    select.innerHTML = materialsData.subjects.map(function (subject) {
-      return '<option value="' + escapeHTML(subject.id) + '">' + escapeHTML(subject.name) + "</option>";
-    }).join("");
-  }
-
-  function createSectionEditor(section) {
-    sectionEditorCount++;
-    var number = sectionEditorCount;
-    var card = document.createElement("section");
-    card.className = "card border rounded-3";
-
-    var body = document.createElement("div");
-    body.className = "card-body";
-
-    var heading = document.createElement("div");
-    heading.className = "d-flex align-items-center justify-content-between gap-2 mb-3";
-    var title = document.createElement("h3");
-    title.className = "h6 mb-0";
-    title.textContent = "Bagian materi";
-    var remove = document.createElement("button");
-    remove.className = "btn btn-sm btn-outline-danger";
-    remove.type = "button";
-    remove.dataset.removeSection = "true";
-    remove.textContent = "Hapus bagian";
-    heading.appendChild(title);
-    heading.appendChild(remove);
-    body.appendChild(heading);
-
-    var titleLabel = document.createElement("label");
-    titleLabel.className = "form-label small fw-semibold";
-    titleLabel.htmlFor = "material-section-title-" + number;
-    titleLabel.textContent = "Judul bagian";
-    var titleInput = document.createElement("input");
-    titleInput.className = "form-control material-section-title mb-3";
-    titleInput.id = titleLabel.htmlFor;
-    titleInput.required = true;
-    titleInput.maxLength = 140;
-    titleInput.value = section.title || "";
-    body.appendChild(titleLabel);
-    body.appendChild(titleInput);
-
-    var contentLabel = document.createElement("label");
-    contentLabel.className = "form-label small fw-semibold";
-    contentLabel.htmlFor = "material-section-content-" + number;
-    contentLabel.textContent = "Paragraf (pisahkan paragraf dengan baris kosong)";
-    var content = document.createElement("textarea");
-    content.className = "form-control material-section-paragraphs mb-3";
-    content.id = contentLabel.htmlFor;
-    content.rows = 4;
-    content.required = true;
-    content.maxLength = 5000;
-    content.value = (section.paragraphs || []).join("\n\n");
-    body.appendChild(contentLabel);
-    body.appendChild(content);
-
-    var bulletsLabel = document.createElement("label");
-    bulletsLabel.className = "form-label small fw-semibold";
-    bulletsLabel.htmlFor = "material-section-bullets-" + number;
-    bulletsLabel.textContent = "Poin-poin (opsional, satu poin per baris)";
-    var bullets = document.createElement("textarea");
-    bullets.className = "form-control material-section-bullets";
-    bullets.id = bulletsLabel.htmlFor;
-    bullets.rows = 2;
-    bullets.maxLength = 2000;
-    bullets.value = (section.bullets || []).join("\n");
-    body.appendChild(bulletsLabel);
-    body.appendChild(bullets);
-    card.appendChild(body);
-    return card;
-  }
-
-  function updateSectionRemoveButtons() {
-    var buttons = document.querySelectorAll("#material-sections [data-remove-section]");
-    Array.prototype.forEach.call(buttons, function (button) {
-      button.disabled = buttons.length === 1;
-    });
-  }
-
-  function addMaterialSection(section) {
-    document.getElementById("material-sections").appendChild(createSectionEditor(section || {
-      title: "",
-      paragraphs: [""],
-      bullets: []
-    }));
-    updateSectionRemoveButtons();
-  }
-
-  function prepareMaterialForm(id) {
-    var form = document.getElementById("material-form");
-    var entry = id ? findMaterial(id) : null;
-    var error = document.getElementById("material-form-error");
-    error.hidden = true;
-    error.textContent = "";
-    form.reset();
-    editingMaterialId = entry ? entry.topic.id : null;
-    form.querySelector('button[type="submit"]').disabled = Boolean(id && !entry);
-    document.getElementById("material-form-heading").textContent = entry ? "Edit Materi" : "Tambah Materi";
-    document.getElementById("material-subject").value = entry ? entry.subject.id : materialsData.subjects[0].id;
-    document.getElementById("material-chapter").value = entry ? entry.chapter.name : "";
-    document.getElementById("material-title").value = entry ? entry.topic.title : "";
-    document.getElementById("material-duration").value = entry ? entry.topic.duration : "";
-    document.getElementById("material-intro").value = entry ? entry.topic.intro : "";
-    document.getElementById("material-summary").value = entry ? entry.topic.summary : "";
-    document.getElementById("material-status").value = entry ? (entry.topic.status || "published") : "draft";
-    var levels = document.getElementById("material-levels");
-    Array.prototype.forEach.call(levels.options, function (option) {
-      option.selected = entry ? entry.topic.levels.indexOf(option.value) !== -1 : false;
-    });
-    var container = document.getElementById("material-sections");
-    container.replaceChildren();
-    sectionEditorCount = 0;
-    (entry ? entry.topic.sections : [{ title: "", paragraphs: [""], bullets: [] }]).forEach(addMaterialSection);
-    if (id && !entry) {
-      error.hidden = false;
-      error.textContent = "Materi yang akan diedit tidak ditemukan. Kembali ke daftar dan pilih materi yang tersedia.";
-    }
   }
 
   function renderMaterialReview(id) {
@@ -356,172 +251,172 @@
       sections.appendChild(sectionElement);
     });
     document.getElementById("material-review-edit").onclick = function () {
-      window.location.hash = "#materi-form/" + encodeURIComponent(entry.topic.id);
+      window.location.href = "materi-form.html?edit=" + encodeURIComponent(entry.topic.id);
     };
   }
 
-  function renderMaterialRoute() {
-    if (!materialsData) return;
+  function renderContentRoute() {
+    if (!materialsData || !quizData) return;
     var route = currentPanel();
     if (route === "materi") renderMaterialList();
-    if (route === "materi-form") prepareMaterialForm(materialRouteId());
-    if (route === "materi-review") renderMaterialReview(materialRouteId());
+    if (route === "materi-review") renderMaterialReview(contentRouteId());
+    if (route === "soal") renderQuestionList();
+    if (route === "soal-review") renderQuestionReview(contentRouteId());
   }
 
-  function slugify(value) {
-    return value.toLocaleLowerCase("id")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-  }
-
-  function saveMaterial(event) {
-    event.preventDefault();
-    var formError = document.getElementById("material-form-error");
-    var selectedLevels = Array.prototype.filter.call(
-      document.getElementById("material-levels").options,
-      function (option) { return option.selected; }
-    ).map(function (option) { return option.value; });
-    var sectionCards = document.querySelectorAll("#material-sections > section");
-    var sections = Array.prototype.map.call(sectionCards, function (card) {
-      var paragraphs = card.querySelector(".material-section-paragraphs").value
-        .split(/\n\s*\n/)
-        .map(function (paragraph) { return paragraph.trim(); })
-        .filter(Boolean);
-      var bullets = card.querySelector(".material-section-bullets").value
-        .split(/\n/)
-        .map(function (bullet) { return bullet.trim(); })
-        .filter(Boolean);
+  function getQuestionEntries() {
+    return quizData.questions.map(function (question) {
       return {
-        title: card.querySelector(".material-section-title").value.trim(),
-        paragraphs: paragraphs,
-        bullets: bullets
+        question: question,
+        material: findMaterial(question.topicId),
+        status: question.status || "published"
       };
     });
-    if (!selectedLevels.length || !sections.length || sections.some(function (section) {
-      return !section.title || !section.paragraphs.length;
-    })) {
-      formError.hidden = false;
-      formError.textContent = "Pilih minimal satu jenjang dan pastikan setiap bagian memiliki judul serta paragraf.";
-      return;
-    }
-
-    var candidate = JSON.parse(JSON.stringify(materialsData));
-    var oldEntry = editingMaterialId ? findMaterial(editingMaterialId, candidate) : null;
-    if (editingMaterialId && !oldEntry) {
-      formError.hidden = false;
-      formError.textContent = "Materi yang akan diperbarui tidak ditemukan. Muat ulang halaman lalu coba lagi.";
-      return;
-    }
-    var subjectId = document.getElementById("material-subject").value;
-    var subject = candidate.subjects.find(function (item) { return item.id === subjectId; });
-    if (!subject) {
-      formError.hidden = false;
-      formError.textContent = "Mata pelajaran tidak valid. Pilih mata pelajaran yang tersedia.";
-      return;
-    }
-    var chapterName = document.getElementById("material-chapter").value.trim();
-    var topicId = editingMaterialId || slugify(document.getElementById("material-title").value);
-    if (!topicId) topicId = "materi";
-    var baseTopicId = topicId;
-    var suffix = 2;
-    while (getMaterialEntries(candidate).some(function (entry) {
-      return entry.topic.id === topicId && topicId !== editingMaterialId;
-    })) {
-      topicId = baseTopicId + "-" + suffix++;
-    }
-
-    if (oldEntry) {
-      oldEntry.chapter.topics = oldEntry.chapter.topics.filter(function (topic) {
-        return topic.id !== editingMaterialId;
-      });
-      oldEntry.subject.chapters = oldEntry.subject.chapters.filter(function (item) {
-        return item.topics.length > 0;
-      });
-    }
-    var chapter = subject.chapters.find(function (item) {
-      return item.name.toLocaleLowerCase("id") === chapterName.toLocaleLowerCase("id");
-    });
-    if (!chapter) {
-      var chapterId = slugify(chapterName) || "bab";
-      var baseChapterId = chapterId;
-      var chapterSuffix = 2;
-      while (subject.chapters.some(function (item) { return item.id === chapterId; })) {
-        chapterId = baseChapterId + "-" + chapterSuffix++;
-      }
-      chapter = { id: chapterId, name: chapterName, topics: [] };
-      subject.chapters.push(chapter);
-    }
-    var topic = {
-      id: topicId,
-      levels: selectedLevels,
-      title: document.getElementById("material-title").value.trim(),
-      duration: document.getElementById("material-duration").value.trim(),
-      intro: document.getElementById("material-intro").value.trim(),
-      sections: sections,
-      summary: document.getElementById("material-summary").value.trim(),
-      status: document.getElementById("material-status").value
-    };
-    chapter.topics.push(topic);
-
-    try {
-      localStorage.setItem(MATERIAL_KEY, JSON.stringify(candidate));
-    } catch (error) {
-      formError.hidden = false;
-      formError.textContent = "Materi tidak dapat disimpan di penyimpanan browser. Periksa ruang penyimpanan lalu coba lagi.";
-      console.error("Gagal menyimpan materi:", error);
-      return;
-    }
-    materialsData = candidate;
-    renderMaterialList();
-    window.location.hash = "#materi-review/" + encodeURIComponent(topicId);
   }
 
-  function initializeMaterials() {
-    fetch("../data/materi.json")
-      .then(function (response) {
+  function findQuestion(id) {
+    return quizData.questions.find(function (question) { return question.id === id; }) || null;
+  }
+
+  function renderQuestionList() {
+    var entries = getQuestionEntries();
+    var query = document.getElementById("question-search").value.trim().toLocaleLowerCase("id");
+    var selectedSubject = document.getElementById("question-subject-filter").value;
+    var selectedStatus = document.getElementById("question-status-filter").value;
+    var filtered = entries.filter(function (entry) {
+      var topicTitle = entry.material ? entry.material.topic.title : "";
+      var subjectName = entry.material ? entry.material.subject.name : "";
+      var searchable = (entry.question.prompt + " " + topicTitle + " " + subjectName).toLocaleLowerCase("id");
+      return (selectedSubject === "all" || (entry.material && entry.material.subject.id === selectedSubject)) &&
+        (selectedStatus === "all" || entry.status === selectedStatus) &&
+        searchable.indexOf(query) !== -1;
+    });
+
+    document.getElementById("question-count").textContent = String(entries.length);
+    document.getElementById("question-review-count").textContent = String(entries.filter(function (entry) {
+      return entry.status === "review";
+    }).length);
+    document.getElementById("question-package-count").textContent = String(quizData.packages.length);
+    document.getElementById("question-empty").hidden = filtered.length !== 0;
+    document.getElementById("question-list").innerHTML = filtered.map(function (entry) {
+      var id = escapeHTML(encodeURIComponent(entry.question.id));
+      var status = statusInfo(entry.status);
+      var topicTitle = entry.material ? entry.material.topic.title : "Submateri tidak ditemukan";
+      var subjectName = entry.material ? entry.material.subject.name : "—";
+      return "<tr>" +
+        '<td class="px-4 fw-semibold">' + escapeHTML(entry.question.prompt) + "</td>" +
+        "<td>" + escapeHTML(topicTitle) + "</td>" +
+        "<td>" + escapeHTML(subjectName) + "</td>" +
+        '<td><span class="badge rounded-pill ' + status.badge + '">' + status.label + "</span></td>" +
+        '<td class="text-end px-4 text-nowrap">' +
+        '<a class="btn btn-sm btn-outline-primary rounded-3 me-1" href="#soal-review/' + id + '" aria-label="Review soal"><i class="bi bi-eye" aria-hidden="true"></i></a>' +
+        '<a class="btn btn-sm btn-outline-secondary rounded-3" href="soal-form.html?edit=' + id + '" aria-label="Edit soal"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        "</td></tr>";
+    }).join("");
+  }
+
+  function renderQuestionReview(id) {
+    var question = findQuestion(id);
+    var error = document.getElementById("question-review-error");
+    if (!question) {
+      error.hidden = false;
+      error.textContent = "Soal tidak ditemukan. Kembali ke daftar dan pilih soal yang tersedia.";
+      return;
+    }
+    error.hidden = true;
+    var entry = findMaterial(question.topicId);
+    document.getElementById("question-review-title").textContent = "Review Soal";
+    document.getElementById("question-review-topic").textContent = entry
+      ? entry.chapter.name + " · " + entry.topic.title
+      : "Submateri tidak ditemukan";
+    document.getElementById("question-review-subject").textContent = entry ? entry.subject.name : "Tidak diketahui";
+    var status = statusInfo(question.status || "published");
+    var statusBadge = document.getElementById("question-review-status");
+    statusBadge.className = "badge rounded-pill " + status.badge;
+    statusBadge.textContent = status.label;
+    document.getElementById("question-review-prompt").textContent = question.prompt;
+    var options = document.getElementById("question-review-options");
+    options.replaceChildren();
+    question.options.forEach(function (option) {
+      var row = document.createElement("div");
+      row.className = "border rounded-3 p-3 d-flex align-items-center justify-content-between gap-2";
+      var text = document.createElement("span");
+      text.textContent = option.text;
+      row.appendChild(text);
+      if (option.id === question.correctOptionId) {
+        var correct = document.createElement("span");
+        correct.className = "badge text-bg-success";
+        correct.textContent = "Jawaban benar";
+        row.appendChild(correct);
+      }
+      options.appendChild(row);
+    });
+    var answer = question.options.find(function (option) {
+      return option.id === question.correctOptionId;
+    });
+    document.getElementById("question-review-answer").textContent = answer
+      ? "Kunci jawaban: " + answer.text
+      : "Kunci jawaban tidak valid.";
+    document.getElementById("question-review-explanation").textContent = question.explanation;
+    document.getElementById("question-review-edit").onclick = function () {
+      window.location.href = "soal-form.html?edit=" + encodeURIComponent(question.id);
+    };
+  }
+
+  function initializeContent() {
+    Promise.all([
+      fetch("../data/materi.json").then(function (response) {
         if (!response.ok) throw new Error("Permintaan data materi gagal: HTTP " + response.status);
         return response.json();
+      }),
+      fetch("../data/latihan.json").then(function (response) {
+        if (!response.ok) throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
+        return response.json();
       })
+    ])
       .then(function (data) {
-        var saved = localStorage.getItem(MATERIAL_KEY);
-        if (saved) data = JSON.parse(saved);
-        if (!data || !Array.isArray(data.subjects) || !data.subjects.length ||
-            data.subjects.some(function (subject) {
-              return !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
-                return !Array.isArray(chapter.topics);
+        var savedMaterials = localStorage.getItem(MATERIAL_KEY);
+        var savedQuiz = localStorage.getItem(QUIZ_KEY);
+        materialsData = savedMaterials ? JSON.parse(savedMaterials) : data[0];
+        quizData = savedQuiz ? JSON.parse(savedQuiz) : data[1];
+        if (!materialsData || !Array.isArray(materialsData.subjects) ||
+            materialsData.subjects.some(function (subject) {
+              return !subject || !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
+                return !chapter || !Array.isArray(chapter.topics);
               });
+            }) ||
+            !quizData || !Array.isArray(quizData.questions) || !Array.isArray(quizData.packages) ||
+            quizData.questions.some(function (question) {
+              return !question || typeof question.id !== "string" || typeof question.prompt !== "string" ||
+                !Array.isArray(question.options) || !question.options.some(function (option) {
+                  return option && option.id === question.correctOptionId;
+                });
+            }) ||
+            quizData.packages.some(function (quizPackage) {
+              return !quizPackage || !Array.isArray(quizPackage.questionIds);
             })) {
-          throw new Error("Format data materi tidak valid.");
+          throw new Error("Struktur data materi atau latihan tidak valid.");
         }
-        materialsData = data;
-        populateMaterialSubjects();
         document.getElementById("material-search").addEventListener("input", renderMaterialList);
+        populateSubjectFilter("material-subject-filter");
         document.getElementById("material-status-filter").addEventListener("change", renderMaterialList);
-        document.getElementById("material-add-section").addEventListener("click", function () {
-          addMaterialSection();
-        });
-        document.getElementById("material-sections").addEventListener("click", function (event) {
-          var removeButton = event.target.closest("[data-remove-section]");
-          if (!removeButton || removeButton.disabled) return;
-          removeButton.closest("section").remove();
-          updateSectionRemoveButtons();
-        });
-        document.getElementById("material-form").addEventListener("submit", saveMaterial);
+        document.getElementById("material-subject-filter").addEventListener("change", renderMaterialList);
+        document.getElementById("question-search").addEventListener("input", renderQuestionList);
+        populateSubjectFilter("question-subject-filter");
+        document.getElementById("question-status-filter").addEventListener("change", renderQuestionList);
+        document.getElementById("question-subject-filter").addEventListener("change", renderQuestionList);
         renderMaterialList();
+        renderQuestionList();
         renderPanel();
       })
       .catch(function (error) {
-        var message = "Data materi tidak dapat dimuat. " + error.message;
-        var listError = document.getElementById("material-error");
-        var formError = document.getElementById("material-form-error");
-        var reviewError = document.getElementById("material-review-error");
-        listError.hidden = false;
-        listError.textContent = message;
-        formError.hidden = false;
-        formError.textContent = message;
-        reviewError.hidden = false;
-        reviewError.textContent = message;
-        console.error("Gagal memuat data materi:", error);
+        var message = "Data materi atau latihan tidak dapat dimuat. " + error.message;
+        ["material-error", "material-review-error", "question-error", "question-review-error"].forEach(function (id) {
+          var alert = document.getElementById(id);
+          alert.hidden = false;
+          alert.textContent = message;
+        });
+        console.error("Gagal memuat data admin:", error);
       });
   }
 
@@ -602,5 +497,5 @@
   renderTeachers();
   initializeStudentTable();
   renderPanel();
-  initializeMaterials();
+  initializeContent();
 })();
