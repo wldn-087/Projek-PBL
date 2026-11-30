@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/app-nav.css">
+  <link rel="stylesheet" href="css/kerjakan-latihan.css">
 </head>
 <body>
   <aside class="app-sidebar" aria-label="Menu siswa">
@@ -53,6 +54,7 @@
         </div>
       </div>
     </header>
+    <div class="alert alert-info mt-3" id="latihan-loading" role="status">Memuat soal...</div>
     <div class="alert alert-danger mt-3" id="latihan-load-error" role="alert" hidden></div>
     <section class="py-4 pb-5" aria-labelledby="page-title">
       <header class="mb-4">
@@ -61,56 +63,33 @@
         <p class="text-secondary mb-0">Jawab soal dan pelajari pembahasannya.</p>
       </header>
 
-      <nav class="nav nav-pills gap-2 mb-4" role="tablist" aria-label="Jenis latihan" hidden>
-        <button class="nav-link active" id="practice-tab" type="button" role="tab" aria-selected="true" aria-controls="practice-panel">
-          <i class="bi bi-journal-check me-1" aria-hidden="true"></i>Latihan Materi
-        </button>
-        <button class="nav-link" id="tryout-tab" type="button" role="tab" aria-selected="false" aria-controls="tryout-panel">
-          <i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Tryout
-        </button>
-      </nav>
-
-      <section id="practice-panel" role="tabpanel" aria-labelledby="practice-tab">
-        <div class="card border-0 shadow-sm rounded-4 mb-4" id="practice-setup" hidden>
-          <div class="card-body p-4">
-            <h2 class="h5 mb-1">Pilih materi</h2>
-            <p class="text-secondary mb-3">Pilih mata pelajaran dan submateri untuk mulai berlatih.</p>
-            <div class="row g-3 align-items-end">
-              <div class="col-md-5">
-                <label class="form-label fw-semibold" for="practice-subject">Mata pelajaran</label>
-                <select class="form-select" id="practice-subject">
-                  <option value="matematika">Matematika</option>
-                  <option value="ipa">Ilmu Pengetahuan Alam</option>
-                  <option value="bahasa-indonesia">Bahasa Indonesia</option>
-                  <option value="bahasa-inggris">Bahasa Inggris</option>
-                </select>
-              </div>
-              <div class="col-md-5">
-                <label class="form-label fw-semibold" for="practice-topic">Submateri</label>
-                <select class="form-select" id="practice-topic">
-                  <option value="all">Semua submateri dalam mata pelajaran</option>
-                  <option value="persamaan-linear" data-subject-id="matematika">Persamaan Linear Dua Variabel</option>
-                  <option value="operasi-bentuk-aljabar" data-subject-id="matematika">Operasi Bentuk Aljabar</option>
-                  <option value="teorema-pythagoras" data-subject-id="matematika">Teorema Pythagoras</option>
-                  <option value="luas-bangun-datar" data-subject-id="matematika">Luas Bangun Datar</option>
-                  <option value="tata-surya" data-subject-id="ipa">Tata Surya</option>
-                  <option value="rotasi-dan-revolusi-bumi" data-subject-id="ipa">Rotasi dan Revolusi Bumi</option>
-                  <option value="komponen-ekosistem" data-subject-id="ipa">Komponen Ekosistem</option>
-                  <option value="rantai-makanan" data-subject-id="ipa">Rantai Makanan</option>
-                  <option value="gagasan-utama" data-subject-id="bahasa-indonesia">Gagasan Utama dan Gagasan Pendukung</option>
-                  <option value="simpulan-teks" data-subject-id="bahasa-indonesia">Menyimpulkan Isi Teks</option>
-                  <option value="teks-eksplanasi" data-subject-id="bahasa-indonesia">Teks Eksplanasi</option>
-                  <option value="teks-persuasif" data-subject-id="bahasa-indonesia">Teks Persuasif</option>
-                  <option value="simple-past" data-subject-id="bahasa-inggris">Simple Past Tense</option>
-                  <option value="present-continuous" data-subject-id="bahasa-inggris">Present Continuous Tense</option>
-                  <option value="descriptive-text" data-subject-id="bahasa-inggris">Descriptive Text</option>
-                  <option value="main-idea" data-subject-id="bahasa-inggris">Finding the Main Idea</option>
-                </select>
-              </div>
-              <div class="col-md-2 d-grid">
-                <button class="btn btn-primary rounded-3" id="practice-start" type="button">Mulai</button>
-              </div>
-            </div>
+      <section id="practice-panel" hidden>
+        <div hidden>
+          <select id="practice-subject">
+            <option value="matematika">Matematika</option>
+            <option value="ipa">Ilmu Pengetahuan Alam</option>
+            <option value="bahasa-indonesia">Bahasa Indonesia</option>
+            <option value="bahasa-inggris">Bahasa Inggris</option>
+          </select>
+          <select id="practice-topic">
+            <option value="all">Semua submateri dalam mata pelajaran</option>
+            <option value="persamaan-linear" data-subject-id="matematika">Persamaan Linear Dua Variabel</option>
+            <option value="operasi-bentuk-aljabar" data-subject-id="matematika">Operasi Bentuk Aljabar</option>
+            <option value="teorema-pythagoras" data-subject-id="matematika">Teorema Pythagoras</option>
+            <option value="luas-bangun-datar" data-subject-id="matematika">Luas Bangun Datar</option>
+            <option value="tata-surya" data-subject-id="ipa">Tata Surya</option>
+            <option value="rotasi-dan-revolusi-bumi" data-subject-id="ipa">Rotasi dan Revolusi Bumi</option>
+            <option value="komponen-ekosistem" data-subject-id="ipa">Komponen Ekosistem</option>
+            <option value="rantai-makanan" data-subject-id="ipa">Rantai Makanan</option>
+            <option value="gagasan-utama" data-subject-id="bahasa-indonesia">Gagasan Utama dan Gagasan Pendukung</option>
+            <option value="simpulan-teks" data-subject-id="bahasa-indonesia">Menyimpulkan Isi Teks</option>
+            <option value="teks-eksplanasi" data-subject-id="bahasa-indonesia">Teks Eksplanasi</option>
+            <option value="teks-persuasif" data-subject-id="bahasa-indonesia">Teks Persuasif</option>
+            <option value="simple-past" data-subject-id="bahasa-inggris">Simple Past Tense</option>
+            <option value="present-continuous" data-subject-id="bahasa-inggris">Present Continuous Tense</option>
+            <option value="descriptive-text" data-subject-id="bahasa-inggris">Descriptive Text</option>
+            <option value="main-idea" data-subject-id="bahasa-inggris">Finding the Main Idea</option>
+          </select>
           </div>
         </div>
 
@@ -132,24 +111,7 @@
         </section>
       </section>
 
-      <section id="tryout-panel" role="tabpanel" aria-labelledby="tryout-tab" hidden>
-        <div class="row g-3" id="tryout-packages">
-          <div class="col-md-6 col-xl-4" data-package-card data-package-id="tryout-paket-1" data-question-ids="q-persamaan-linear q-tata-surya q-gagasan-utama q-simple-past q-pythagoras q-teks-eksplanasi q-rantai-makanan q-present-continuous" data-duration="15">
-            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body p-4 d-flex flex-column">
-              <span class="d-grid rounded-3 bg-primary-subtle text-primary justify-content-center align-items-center mb-3" style="width:44px;height:44px"><i class="bi bi-collection fs-5" aria-hidden="true"></i></span>
-              <h2 class="h5" data-package-title>Paket 1</h2><p class="small text-secondary mb-4"><span data-package-count>8</span> soal · <span data-package-duration>15</span> menit</p>
-              <button class="btn btn-primary rounded-3 mt-auto" type="button" data-start-package>Mulai tryout</button>
-            </div></article>
-          </div>
-          <div class="col-md-6 col-xl-4" data-package-card data-package-id="tryout-paket-2" data-question-ids="q-operasi-aljabar q-rotasi-bumi q-simpulan-teks q-descriptive-text q-luas-bangun-datar q-komponen-ekosistem q-teks-persuasif q-main-idea" data-duration="15">
-            <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body p-4 d-flex flex-column">
-              <span class="d-grid rounded-3 bg-primary-subtle text-primary justify-content-center align-items-center mb-3" style="width:44px;height:44px"><i class="bi bi-collection fs-5" aria-hidden="true"></i></span>
-              <h2 class="h5" data-package-title>Paket 2</h2><p class="small text-secondary mb-4"><span data-package-count>8</span> soal · <span data-package-duration>15</span> menit</p>
-              <button class="btn btn-primary rounded-3 mt-auto" type="button" data-start-package>Mulai tryout</button>
-            </div></article>
-          </div>
-        </div>
-
+      <section id="tryout-panel" hidden>
         <section class="card border-0 shadow-sm rounded-4 my-4" id="tryout-result" aria-live="polite" hidden>
           <div class="card-body p-4 p-lg-5">
             <p class="text-primary fw-semibold mb-1">HASIL TRYOUT</p>
@@ -158,7 +120,7 @@
             <div class="vstack gap-3 mb-4" id="tryout-review"></div>
             <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-primary rounded-3" id="tryout-retry" type="button">Ulangi Tryout</button>
-              <button class="btn btn-outline-primary rounded-3" id="tryout-back" type="button">Pilih tryout lain</button>
+              <a class="btn btn-outline-primary rounded-3" href="latihan.html?menu=tryout">Pilih paket Try Out</a>
             </div>
           </div>
         </section>
@@ -183,196 +145,40 @@
             <div class="progress mb-4" role="progressbar" id="quiz-progress" aria-label="Progres latihan" aria-valuemin="0" aria-valuemax="100" style="height: 8px">
               <div class="progress-bar" id="quiz-progress-bar"></div>
             </div>
-            <div id="quiz-question-bank">
-              <article class="quiz-question" data-question-id="q-persamaan-linear" data-topic-id="persamaan-linear" data-correct-option="a" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Jika x + y = 10 dan x - y = 2, pasangan nilai x dan y adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-persamaan-linear" value="a"><span>x = 6 dan y = 4</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-persamaan-linear" value="b"><span>x = 4 dan y = 6</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-persamaan-linear" value="c"><span>x = 5 dan y = 5</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-persamaan-linear" value="d"><span>x = 8 dan y = 2</span></label>
+            <div class="row g-4 align-items-start">
+              <div class="col-12" id="quiz-question-column">
+                <div id="quiz-question-bank"></div>
+                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4" id="quiz-practice-controls">
+                  <button class="btn btn-outline-secondary rounded-3" type="button" data-quiz-cancel>Kembali</button>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-primary rounded-3" type="button" id="practice-check" disabled>Periksa jawaban</button>
+                    <button class="btn btn-primary rounded-3" type="button" id="practice-next" hidden>Soal berikutnya</button>
+                  </div>
                 </div>
-                <p class="visually-hidden" data-question-explanation>Jumlahkan kedua persamaan: 2x = 12, sehingga x = 6. Substitusikan ke x + y = 10, maka y = 4.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-operasi-aljabar" data-topic-id="operasi-bentuk-aljabar" data-correct-option="a" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Bentuk sederhana dari 3x + 2x - 4 adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-operasi-aljabar" value="a"><span>5x - 4</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-operasi-aljabar" value="b"><span>5x + 4</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-operasi-aljabar" value="c"><span>6x - 4</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-operasi-aljabar" value="d"><span>x - 4</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Suku 3x dan 2x sejenis, sehingga koefisiennya dijumlahkan: 3x + 2x = 5x. Konstanta -4 tetap.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-pythagoras" data-topic-id="teorema-pythagoras" data-correct-option="b" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Segitiga siku-siku memiliki sisi tegak 6 cm dan 8 cm. Panjang sisi miringnya adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-pythagoras" value="a"><span>9 cm</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-pythagoras" value="b"><span>10 cm</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-pythagoras" value="c"><span>12 cm</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-pythagoras" value="d"><span>14 cm</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Gunakan c² = 6² + 8² = 36 + 64 = 100. Jadi c = 10 cm.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-luas-bangun-datar" data-topic-id="luas-bangun-datar" data-correct-option="c" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Sebuah persegi panjang memiliki panjang 8 cm dan lebar 5 cm. Luasnya adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-luas-bangun-datar" value="a"><span>13 cm²</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-luas-bangun-datar" value="b"><span>26 cm²</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-luas-bangun-datar" value="c"><span>40 cm²</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-luas-bangun-datar" value="d"><span>80 cm²</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Luas persegi panjang = panjang × lebar = 8 × 5 = 40 cm².</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-tata-surya" data-topic-id="tata-surya" data-correct-option="c" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Benda langit yang menjadi pusat tata surya adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-tata-surya" value="a"><span>Bumi</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-tata-surya" value="b"><span>Bulan</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-tata-surya" value="c"><span>Matahari</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-tata-surya" value="d"><span>Jupiter</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Matahari merupakan bintang yang menjadi pusat tata surya. Planet dan benda langit lain mengitarinya.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-rotasi-bumi" data-topic-id="rotasi-dan-revolusi-bumi" data-correct-option="a" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Peristiwa yang terutama terjadi akibat rotasi Bumi adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rotasi-bumi" value="a"><span>Pergantian siang dan malam</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rotasi-bumi" value="b"><span>Perubahan bentuk Bulan</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rotasi-bumi" value="c"><span>Gerhana Matahari setiap hari</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rotasi-bumi" value="d"><span>Perubahan jarak Bumi ke Matahari setiap hari</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Rotasi adalah perputaran Bumi pada porosnya. Bagian Bumi yang menghadap Matahari mengalami siang, sedangkan bagian lainnya mengalami malam.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-komponen-ekosistem" data-topic-id="komponen-ekosistem" data-correct-option="b" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Manakah yang termasuk komponen abiotik dalam ekosistem?</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-komponen-ekosistem" value="a"><span>Rumput</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-komponen-ekosistem" value="b"><span>Air</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-komponen-ekosistem" value="c"><span>Jamur</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-komponen-ekosistem" value="d"><span>Belalang</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Komponen abiotik adalah unsur tak hidup. Air termasuk abiotik, sedangkan rumput, jamur, dan belalang adalah makhluk hidup.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-rantai-makanan" data-topic-id="rantai-makanan" data-correct-option="c" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Dalam rantai makanan rumput → belalang → katak, rumput berperan sebagai ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rantai-makanan" value="a"><span>Konsumen tingkat pertama</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rantai-makanan" value="b"><span>Konsumen tingkat kedua</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rantai-makanan" value="c"><span>Produsen</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-rantai-makanan" value="d"><span>Pengurai</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Rumput dapat membuat makanannya sendiri melalui fotosintesis, sehingga berperan sebagai produsen.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-gagasan-utama" data-topic-id="gagasan-utama" data-correct-option="b" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Bacalah paragraf berikut: “Pohon di tepi sungai membantu menahan tanah. Akarnya mengurangi risiko erosi dan menjaga air sungai tetap lebih jernih. Karena itu, penghijauan di sekitar sungai perlu dilakukan.” Gagasan utamanya adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-gagasan-utama" value="a"><span>Air sungai selalu jernih sepanjang tahun</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-gagasan-utama" value="b"><span>Penghijauan di sekitar sungai bermanfaat dan perlu dilakukan</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-gagasan-utama" value="c"><span>Akar pohon hanya tumbuh di tepi sungai</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-gagasan-utama" value="d"><span>Erosi tidak dapat dicegah</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Kalimat terakhir merangkum inti paragraf: penghijauan di sekitar sungai perlu dilakukan karena membantu menjaga tanah dan air.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-simpulan-teks" data-topic-id="simpulan-teks" data-correct-option="b" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Perpustakaan sekolah membuka layanan peminjaman digital. Siswa dapat memesan buku melalui katalog daring dan mengambilnya saat jam istirahat. Simpulan yang tepat adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simpulan-teks" value="a"><span>Semua buku sekolah hanya tersedia secara digital</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simpulan-teks" value="b"><span>Layanan digital memudahkan siswa memesan buku untuk dipinjam</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simpulan-teks" value="c"><span>Siswa tidak boleh datang ke perpustakaan</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simpulan-teks" value="d"><span>Jam istirahat adalah satu-satunya waktu belajar</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Informasi menyebut pemesanan melalui katalog daring dan pengambilan buku di sekolah, sehingga layanan tersebut memudahkan proses peminjaman.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-teks-eksplanasi" data-topic-id="teks-eksplanasi" data-correct-option="a" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Bagian teks eksplanasi yang menguraikan urutan proses atau hubungan sebab-akibat disebut ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-eksplanasi" value="a"><span>Deretan penjelas</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-eksplanasi" value="b"><span>Orientasi tokoh</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-eksplanasi" value="c"><span>Komplikasi</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-eksplanasi" value="d"><span>Abstrak cerita</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Deretan penjelas berisi urutan proses atau hubungan sebab-akibat yang menerangkan fenomena.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-teks-persuasif" data-topic-id="teks-persuasif" data-correct-option="c" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Tujuan utama teks persuasif adalah ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-persuasif" value="a"><span>Menggambarkan tempat secara rinci</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-persuasif" value="b"><span>Menceritakan pengalaman secara kronologis</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-persuasif" value="c"><span>Mengajak atau memengaruhi pembaca dengan alasan</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-teks-persuasif" value="d"><span>Menjelaskan langkah membuat suatu benda</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Teks persuasif bertujuan mengajak atau memengaruhi pembaca, biasanya dengan dukungan alasan atau informasi.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-simple-past" data-topic-id="simple-past" data-correct-option="b" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Choose the correct word: “We ___ our grandparents last weekend.”</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simple-past" value="a"><span>visit</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simple-past" value="b"><span>visited</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simple-past" value="c"><span>visiting</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-simple-past" value="d"><span>visits</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>“Last weekend” shows a finished time in the past, so the verb uses the past form: visited.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-present-continuous" data-topic-id="present-continuous" data-correct-option="c" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Choose the correct word: “They are ___ football now.”</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-present-continuous" value="a"><span>play</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-present-continuous" value="b"><span>played</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-present-continuous" value="c"><span>playing</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-present-continuous" value="d"><span>plays</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>Present Continuous uses am/is/are + verb-ing. The correct phrase is “are playing.”</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-descriptive-text" data-topic-id="descriptive-text" data-correct-option="a" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>The general structure of a descriptive text is ...</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-descriptive-text" value="a"><span>Identification and description</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-descriptive-text" value="b"><span>Orientation and complication</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-descriptive-text" value="c"><span>Goal and materials</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-descriptive-text" value="d"><span>Thesis and arguments</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>A descriptive text introduces a specific person, place, or thing (identification), then describes its features (description).</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-              <article class="quiz-question" data-question-id="q-main-idea" data-topic-id="main-idea" data-correct-option="b" hidden>
-                <h3 class="h5 lh-base mb-4" data-question-prompt>Read the paragraph: “Rina walks to school every morning. She saves money and gets exercise on the way. Her walk also helps reduce traffic near the school.” What is the main idea?</h3>
-                <div class="vstack gap-2" data-question-options>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-main-idea" value="a"><span>Rina dislikes exercising</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-main-idea" value="b"><span>Walking to school gives Rina several benefits</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-main-idea" value="c"><span>The school is far from Rina's home</span></label>
-                  <label class="border rounded-3 p-3"><input class="form-check-input me-2" type="radio" name="q-main-idea" value="d"><span>Traffic is never a problem</span></label>
-                </div>
-                <p class="visually-hidden" data-question-explanation>The details describe several benefits of Rina's walk, so the central idea is that walking to school is beneficial.</p>
-                <div class="alert mt-4 mb-0" data-question-feedback role="status" aria-live="polite" hidden></div>
-              </article>
-            </div>
-            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4" id="quiz-practice-controls">
-              <button class="btn btn-outline-secondary rounded-3" type="button" data-quiz-cancel>Kembali</button>
-              <div class="d-flex gap-2">
-                <button class="btn btn-primary rounded-3" type="button" id="practice-check" disabled>Periksa jawaban</button>
-                <button class="btn btn-primary rounded-3" type="button" id="practice-next" hidden>Soal berikutnya</button>
               </div>
-            </div>
-            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4" id="quiz-tryout-controls" hidden>
-              <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-previous"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sebelumnya</button>
-              <div class="d-flex flex-column flex-sm-row gap-2">
-                <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-next">Berikutnya<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
-                <button class="btn btn-primary rounded-3" type="button" id="tryout-submit">Kumpulkan tryout</button>
+              <div class="col-12 col-lg-4" id="quiz-tryout-controls" hidden>
+                  <section class="w-100 mb-3" aria-labelledby="tryout-question-navigation-title">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                      <h3 class="h6 mb-0" id="tryout-question-navigation-title">Navigasi soal</h3>
+                      <span class="small text-secondary" id="tryout-question-grid-summary" aria-live="polite"></span>
+                    </div>
+                    <div class="row row-cols-6 g-2" id="tryout-question-grid" role="group" aria-label="Pilih nomor soal"></div>
+                    <div class="d-flex flex-wrap gap-2 mt-3 small" aria-label="Keterangan status soal">
+                      <span class="badge text-bg-light border">Belum dijawab</span>
+                      <span class="badge text-bg-success">Sudah dijawab</span>
+                      <span class="badge text-bg-light border border-warning border-2">Ditandai</span>
+                    </div>
+                  </section>
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 w-100">
+                    <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-previous"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sebelumnya</button>
+                    <div class="d-flex flex-wrap gap-2">
+                      <button class="btn btn-outline-warning rounded-3" type="button" id="tryout-mark" aria-pressed="false">
+                        <i class="bi bi-flag me-1" aria-hidden="true"></i><span>Tandai soal</span>
+                      </button>
+                      <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-next">Berikutnya<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -393,15 +199,6 @@
   </template>
   <template id="quiz-topic-option-template">
     <option></option>
-  </template>
-  <template id="quiz-package-template">
-    <div class="col-md-6 col-xl-4" data-package-card>
-      <article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body p-4 d-flex flex-column">
-        <span class="d-grid rounded-3 bg-primary-subtle text-primary justify-content-center align-items-center mb-3" style="width:44px;height:44px"><i class="bi bi-collection fs-5" aria-hidden="true"></i></span>
-        <h2 class="h5" data-package-title></h2><p class="small text-secondary mb-4"><span data-package-count></span> soal · <span data-package-duration></span> menit</p>
-        <button class="btn btn-primary rounded-3 mt-auto" type="button" data-start-package>Mulai tryout</button>
-      </div></article>
-    </div>
   </template>
   <template id="tryout-review-template">
     <article class="card border-0 bg-light"><div class="card-body">

@@ -1,72 +1,72 @@
 (function () {
   "use strict";
 
-  var subjectSelect = document.getElementById("practice-subject");
-  var topicSelect = document.getElementById("practice-topic");
-  var practiceSetup = document.getElementById("practice-setup");
-  var practiceEmpty = document.getElementById("practice-empty");
-  var practiceResult = document.getElementById("practice-result");
-  var tryoutPanel = document.getElementById("tryout-panel");
-  var tryoutPackages = document.getElementById("tryout-packages");
-  var tryoutResult = document.getElementById("tryout-result");
-  var quizSession = document.getElementById("quiz-session");
-  var sessionTitle = document.getElementById("quiz-session-title");
-  var sessionLabel = document.getElementById("quiz-session-label");
-  var quizStep = document.getElementById("quiz-step");
-  var quizTimer = document.getElementById("quiz-timer");
-  var quizTimerStatus = document.getElementById("quiz-timer-status");
-  var quizProgress = document.getElementById("quiz-progress");
-  var quizProgressBar = document.getElementById("quiz-progress-bar");
-  var quizProgressLabel = document.getElementById("quiz-progress-label");
-  var quizAnswered = document.getElementById("quiz-answered");
-  var questionBank = document.getElementById("quiz-question-bank");
-  var practiceControls = document.getElementById("quiz-practice-controls");
-  var tryoutControls = document.getElementById("quiz-tryout-controls");
-  var practiceCheck = document.getElementById("practice-check");
-  var practiceNext = document.getElementById("practice-next");
-  var practiceResultScore = document.getElementById("practice-result-score");
-  var practiceResultMessage = document.getElementById("practice-result-message");
-  var tryoutPrevious = document.getElementById("tryout-previous");
-  var tryoutNext = document.getElementById("tryout-next");
-  var tryoutSubmit = document.getElementById("tryout-submit");
-  var tryoutResultTitle = document.getElementById("tryout-result-title");
-  var tryoutResultSummary = document.getElementById("tryout-result-summary");
-  var tryoutReview = document.getElementById("tryout-review");
-  var practiceTab = document.getElementById("practice-tab");
-  var tryoutTab = document.getElementById("tryout-tab");
-  var practicePanel = document.getElementById("practice-panel");
-  var originalTopicOptions = Array.prototype.slice.call(topicSelect.options);
-  var mode = "";
-  var currentQuestions = [];
-  var answers = Object.create(null);
-  var currentIndex = 0;
-  var currentPackage = null;
-  var timerDeadline = 0;
-  var timerInterval = null;
-  var submitted = false;
-  var practiceTitle = "";
+  var pilihMapel = document.getElementById("practice-subject");
+  var pilihTopik = document.getElementById("practice-topic");
+  var pesanSoalKosong = document.getElementById("practice-empty");
+  var hasilLatihan = document.getElementById("practice-result");
+  var panelTryout = document.getElementById("tryout-panel");
+  var hasilTryout = document.getElementById("tryout-result");
+  var sesiSoal = document.getElementById("quiz-session");
+  var judulSesi = document.getElementById("quiz-session-title");
+  var labelSesi = document.getElementById("quiz-session-label");
+  var nomorSoal = document.getElementById("quiz-step");
+  var timerTryout = document.getElementById("quiz-timer");
+  var statusTimer = document.getElementById("quiz-timer-status");
+  var progresSoal = document.getElementById("quiz-progress");
+  var barProgresSoal = document.getElementById("quiz-progress-bar");
+  var labelProgres = document.getElementById("quiz-progress-label");
+  var jumlahDijawab = document.getElementById("quiz-answered");
+  var kolomSoal = document.getElementById("quiz-question-column");
+  var elemenDaftarSoal = document.getElementById("quiz-question-bank");
+  var kontrolLatihan = document.getElementById("quiz-practice-controls");
+  var kontrolTryout = document.getElementById("quiz-tryout-controls");
+  var tombolPeriksaJawaban = document.getElementById("practice-check");
+  var tombolSoalBerikutnya = document.getElementById("practice-next");
+  var nilaiLatihan = document.getElementById("practice-result-score");
+  var pesanHasilLatihan = document.getElementById("practice-result-message");
+  var tombolSoalSebelumnya = document.getElementById("tryout-previous");
+  var tombolTryoutBerikutnya = document.getElementById("tryout-next");
+  var gridSoalTryout = document.getElementById("tryout-question-grid");
+  var ringkasanGridSoal = document.getElementById("tryout-question-grid-summary");
+  var tombolTandaiSoal = document.getElementById("tryout-mark");
+  var nilaiTryout = document.getElementById("tryout-result-title");
+  var ringkasanTryout = document.getElementById("tryout-result-summary");
+  var pembahasanTryout = document.getElementById("tryout-review");
+  var panelHasilLatihan = document.getElementById("practice-panel");
+  var topikAwal = Array.from(pilihTopik.options);
+  var jenisLatihan = "";
+  var daftarSoalAktif = [];
+  var jawabanSiswa = Object.create(null);
+  var soalDitandai = Object.create(null);
+  var indeksSoal = 0;
+  var paketAktif = null;
+  var waktuBerakhir = 0;
+  var intervalTimer = null;
+  var tryoutSelesai = false;
+  var judulLatihan = "";
 
-  function cloneTemplate(id) {
+  function salinTemplate(id) {
     return document.getElementById(id).content.firstElementChild.cloneNode(true);
   }
 
-  function findTopicOption(topicId) {
-    return Array.prototype.slice.call(topicSelect.options).find(function (option) {
+  function cariPilihanTopik(topicId) {
+    return Array.from(pilihTopik.options).find(function (option) {
       return option.value === topicId;
     });
   }
 
-  function findQuestion(questionId) {
-    return Array.prototype.slice.call(questionBank.querySelectorAll("[data-question-id]"))
+  function cariSoal(questionId) {
+    return Array.from(elemenDaftarSoal.querySelectorAll("[data-question-id]"))
       .find(function (question) { return question.dataset.questionId === questionId; });
   }
 
-  function readStoredData(key) {
+  function bacaDataTersimpan(key) {
     var value = localStorage.getItem(key);
     return value ? JSON.parse(value) : null;
   }
 
-  function updateTopicOptions(materialData) {
+  function perbaruiPilihanTopik(materialData) {
     var activeTopics = Object.create(null);
     if (materialData) {
       if (!Array.isArray(materialData.subjects)) {
@@ -74,22 +74,22 @@
       }
 
       materialData.subjects.forEach(function (subject) {
-        var subjectOption = Array.prototype.slice.call(subjectSelect.options)
+        var subjectOption = Array.from(pilihMapel.options)
           .find(function (option) { return option.value === subject.id; });
         if (!subjectOption) {
           subjectOption = document.createElement("option");
-          subjectSelect.appendChild(subjectOption);
+          pilihMapel.appendChild(subjectOption);
         }
         subjectOption.value = subject.id;
         subjectOption.textContent = subject.name;
 
         (subject.chapters || []).forEach(function (chapter) {
           (chapter.topics || []).forEach(function (topic) {
-            var option = Array.prototype.slice.call(topicSelect.options)
+            var option = Array.from(pilihTopik.options)
               .find(function (item) { return item.value === topic.id; });
             if (!option) {
-              option = cloneTemplate("quiz-topic-option-template");
-              topicSelect.appendChild(option);
+              option = salinTemplate("quiz-topic-option-template");
+              pilihTopik.appendChild(option);
             }
             option.value = topic.id;
             option.textContent = topic.title;
@@ -100,27 +100,15 @@
         });
       });
 
-      originalTopicOptions.forEach(function (option) {
+      topikAwal.forEach(function (option) {
         if (option.value !== "all" && !activeTopics[option.value]) option.disabled = true;
       });
     }
 
-    Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
-      option.hidden = option.value !== "all" &&
-        option.dataset.subjectId !== subjectSelect.value;
-    });
-    if (!topicSelect.selectedOptions.length ||
-        topicSelect.selectedOptions[0].disabled ||
-        (topicSelect.value !== "all" &&
-          topicSelect.selectedOptions[0].dataset.subjectId !== subjectSelect.value)) {
-      var firstTopic = Array.prototype.slice.call(topicSelect.options).find(function (option) {
-        return !option.disabled && option.dataset.subjectId === subjectSelect.value;
-      });
-      topicSelect.value = firstTopic ? firstTopic.value : "all";
-    }
+    filterTopik();
   }
 
-  function setQuestionContent(questionElement, question) {
+  function isiKontenSoal(questionElement, question) {
     questionElement.dataset.questionId = question.id;
     questionElement.dataset.topicId = question.topicId;
     questionElement.dataset.correctOption = question.correctOptionId;
@@ -130,7 +118,7 @@
     var optionsContainer = questionElement.querySelector("[data-question-options]");
     optionsContainer.replaceChildren();
     question.options.forEach(function (option) {
-      var label = cloneTemplate("quiz-option-template");
+      var label = salinTemplate("quiz-option-template");
       var input = label.querySelector("input");
       input.name = question.id;
       input.value = option.id;
@@ -139,7 +127,7 @@
     });
   }
 
-  function updateQuestions(quizData, materialData) {
+  function perbaruiSoal(quizData, materialData) {
     if (!quizData || !Array.isArray(quizData.questions)) return;
     var activeTopics = Object.create(null);
     if (materialData && Array.isArray(materialData.subjects)) {
@@ -151,7 +139,7 @@
         });
       });
     } else {
-      Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
+      Array.from(pilihTopik.options).forEach(function (option) {
         activeTopics[option.value] = true;
       });
     }
@@ -164,7 +152,7 @@
       savedIds[question.id] = true;
       var visible = (!question.status || question.status === "published") &&
         activeTopics[question.topicId];
-      var questionElement = findQuestion(question.id);
+      var questionElement = cariSoal(question.id);
       if (!visible) {
         if (questionElement) {
           questionElement.dataset.published = "false";
@@ -173,14 +161,14 @@
         return;
       }
       if (!questionElement) {
-        questionElement = cloneTemplate("quiz-question-template");
-        questionBank.appendChild(questionElement);
+        questionElement = salinTemplate("quiz-question-template");
+        elemenDaftarSoal.appendChild(questionElement);
       }
-      setQuestionContent(questionElement, question);
+      isiKontenSoal(questionElement, question);
       questionElement.dataset.published = "true";
     });
 
-    Array.prototype.slice.call(questionBank.querySelectorAll("[data-question-id]"))
+    Array.from(elemenDaftarSoal.querySelectorAll("[data-question-id]"))
       .forEach(function (question) {
         if (!savedIds[question.dataset.questionId]) {
           question.dataset.published = "false";
@@ -189,190 +177,209 @@
       });
   }
 
-  function updatePackages(quizData) {
-    if (!quizData || !Array.isArray(quizData.packages)) return;
-    var savedIds = Object.create(null);
-    quizData.packages.forEach(function (quizPackage) {
-      if (!quizPackage.id || !Array.isArray(quizPackage.questionIds)) {
-        throw new Error("Data paket tryout tersimpan tidak valid.");
-      }
-      savedIds[quizPackage.id] = true;
-      var card = Array.prototype.slice.call(tryoutPackages.querySelectorAll("[data-package-id]"))
-        .find(function (item) { return item.dataset.packageId === quizPackage.id; });
-      if (!card) {
-        card = cloneTemplate("quiz-package-template");
-        tryoutPackages.appendChild(card);
-      }
-
-      var availableIds = quizPackage.questionIds.filter(function (id) {
-        var question = findQuestion(id);
-        return question && question.dataset.published !== "false";
-      });
-      card.dataset.packageId = quizPackage.id;
-      card.dataset.questionIds = availableIds.join(" ");
-      card.dataset.duration = String(quizPackage.durationMinutes);
-      card.hidden = !availableIds.length || (quizPackage.status && quizPackage.status !== "published");
-      card.querySelector("[data-package-title]").textContent = quizPackage.title;
-      card.querySelector("[data-package-count]").textContent = String(availableIds.length);
-      card.querySelector("[data-package-duration]").textContent = String(quizPackage.durationMinutes);
-    });
-
-    Array.prototype.slice.call(tryoutPackages.querySelectorAll("[data-package-id]"))
-      .forEach(function (card) {
-        if (!savedIds[card.dataset.packageId]) card.hidden = true;
-      });
-  }
-
-  function allQuestions() {
-    return Array.prototype.slice.call(questionBank.querySelectorAll("[data-question-id]"))
+  function ambilSemuaSoal() {
+    return Array.from(elemenDaftarSoal.querySelectorAll("[data-question-id]"))
       .filter(function (question) { return question.dataset.published !== "false"; });
   }
 
-  function setTab(selectedMode) {
-    var isPractice = selectedMode === "practice";
-    practiceTab.classList.toggle("active", isPractice);
-    tryoutTab.classList.toggle("active", !isPractice);
-    practiceTab.setAttribute("aria-selected", isPractice ? "true" : "false");
-    tryoutTab.setAttribute("aria-selected", isPractice ? "false" : "true");
-    practicePanel.hidden = !isPractice;
-    tryoutPanel.hidden = isPractice;
-    quizSession.hidden = !mode || mode !== selectedMode;
+  function tampilkanSesi(selectedMode, title) {
+    jenisLatihan = selectedMode;
+    kolomSoal.classList.toggle("col-lg-8", selectedMode === "tryout");
+    kolomSoal.classList.toggle("col-lg-12", selectedMode === "practice");
+    panelHasilLatihan.hidden = true;
+    panelTryout.hidden = false;
+    sesiSoal.hidden = false;
+    hasilLatihan.hidden = true;
+    hasilTryout.hidden = true;
+    kontrolLatihan.hidden = selectedMode !== "practice";
+    kontrolTryout.hidden = selectedMode !== "tryout";
+    judulSesi.textContent = title;
+    labelSesi.textContent = selectedMode === "practice" ? "LATIHAN MATERI" : "TRYOUT PAKET";
+    timerTryout.hidden = selectedMode !== "tryout";
+    labelProgres.textContent = selectedMode === "practice" ? "Progres latihan" : "Progres pengerjaan";
   }
 
-  function showSession(selectedMode, title) {
-    mode = selectedMode;
-    setTab(selectedMode);
-    practicePanel.hidden = selectedMode === "practice";
-    tryoutPanel.hidden = false;
-    tryoutPanel.setAttribute(
-      "aria-labelledby",
-      selectedMode === "practice" ? "practice-tab" : "tryout-tab"
-    );
-    quizSession.hidden = false;
-    practiceSetup.hidden = selectedMode === "practice";
-    practiceResult.hidden = true;
-    tryoutPackages.hidden = true;
-    tryoutResult.hidden = true;
-    practiceControls.hidden = selectedMode !== "practice";
-    tryoutControls.hidden = selectedMode !== "tryout";
-    sessionTitle.textContent = title;
-    sessionLabel.textContent = selectedMode === "practice" ? "LATIHAN MATERI" : "TRYOUT PAKET";
-    quizTimer.hidden = selectedMode !== "tryout";
-    quizProgressLabel.textContent = selectedMode === "practice" ? "Progres latihan" : "Progres pengerjaan";
-  }
-
-  function selectedAnswer(question) {
+  function jawabanTerpilih(question) {
     var selected = question.querySelector("input[type=radio]:checked");
     return selected ? selected.value : "";
   }
 
-  function answeredCount() {
-    return currentQuestions.filter(function (question) {
-      return Boolean(answers[question.dataset.questionId]);
+  function hitungJawaban() {
+    return daftarSoalAktif.filter(function (question) {
+      return Boolean(jawabanSiswa[question.dataset.questionId]);
     }).length;
   }
 
-  function renderQuestion() {
-    var question = currentQuestions[currentIndex];
+  function perbaruiGridSoal() {
+    var markedCount = 0;
+    var buttons = Array.from(
+      gridSoalTryout.querySelectorAll("[data-question-index]")
+    );
+
+    buttons.forEach(function (button, index) {
+      var question = daftarSoalAktif[index];
+      var isAnswered = Boolean(jawabanSiswa[question.dataset.questionId]);
+      var isMarked = Boolean(soalDitandai[question.dataset.questionId]);
+      var isCurrent = index === indeksSoal;
+      var status = isAnswered ? "sudah dijawab" : "belum dijawab";
+
+      if (isMarked) {
+        markedCount++;
+        status += ", ditandai";
+      }
+      if (isCurrent) status += ", sedang dibuka";
+
+      var buttonClass = "btn btn-sm w-100 py-2 ";
+      if (isAnswered) buttonClass += "btn-success";
+      else if (isCurrent) buttonClass += "btn-primary";
+      else buttonClass += "btn-outline-secondary";
+      button.className = buttonClass;
+      button.classList.toggle("border-warning", isMarked);
+      button.classList.toggle("border-3", isMarked);
+      button.classList.toggle("shadow-sm", isCurrent);
+      button.setAttribute("aria-label", "Soal " + (index + 1) + ", " + status);
+      button.title = "Soal " + (index + 1) + ", " + status;
+      if (isCurrent) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+
+    ringkasanGridSoal.textContent =
+      hitungJawaban() + " dari " + daftarSoalAktif.length + " dijawab · " +
+      markedCount + " ditandai";
+  }
+
+  function tampilkanGridSoal() {
+    gridSoalTryout.replaceChildren();
+    daftarSoalAktif.forEach(function (_, index) {
+      var column = document.createElement("div");
+      var button = document.createElement("button");
+      column.className = "col";
+      button.type = "button";
+      button.dataset.questionIndex = String(index);
+      button.textContent = String(index + 1);
+      column.appendChild(button);
+      gridSoalTryout.appendChild(column);
+    });
+    perbaruiGridSoal();
+  }
+
+  function perbaruiTombolTandai() {
+    var question = daftarSoalAktif[indeksSoal];
+    var isMarked = Boolean(soalDitandai[question.dataset.questionId]);
+    var icon = tombolTandaiSoal.querySelector("i");
+
+    tombolTandaiSoal.setAttribute("aria-pressed", String(isMarked));
+    tombolTandaiSoal.querySelector("span").textContent = isMarked ? "Hapus tanda" : "Tandai soal";
+    icon.classList.toggle("bi-flag", !isMarked);
+    icon.classList.toggle("bi-flag-fill", isMarked);
+  }
+
+  function tampilkanSoal() {
+    var question = daftarSoalAktif[indeksSoal];
     if (!question) return;
-    allQuestions().forEach(function (item) {
+    ambilSemuaSoal().forEach(function (item) {
       item.hidden = item !== question;
     });
     question.querySelectorAll("input[type=radio]").forEach(function (input) {
-      input.checked = answers[question.dataset.questionId] === input.value;
+      input.checked = jawabanSiswa[question.dataset.questionId] === input.value;
       input.disabled = false;
     });
     var feedback = question.querySelector("[data-question-feedback]");
     feedback.hidden = true;
-    quizStep.textContent = "Soal " + (currentIndex + 1) + " dari " + currentQuestions.length;
-    quizAnswered.textContent = mode === "tryout" ? answeredCount() + " dijawab" : "";
-    var progress = Math.round(((currentIndex + 1) / currentQuestions.length) * 100);
-    quizProgress.setAttribute("aria-valuenow", String(progress));
-    quizProgressBar.style.width = progress + "%";
+    nomorSoal.textContent = "Soal " + (indeksSoal + 1) + " dari " + daftarSoalAktif.length;
+    jumlahDijawab.textContent = jenisLatihan === "tryout" ? hitungJawaban() + " dijawab" : "";
+    var progress = Math.round(((indeksSoal + 1) / daftarSoalAktif.length) * 100);
+    progresSoal.setAttribute("aria-valuenow", String(progress));
+    barProgresSoal.style.width = progress + "%";
 
-    if (mode === "practice") {
-      practiceCheck.hidden = false;
-      practiceCheck.disabled = !answers[question.dataset.questionId];
-      practiceNext.hidden = true;
-      practiceNext.textContent = currentIndex === currentQuestions.length - 1
-        ? "Lihat hasil"
-        : "Soal berikutnya";
+    if (jenisLatihan === "practice") {
+      tombolPeriksaJawaban.hidden = false;
+      tombolPeriksaJawaban.disabled = !jawabanSiswa[question.dataset.questionId];
+      tombolSoalBerikutnya.hidden = true;
+      if (indeksSoal === daftarSoalAktif.length - 1) {
+        tombolSoalBerikutnya.textContent = "Lihat hasil";
+      } else {
+        tombolSoalBerikutnya.textContent = "Soal berikutnya";
+      }
     } else {
-      tryoutPrevious.disabled = currentIndex === 0;
-      tryoutNext.disabled = currentIndex === currentQuestions.length - 1;
+      tombolSoalSebelumnya.disabled = indeksSoal === 0;
+      tombolTryoutBerikutnya.disabled = indeksSoal === daftarSoalAktif.length - 1;
+      perbaruiGridSoal();
+      perbaruiTombolTandai();
     }
   }
 
-  function startPractice(requestedTopic, requestedSubject) {
-    var topicId = requestedTopic || topicSelect.value;
-    var subjectId = requestedSubject || subjectSelect.value;
-    var selectedTopic = findTopicOption(topicId);
+  function mulaiLatihan(requestedTopic, requestedSubject) {
+    var topicId = requestedTopic || pilihTopik.value;
+    var subjectId = requestedSubject || pilihMapel.value;
+    var selectedTopic = cariPilihanTopik(topicId);
     if (topicId !== "all" && selectedTopic) subjectId = selectedTopic.dataset.subjectId;
-    subjectSelect.value = subjectId;
-    topicSelect.value = topicId;
-    currentQuestions = allQuestions().filter(function (question) {
+    pilihMapel.value = subjectId;
+    pilihTopik.value = topicId;
+    daftarSoalAktif = ambilSemuaSoal().filter(function (question) {
       if (topicId !== "all") return question.dataset.topicId === topicId;
-      var option = findTopicOption(question.dataset.topicId);
+      var option = cariPilihanTopik(question.dataset.topicId);
       return option && option.dataset.subjectId === subjectId;
     });
-    answers = Object.create(null);
-    currentIndex = 0;
-    practiceEmpty.hidden = currentQuestions.length > 0;
-    practiceTitle = topicId === "all"
-      ? subjectSelect.selectedOptions[0].textContent
+    jawabanSiswa = Object.create(null);
+    indeksSoal = 0;
+    pesanSoalKosong.hidden = daftarSoalAktif.length > 0;
+    judulLatihan = topicId === "all"
+      ? pilihMapel.selectedOptions[0].textContent
       : (selectedTopic ? selectedTopic.textContent : topicId);
-    if (!currentQuestions.length) {
-      quizSession.hidden = true;
-      practiceSetup.hidden = true;
-      practiceEmpty.querySelector("[data-empty-message]").textContent =
-        "Belum ada soal untuk kategori " + practiceTitle + ".";
+    if (!daftarSoalAktif.length) {
+      sesiSoal.hidden = true;
+      panelHasilLatihan.hidden = false;
+      panelTryout.hidden = true;
+      pesanSoalKosong.querySelector("[data-empty-message]").textContent =
+        "Belum ada soal untuk kategori " + judulLatihan + ".";
       return;
     }
-    showSession("practice", practiceTitle);
-    renderQuestion();
+    tampilkanSesi("practice", judulLatihan);
+    tampilkanSoal();
   }
 
-  function finishPractice() {
-    var correct = currentQuestions.filter(function (question) {
-      return answers[question.dataset.questionId] === question.dataset.correctOption;
+  function selesaikanLatihan() {
+    var correct = daftarSoalAktif.filter(function (question) {
+      return jawabanSiswa[question.dataset.questionId] === question.dataset.correctOption;
     }).length;
     var topicTotals = Object.create(null);
-    currentQuestions.forEach(function (question) {
+    daftarSoalAktif.forEach(function (question) {
       var topicId = question.dataset.topicId;
       if (!topicTotals[topicId]) {
         topicTotals[topicId] = { topicId: topicId, correct: 0, total: 0, answered: 0 };
       }
       var result = topicTotals[topicId];
       result.total++;
-      if (answers[question.dataset.questionId] === question.dataset.correctOption) {
+      if (jawabanSiswa[question.dataset.questionId] === question.dataset.correctOption) {
         result.correct++;
       }
-      if (answers[question.dataset.questionId]) result.answered++;
+      if (jawabanSiswa[question.dataset.questionId]) result.answered++;
     });
     window.SiapLulusProgress.recordAttempt({
       type: "practice",
-      title: practiceTitle,
-      score: (correct / currentQuestions.length) * 100,
+      title: judulLatihan,
+      score: (correct / daftarSoalAktif.length) * 100,
       correct: correct,
-      total: currentQuestions.length,
-      answered: answeredCount(),
+      total: daftarSoalAktif.length,
+      answered: hitungJawaban(),
       topicResults: Object.keys(topicTotals).map(function (topicId) {
         return topicTotals[topicId];
       })
     });
-    quizSession.hidden = true;
-    tryoutPanel.hidden = true;
-    practicePanel.hidden = false;
-    practiceResult.hidden = false;
-    practiceResultScore.textContent = correct + " dari " + currentQuestions.length + " soal benar";
-    practiceResultMessage.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
+    sesiSoal.hidden = true;
+    panelTryout.hidden = true;
+    panelHasilLatihan.hidden = false;
+    hasilLatihan.hidden = false;
+    nilaiLatihan.textContent = correct + " dari " + daftarSoalAktif.length + " soal benar";
+    pesanHasilLatihan.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
   }
 
-  function checkPracticeAnswer() {
-    var question = currentQuestions[currentIndex];
-    var answer = selectedAnswer(question);
+  function periksaJawaban() {
+    var question = daftarSoalAktif[indeksSoal];
+    var answer = jawabanTerpilih(question);
     if (!answer) return;
-    answers[question.dataset.questionId] = answer;
+    jawabanSiswa[question.dataset.questionId] = answer;
     question.querySelectorAll("input[type=radio]").forEach(function (input) { input.disabled = true; });
     var correct = answer === question.dataset.correctOption;
     var feedback = question.querySelector("[data-question-feedback]");
@@ -380,233 +387,267 @@
     feedback.textContent = (correct ? "Benar. " : "Belum tepat. ") +
       question.querySelector("[data-question-explanation]").textContent;
     feedback.hidden = false;
-    practiceCheck.hidden = true;
-    practiceNext.hidden = false;
+    tombolPeriksaJawaban.hidden = true;
+    tombolSoalBerikutnya.hidden = false;
   }
 
-  function stopTimer() {
-    if (timerInterval !== null) {
-      window.clearInterval(timerInterval);
-      timerInterval = null;
+  function hentikanTimer() {
+    if (intervalTimer !== null) {
+      window.clearInterval(intervalTimer);
+      intervalTimer = null;
     }
   }
 
-  function formatTime(seconds) {
+  function formatWaktu(seconds) {
     var minutes = Math.floor(seconds / 60);
     var remainingSeconds = seconds % 60;
     return (minutes < 10 ? "0" : "") + minutes + ":" +
       (remainingSeconds < 10 ? "0" : "") + remainingSeconds;
   }
 
-  function updateTimer() {
-    var secondsLeft = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
-    quizTimer.textContent = formatTime(secondsLeft);
-    quizTimer.classList.toggle("text-bg-warning", secondsLeft > 0 && secondsLeft <= 60);
-    quizTimer.classList.toggle("text-bg-danger", secondsLeft > 60 || secondsLeft === 0);
+  function perbaruiTimer() {
+    var secondsLeft = Math.max(0, Math.ceil((waktuBerakhir - Date.now()) / 1000));
+    timerTryout.textContent = formatWaktu(secondsLeft);
+    timerTryout.classList.toggle("text-bg-warning", secondsLeft > 0 && secondsLeft <= 60);
+    timerTryout.classList.toggle("text-bg-danger", secondsLeft > 60 || secondsLeft === 0);
     if (secondsLeft === 0) {
-      quizTimerStatus.textContent = "Waktu habis. Tryout dikumpulkan otomatis.";
-      submitTryout(true);
+      statusTimer.textContent = "Waktu habis. Tryout dikumpulkan otomatis.";
+      kumpulkanTryout(true);
     }
   }
 
-  function startTryout(packageCard) {
-    currentPackage = {
-      id: packageCard.dataset.packageId,
-      title: packageCard.querySelector("[data-package-title]").textContent,
-      durationMinutes: Number(packageCard.dataset.duration),
-      questionIds: packageCard.dataset.questionIds.split(/\s+/).filter(Boolean)
+  function mulaiTryout(quizPackage) {
+    paketAktif = {
+      id: quizPackage.id,
+      title: quizPackage.title,
+      durationMinutes: Number(quizPackage.durationMinutes),
+      questionIds: quizPackage.questionIds.slice()
     };
-    currentQuestions = currentPackage.questionIds.map(findQuestion).filter(Boolean);
-    if (!currentQuestions.length) return;
-    answers = Object.create(null);
-    currentIndex = 0;
-    submitted = false;
-    showSession("tryout", currentPackage.title);
-    timerDeadline = Date.now() + currentPackage.durationMinutes * 60 * 1000;
-    quizTimerStatus.textContent = "";
-    updateTimer();
-    timerInterval = window.setInterval(updateTimer, 1000);
-    renderQuestion();
+    daftarSoalAktif = paketAktif.questionIds.map(cariSoal).filter(Boolean);
+    if (!daftarSoalAktif.length) {
+      var loadError = document.getElementById("latihan-load-error");
+      loadError.hidden = false;
+      loadError.textContent = "Paket Try Out ini tidak memiliki soal yang tersedia.";
+      return;
+    }
+    jawabanSiswa = Object.create(null);
+    soalDitandai = Object.create(null);
+    indeksSoal = 0;
+    tryoutSelesai = false;
+    tampilkanSesi("tryout", paketAktif.title);
+    tampilkanGridSoal();
+    waktuBerakhir = Date.now() + paketAktif.durationMinutes * 60 * 1000;
+    statusTimer.textContent = "";
+    perbaruiTimer();
+    intervalTimer = window.setInterval(perbaruiTimer, 1000);
+    tampilkanSoal();
   }
 
-  function optionText(question, optionId) {
-    var input = Array.prototype.slice.call(question.querySelectorAll("input[type=radio]"))
+  function teksPilihan(question, optionId) {
+    var input = Array.from(question.querySelectorAll("input[type=radio]"))
       .find(function (item) { return item.value === optionId; });
     return input ? input.parentElement.querySelector("span").textContent : "Belum dijawab";
   }
 
-  function submitTryout(expired) {
-    if (submitted) return;
-    submitted = true;
-    stopTimer();
-    var correct = currentQuestions.filter(function (question) {
-      return answers[question.dataset.questionId] === question.dataset.correctOption;
+  function kumpulkanTryout(expired) {
+    if (tryoutSelesai) return;
+    tryoutSelesai = true;
+    hentikanTimer();
+    var correct = daftarSoalAktif.filter(function (question) {
+      return jawabanSiswa[question.dataset.questionId] === question.dataset.correctOption;
     }).length;
-    var answered = answeredCount();
-    var score = Math.round((correct / currentQuestions.length) * 100);
+    var answered = hitungJawaban();
+    var score = Math.round((correct / daftarSoalAktif.length) * 100);
     window.SiapLulusProgress.recordAttempt({
       type: "tryout",
-      title: currentPackage.title,
+      title: paketAktif.title,
       score: score,
       correct: correct,
-      total: currentQuestions.length,
+      total: daftarSoalAktif.length,
       answered: answered,
-      topicResults: currentQuestions.map(function (question) {
+      topicResults: daftarSoalAktif.map(function (question) {
         return {
           topicId: question.dataset.topicId,
-          correct: answers[question.dataset.questionId] === question.dataset.correctOption ? 1 : 0,
+          correct: jawabanSiswa[question.dataset.questionId] === question.dataset.correctOption ? 1 : 0,
           total: 1,
-          answered: answers[question.dataset.questionId] ? 1 : 0
+          answered: jawabanSiswa[question.dataset.questionId] ? 1 : 0
         };
       })
     });
 
-    quizSession.hidden = true;
-    tryoutResult.hidden = false;
-    tryoutResultTitle.textContent = score + " / 100";
-    tryoutResultSummary.textContent =
-      correct + " dari " + currentQuestions.length + " soal benar · " +
-      answered + " dari " + currentQuestions.length + " soal dijawab" +
+    sesiSoal.hidden = true;
+    hasilTryout.hidden = false;
+    nilaiTryout.textContent = score + " / 100";
+    ringkasanTryout.textContent =
+      correct + " dari " + daftarSoalAktif.length + " soal benar · " +
+      answered + " dari " + daftarSoalAktif.length + " soal dijawab" +
       (expired ? " · Waktu habis, tryout dikumpulkan otomatis." : "");
-    tryoutReview.replaceChildren();
-    currentQuestions.forEach(function (question, index) {
-      var review = cloneTemplate("tryout-review-template");
+    pembahasanTryout.replaceChildren();
+    daftarSoalAktif.forEach(function (question, index) {
+      var review = salinTemplate("tryout-review-template");
       review.classList.toggle("bg-success-subtle",
-        answers[question.dataset.questionId] === question.dataset.correctOption);
+        jawabanSiswa[question.dataset.questionId] === question.dataset.correctOption);
       review.querySelector("[data-review-prompt]").textContent =
         "Soal " + (index + 1) + ": " + question.querySelector("[data-question-prompt]").textContent;
       review.querySelector("[data-review-answer]").textContent =
-        "Jawabanmu: " + optionText(question, answers[question.dataset.questionId]);
+        "Jawabanmu: " + teksPilihan(question, jawabanSiswa[question.dataset.questionId]);
       review.querySelector("[data-review-correct]").textContent =
-        "Jawaban benar: " + optionText(question, question.dataset.correctOption);
+        "Jawaban benar: " + teksPilihan(question, question.dataset.correctOption);
       review.querySelector("[data-review-explanation]").textContent =
         question.querySelector("[data-question-explanation]").textContent;
-      tryoutReview.appendChild(review);
+      pembahasanTryout.appendChild(review);
     });
   }
 
-  try {
-    var savedMaterials = readStoredData("siaplulusMateriaData");
-    var savedQuiz = readStoredData("siaplulusLatihanData");
-    updateTopicOptions(savedMaterials);
-    updateQuestions(savedQuiz, savedMaterials);
-    updatePackages(savedQuiz);
-  } catch (error) {
-    var loadError = document.getElementById("latihan-load-error");
-    loadError.hidden = false;
-    loadError.textContent = "Perubahan latihan dari admin tidak dapat dibaca. Soal bawaan tetap tersedia.";
-    console.error("Gagal membaca perubahan latihan:", error);
-  }
-
-  function filterTopicOptions() {
-    Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
+  function filterTopik() {
+    Array.from(pilihTopik.options).forEach(function (option) {
       option.hidden = option.value !== "all" &&
-        option.dataset.subjectId !== subjectSelect.value;
+        option.dataset.subjectId !== pilihMapel.value;
     });
-    var firstTopic = Array.prototype.slice.call(topicSelect.options).find(function (option) {
-      return !option.disabled && option.dataset.subjectId === subjectSelect.value;
+    var firstTopic = Array.from(pilihTopik.options).find(function (option) {
+      return !option.disabled && option.dataset.subjectId === pilihMapel.value;
     });
-    if (!topicSelect.selectedOptions.length ||
-        topicSelect.selectedOptions[0].hidden ||
-        topicSelect.selectedOptions[0].disabled) {
-      topicSelect.value = firstTopic ? firstTopic.value : "all";
+    var selectedTopic = pilihTopik.selectedOptions[0];
+    if (!selectedTopic || selectedTopic.hidden || selectedTopic.disabled) {
+      pilihTopik.value = firstTopic ? firstTopic.value : "all";
     }
   }
-  subjectSelect.addEventListener("change", filterTopicOptions);
-  document.getElementById("practice-start").addEventListener("click", startPractice);
-  practiceCheck.addEventListener("click", checkPracticeAnswer);
-  practiceNext.addEventListener("click", function () {
-    if (currentIndex < currentQuestions.length - 1) {
-      currentIndex++;
-      renderQuestion();
+  pilihMapel.addEventListener("change", filterTopik);
+  tombolPeriksaJawaban.addEventListener("click", periksaJawaban);
+  tombolSoalBerikutnya.addEventListener("click", function () {
+    if (indeksSoal < daftarSoalAktif.length - 1) {
+      indeksSoal++;
+      tampilkanSoal();
     } else {
-      finishPractice();
+      selesaikanLatihan();
     }
   });
-  document.getElementById("practice-retry").addEventListener("click", startPractice);
+  document.getElementById("practice-retry").addEventListener("click", mulaiLatihan);
   document.getElementById("practice-change-topic").addEventListener("click", function () {
     window.location.href = "latihan.html";
   });
 
-  practiceTab.addEventListener("click", function () { setTab("practice"); });
-  tryoutTab.addEventListener("click", function () { setTab("tryout"); });
-  tryoutPackages.addEventListener("click", function (event) {
-    var button = event.target.closest("[data-start-package]");
-    var card = button ? button.closest("[data-package-card]") : null;
-    if (card && !card.hidden) startTryout(card);
-  });
-  questionBank.addEventListener("change", function (event) {
+  elemenDaftarSoal.addEventListener("change", function (event) {
     if (!event.target.matches("input[type=radio]")) return;
     var question = event.target.closest("[data-question-id]");
-    answers[question.dataset.questionId] = event.target.value;
-    if (mode === "practice") practiceCheck.disabled = false;
-    else quizAnswered.textContent = answeredCount() + " dijawab";
+    jawabanSiswa[question.dataset.questionId] = event.target.value;
+    if (jenisLatihan === "practice") tombolPeriksaJawaban.disabled = false;
+    else {
+      jumlahDijawab.textContent = hitungJawaban() + " dijawab";
+      perbaruiGridSoal();
+    }
   });
   document.querySelectorAll("[data-quiz-cancel]").forEach(function (button) {
     button.addEventListener("click", function () {
-      if (mode === "tryout") stopTimer();
-      if (mode === "practice") {
-        window.location.href = "latihan.html";
-        return;
-      }
-      quizSession.hidden = true;
-      tryoutPackages.hidden = false;
-      mode = "";
+      if (jenisLatihan === "tryout") hentikanTimer();
+      window.location.href = jenisLatihan === "tryout"
+        ? "latihan.html?menu=tryout"
+        : "latihan.html";
     });
   });
-  tryoutPrevious.addEventListener("click", function () {
-    if (currentIndex > 0) {
-      currentIndex--;
-      renderQuestion();
+  tombolSoalSebelumnya.addEventListener("click", function () {
+    if (indeksSoal > 0) {
+      indeksSoal--;
+      tampilkanSoal();
     }
   });
-  tryoutNext.addEventListener("click", function () {
-    if (currentIndex < currentQuestions.length - 1) {
-      currentIndex++;
-      renderQuestion();
+  tombolTryoutBerikutnya.addEventListener("click", function () {
+    if (indeksSoal < daftarSoalAktif.length - 1) {
+      indeksSoal++;
+      tampilkanSoal();
     }
   });
-  tryoutSubmit.addEventListener("click", function () { submitTryout(false); });
+  gridSoalTryout.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-question-index]");
+    if (!button) return;
+    indeksSoal = Number(button.dataset.questionIndex);
+    tampilkanSoal();
+  });
+  tombolTandaiSoal.addEventListener("click", function () {
+    var questionId = daftarSoalAktif[indeksSoal].dataset.questionId;
+    soalDitandai[questionId] = !soalDitandai[questionId];
+    perbaruiGridSoal();
+    perbaruiTombolTandai();
+  });
   document.getElementById("tryout-retry").addEventListener("click", function () {
-    var card = Array.prototype.slice.call(tryoutPackages.querySelectorAll("[data-package-id]"))
-      .find(function (item) { return item.dataset.packageId === currentPackage.id; });
-    if (card) startTryout(card);
-  });
-  document.getElementById("tryout-back").addEventListener("click", function () {
-    tryoutResult.hidden = true;
-    tryoutPackages.hidden = false;
-    mode = "";
+    mulaiTryout(paketAktif);
   });
 
-  var route = new URLSearchParams(window.location.search);
-  if (route.get("mode") === "tryout") {
-    setTab("tryout");
-  } else {
-    var requestedTopic = route.get("topik");
-    var requestedSubject = route.get("mapel");
-    if (requestedTopic) {
-      var requestedOption = findTopicOption(requestedTopic);
-      if (!requestedSubject && requestedOption) {
-        requestedSubject = requestedOption.dataset.subjectId;
-      }
-      var requestedSubjectOption = Array.prototype.slice.call(subjectSelect.options)
-        .find(function (option) { return option.value === requestedSubject; });
-      if (!requestedSubject || !requestedSubjectOption) {
-        window.location.replace("latihan.html");
+  function mulaiDariAlamat(activeQuiz) {
+    var route = new URLSearchParams(window.location.search);
+    if (route.get("mode") === "tryout") {
+      var packageId = route.get("paket");
+      var quizPackage = activeQuiz.packages.find(function (item) {
+        return item.id === packageId &&
+          (!item.status || item.status === "published");
+      });
+      if (!quizPackage) {
+        window.location.replace("latihan.html?menu=tryout");
         return;
       }
-      subjectSelect.value = requestedSubject;
-      filterTopicOptions();
-      if (requestedTopic !== "all" &&
-          (!requestedOption || requestedOption.disabled ||
-            requestedOption.dataset.subjectId !== requestedSubject)) {
-        window.location.replace("latihan.html");
-        return;
+      if (!Array.isArray(quizPackage.questionIds)) {
+        throw new Error("Data soal untuk paket Try Out tidak valid.");
       }
-      practiceSetup.hidden = true;
-      startPractice(requestedTopic, requestedSubject);
+      mulaiTryout(quizPackage);
     } else {
-      window.location.replace("latihan.html");
+      var requestedTopic = route.get("topik");
+      var requestedSubject = route.get("mapel");
+      if (requestedTopic) {
+        var requestedOption = cariPilihanTopik(requestedTopic);
+        if (!requestedSubject && requestedOption) {
+          requestedSubject = requestedOption.dataset.subjectId;
+        }
+        var requestedSubjectOption = Array.from(pilihMapel.options)
+          .find(function (option) { return option.value === requestedSubject; });
+        if (!requestedSubject || !requestedSubjectOption) {
+          window.location.replace("latihan.html");
+          return;
+        }
+        pilihMapel.value = requestedSubject;
+        filterTopik();
+        if (requestedTopic !== "all" &&
+            (!requestedOption || requestedOption.disabled ||
+              requestedOption.dataset.subjectId !== requestedSubject)) {
+          window.location.replace("latihan.html");
+          return;
+        }
+        mulaiLatihan(requestedTopic, requestedSubject);
+      } else {
+        window.location.replace("latihan.html");
+      }
     }
   }
+
+  fetch("../data/latihan.json")
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
+      }
+      return response.json();
+    })
+    .then(function (quizData) {
+      if (!quizData || !Array.isArray(quizData.questions) ||
+          !Array.isArray(quizData.packages)) {
+        throw new Error("Format data latihan tidak valid.");
+      }
+
+      var savedMaterials = bacaDataTersimpan("siaplulusMateriaData");
+      var savedQuiz = bacaDataTersimpan("siaplulusLatihanData");
+      var activeQuiz = savedQuiz || quizData;
+      if (!Array.isArray(activeQuiz.packages)) {
+        throw new Error("Data paket Try Out tidak valid.");
+      }
+      perbaruiPilihanTopik(savedMaterials);
+      perbaruiSoal(activeQuiz, savedMaterials);
+      document.getElementById("latihan-loading").hidden = true;
+      mulaiDariAlamat(activeQuiz);
+    })
+    .catch(function (error) {
+      document.getElementById("latihan-loading").hidden = true;
+      var loadError = document.getElementById("latihan-load-error");
+      loadError.hidden = false;
+      loadError.textContent =
+        "Data soal gagal dimuat. Pastikan aplikasi dijalankan melalui web server, lalu muat ulang halaman.";
+      console.error("Gagal memuat data latihan:", error);
+    });
 })();

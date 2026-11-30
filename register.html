@@ -28,6 +28,10 @@
             <input id="fullname" name="fullname" type="text" placeholder="Masukkan nama lengkap" autocomplete="name" required minlength="2">
           </div>
           <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Buat username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9._\-]+" title="Gunakan 3-24 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.">
+          </div>
+          <div class="field">
             <label for="email">Email</label>
             <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
           </div>

@@ -1,17 +1,21 @@
 (function () {
   "use strict";
 
-  var fullName = (
+  var userName = (
     localStorage.getItem("siaplulusUserName") ||
     localStorage.getItem("siaplulusFullName") ||
     "Siswa SiapLulus"
   ).trim();
-  var initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2)
+  var fullName = (
+    localStorage.getItem("siaplulusFullName") ||
+    userName
+  ).trim();
+  var initials = userName.split(/\s+/).filter(Boolean).slice(0, 2)
     .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "S";
 
   document.querySelectorAll("[data-user-name]").forEach(function (element) {
-    element.textContent = fullName;
-    element.title = fullName;
+    element.textContent = userName;
+    element.title = userName;
   });
   document.querySelectorAll("[data-user-initials]").forEach(function (element) {
     element.textContent = initials;

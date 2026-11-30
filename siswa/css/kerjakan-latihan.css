@@ -1,0 +1,6 @@
+#tryout-question-grid [data-question-index] {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+}

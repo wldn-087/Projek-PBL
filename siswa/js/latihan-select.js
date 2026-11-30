@@ -1,45 +1,52 @@
 (function () {
   "use strict";
 
-  var subjectSelect = document.getElementById("practice-subject");
-  var topicSelect = document.getElementById("practice-topic");
-  var form = document.getElementById("practice-selection-form");
-  var errorMessage = document.getElementById("latihan-selection-error");
+  var pilihMapel = document.getElementById("practice-subject");
+  var pilihTopik = document.getElementById("practice-topic");
+  var formLatihan = document.getElementById("practice-selection-form");
+  var pesanError = document.getElementById("latihan-selection-error");
+  var tabLatihan = document.getElementById("practice-menu-tab");
+  var tabTryout = document.getElementById("tryout-menu-tab");
+  var panelLatihan = document.getElementById("practice-menu-panel");
+  var panelTryout = document.getElementById("tryout-menu-panel");
+  var daftarPaketTryout = document.getElementById("tryout-packages");
+  var statusMemuatPaket = document.getElementById("tryout-packages-loading");
+  var pesanPaketKosong = document.getElementById("tryout-packages-empty");
 
-  function optionFor(select, value) {
-    return Array.prototype.slice.call(select.options).find(function (option) {
+  function cariPilihan(select, value) {
+    return Array.from(select.options).find(function (option) {
       return option.value === value;
     });
   }
 
-  function filterTopics() {
-    Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
+  function filterTopik() {
+    Array.from(pilihTopik.options).forEach(function (option) {
       option.hidden = option.value !== "all" &&
-        option.dataset.subjectId !== subjectSelect.value;
+        option.dataset.subjectId !== pilihMapel.value;
     });
 
-    var selected = topicSelect.selectedOptions[0];
+    var selected = pilihTopik.selectedOptions[0];
     if (selected && (selected.hidden || selected.disabled)) {
-      topicSelect.value = "all";
+      pilihTopik.value = "all";
     }
   }
 
-  function loadAdminMaterials() {
+  function muatMateriAdmin() {
     var saved = localStorage.getItem("siaplulusMateriaData");
-    if (!saved) return;
+    if (!saved) return null;
 
     var data = JSON.parse(saved);
     if (!data || !Array.isArray(data.subjects)) {
       throw new Error("Data materi tersimpan tidak valid.");
     }
 
-    var activeTopics = Object.create(null);
+    var topikAktif = Object.create(null);
     data.subjects.forEach(function (subject) {
-      var subjectOption = optionFor(subjectSelect, subject.id);
+      var subjectOption = cariPilihan(pilihMapel, subject.id);
       if (!subjectOption) {
         subjectOption = document.getElementById("practice-subject-option-template")
           .content.firstElementChild.cloneNode(true);
-        subjectSelect.appendChild(subjectOption);
+        pilihMapel.appendChild(subjectOption);
       }
       subjectOption.value = subject.id;
       subjectOption.textContent = subject.name;
@@ -49,77 +56,161 @@
           if (!topic.id || !topic.title) {
             throw new Error("Data submateri tersimpan tidak valid.");
           }
-          activeTopics[topic.id] = true;
-          var topicOption = optionFor(topicSelect, topic.id);
-          if (!topicOption) {
-            topicOption = document.getElementById("practice-topic-option-template")
+          var pilihanTopikDiminta = cariPilihan(pilihTopik, topic.id);
+          if (!pilihanTopikDiminta) {
+            pilihanTopikDiminta = document.getElementById("practice-topic-option-template")
               .content.firstElementChild.cloneNode(true);
-            topicSelect.appendChild(topicOption);
+            pilihTopik.appendChild(pilihanTopikDiminta);
           }
-          topicOption.value = topic.id;
-          topicOption.textContent = topic.title;
-          topicOption.dataset.subjectId = subject.id;
-          topicOption.disabled = Boolean(topic.status && topic.status !== "published");
+          pilihanTopikDiminta.value = topic.id;
+          pilihanTopikDiminta.textContent = topic.title;
+          pilihanTopikDiminta.dataset.subjectId = subject.id;
+          pilihanTopikDiminta.disabled = Boolean(topic.status && topic.status !== "published");
+          if (!pilihanTopikDiminta.disabled) topikAktif[topic.id] = true;
         });
       });
     });
 
-    Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
-      if (option.value !== "all" && !activeTopics[option.value]) {
+    Array.from(pilihTopik.options).forEach(function (option) {
+      if (option.value !== "all" && !topikAktif[option.value]) {
         option.disabled = true;
       }
     });
+    return topikAktif;
   }
 
+  function tampilkanPaketTryout(quizData, topikAktif) {
+    if (!quizData || !Array.isArray(quizData.questions) ||
+        !Array.isArray(quizData.packages)) {
+      throw new Error("Data paket Try Out tidak valid.");
+    }
+
+    var soalBerdasarkanId = Object.create(null);
+    quizData.questions.forEach(function (question) {
+      if (question.id) soalBerdasarkanId[question.id] = question;
+    });
+
+    quizData.packages.forEach(function (paketTryout) {
+      if (!paketTryout.id || !Array.isArray(paketTryout.questionIds)) {
+        throw new Error("Data paket Try Out tidak valid.");
+      }
+      if (paketTryout.status && paketTryout.status !== "published") return;
+
+      var idSoalTersedia = paketTryout.questionIds.filter(function (questionId) {
+        var question = soalBerdasarkanId[questionId];
+        return question && (!question.status || question.status === "published") &&
+          (!topikAktif || topikAktif[question.topicId]);
+      });
+      if (!idSoalTersedia.length) return;
+
+      var card = document.getElementById("tryout-package-template")
+        .content.firstElementChild.cloneNode(true);
+      card.querySelector("[data-package-title]").textContent = paketTryout.title;
+      card.querySelector("[data-package-count]").textContent = String(idSoalTersedia.length);
+      card.querySelector("[data-package-duration]").textContent =
+        String(paketTryout.durationMinutes);
+      var urlTujuan = new URL("kerjakan-latihan.html", window.location.href);
+      urlTujuan.searchParams.set("mode", "tryout");
+      urlTujuan.searchParams.set("paket", paketTryout.id);
+      var tautan = card.querySelector("[data-package-link]");
+      tautan.href = urlTujuan.href;
+      tautan.setAttribute("aria-label", "Mulai Try Out " + paketTryout.title);
+      daftarPaketTryout.appendChild(card);
+    });
+
+    pesanPaketKosong.hidden = daftarPaketTryout.children.length > 0;
+  }
+
+  function tampilkanMenu(selectedMenu) {
+    var isPractice = selectedMenu === "practice";
+    tabLatihan.classList.toggle("active", isPractice);
+    tabTryout.classList.toggle("active", !isPractice);
+    tabLatihan.setAttribute("aria-selected", String(isPractice));
+    tabTryout.setAttribute("aria-selected", String(!isPractice));
+    panelLatihan.hidden = !isPractice;
+    panelTryout.hidden = isPractice;
+
+    var url = new URL(window.location.href);
+    if (isPractice) url.searchParams.delete("menu");
+    else url.searchParams.set("menu", "tryout");
+    window.history.replaceState(null, "", url);
+  }
+
+  var topikAktif = null;
   try {
-    loadAdminMaterials();
+    topikAktif = muatMateriAdmin();
   } catch (error) {
-    errorMessage.hidden = false;
-    errorMessage.textContent = "Daftar materi dari admin tidak dapat dimuat. Coba muat ulang atau hubungi admin.";
+    pesanError.hidden = false;
+    pesanError.textContent = "Daftar materi dari admin tidak dapat dimuat. Coba muat ulang atau hubungi admin.";
     console.error("Gagal memuat kategori latihan:", error);
   }
 
-  var params = new URLSearchParams(window.location.search);
-  var requestedTopic = params.get("topik");
-  var requestedSubject = params.get("mapel");
+  var parameterUrl = new URLSearchParams(window.location.search);
+  var topikDiminta = parameterUrl.get("topik");
+  var mapelDiminta = parameterUrl.get("mapel");
 
-  if (requestedSubject && optionFor(subjectSelect, requestedSubject)) {
-    subjectSelect.value = requestedSubject;
+  if (mapelDiminta && cariPilihan(pilihMapel, mapelDiminta)) {
+    pilihMapel.value = mapelDiminta;
   }
-  if (requestedTopic && requestedTopic !== "all" && !requestedSubject) {
-    var requestedOption = optionFor(topicSelect, requestedTopic);
-    if (requestedOption) subjectSelect.value = requestedOption.dataset.subjectId;
+  if (topikDiminta && topikDiminta !== "all" && !mapelDiminta) {
+    var pilihanDiminta = cariPilihan(pilihTopik, topikDiminta);
+    if (pilihanDiminta) pilihMapel.value = pilihanDiminta.dataset.subjectId;
   }
-  filterTopics();
+  filterTopik();
 
-  if (requestedTopic) {
-    if (requestedTopic === "all") {
-      topicSelect.value = "all";
+  if (topikDiminta) {
+    if (topikDiminta === "all") {
+      pilihTopik.value = "all";
     } else {
-      var topicOption = optionFor(topicSelect, requestedTopic);
-      if (topicOption && !topicOption.disabled &&
-          topicOption.dataset.subjectId === subjectSelect.value) {
-        topicSelect.value = requestedTopic;
+      var pilihanTopikDiminta = cariPilihan(pilihTopik, topikDiminta);
+      if (pilihanTopikDiminta && !pilihanTopikDiminta.disabled &&
+          pilihanTopikDiminta.dataset.subjectId === pilihMapel.value) {
+        pilihTopik.value = topikDiminta;
       } else {
-        errorMessage.hidden = false;
-        errorMessage.textContent = "Submateri yang dipilih tidak tersedia. Silakan pilih kategori latihan.";
+        pesanError.hidden = false;
+        pesanError.textContent = "Submateri yang dipilih tidak tersedia. Silakan pilih kategori latihan.";
       }
     }
   }
 
-  subjectSelect.addEventListener("change", filterTopics);
-  form.addEventListener("submit", function (event) {
+  pilihMapel.addEventListener("change", filterTopik);
+  tabLatihan.addEventListener("click", function () { tampilkanMenu("practice"); });
+  tabTryout.addEventListener("click", function () { tampilkanMenu("tryout"); });
+  formLatihan.addEventListener("submit", function (event) {
     event.preventDefault();
-    var topic = topicSelect.selectedOptions[0];
+    var topic = pilihTopik.selectedOptions[0];
     if (!topic || topic.disabled || topic.hidden) {
-      errorMessage.hidden = false;
-      errorMessage.textContent = "Pilih submateri yang tersedia untuk mata pelajaran ini.";
+      pesanError.hidden = false;
+      pesanError.textContent = "Pilih submateri yang tersedia untuk mata pelajaran ini.";
       return;
     }
 
-    var target = new URL("kerjakan-latihan.html", window.location.href);
-    target.searchParams.set("mapel", subjectSelect.value);
-    target.searchParams.set("topik", topicSelect.value);
-    window.location.href = target.href;
+    var urlTujuan = new URL("kerjakan-latihan.html", window.location.href);
+    urlTujuan.searchParams.set("mapel", pilihMapel.value);
+    urlTujuan.searchParams.set("topik", pilihTopik.value);
+    window.location.href = urlTujuan.href;
   });
+
+  tampilkanMenu(new URLSearchParams(window.location.search).get("menu") === "tryout"
+    ? "tryout"
+    : "practice");
+
+  fetch("../data/latihan.json")
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
+      }
+      return response.json();
+    })
+    .then(function (quizData) {
+      var dataLatihanTersimpan = localStorage.getItem("siaplulusLatihanData");
+      tampilkanPaketTryout(dataLatihanTersimpan ? JSON.parse(dataLatihanTersimpan) : quizData, topikAktif);
+      statusMemuatPaket.hidden = true;
+    })
+    .catch(function (error) {
+      statusMemuatPaket.hidden = true;
+      pesanError.hidden = false;
+      pesanError.textContent = "Paket Try Out gagal dimuat. Coba muat ulang halaman atau hubungi admin.";
+      console.error("Gagal memuat paket Try Out:", error);
+    });
 })();

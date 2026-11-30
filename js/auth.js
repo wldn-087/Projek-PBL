@@ -49,8 +49,9 @@
 
   function register() {
     const fullName = document.querySelector("#fullname").value.trim();
+    const userName = document.querySelector("#username").value.trim();
     localStorage.setItem("siaplulusFullName", fullName);
-    localStorage.setItem("siaplulusUserName", fullName);
+    localStorage.setItem("siaplulusUserName", userName);
     localStorage.setItem("siaplulusLevel", document.querySelector("#level").value);
     localStorage.setItem("siaplulusRole", "siswa");
     window.location.href = "login.html";
@@ -61,9 +62,10 @@
     const isAdmin = ["admin", "admin@siaplulus.id"].includes(identity);
     const role = isAdmin ? "admin" : "siswa";
     const fullName = localStorage.getItem("siaplulusFullName") || "Siswa SiapLulus";
+    const userName = localStorage.getItem("siaplulusUserName") || fullName;
 
     localStorage.setItem("siaplulusRole", role);
-    localStorage.setItem("siaplulusUserName", isAdmin ? "Administrator" : fullName);
+    localStorage.setItem("siaplulusUserName", isAdmin ? "Administrator" : userName);
     window.location.href = isAdmin ? "admin/dashboard.html" : "siswa/dashboard.html";
   }
 

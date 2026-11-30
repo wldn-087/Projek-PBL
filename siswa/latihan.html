@@ -62,64 +62,87 @@
       </header>
 
       <div class="alert alert-danger" id="latihan-selection-error" role="alert" hidden></div>
-      <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="practice-selection-title">
-        <div class="card-body p-4 p-lg-5">
-          <h2 class="h5 mb-1" id="practice-selection-title">Pilih kategori latihan</h2>
-          <p class="text-secondary mb-4">Kamu bisa mengerjakan semua soal dalam satu mata pelajaran atau memilih satu submateri.</p>
-          <form id="practice-selection-form">
-            <div class="row g-3 align-items-end">
-              <div class="col-md-5">
-                <label class="form-label fw-semibold" for="practice-subject">Mata pelajaran</label>
-                <select class="form-select" id="practice-subject" required>
-                  <option value="matematika">Matematika</option>
-                  <option value="ipa">Ilmu Pengetahuan Alam</option>
-                  <option value="bahasa-indonesia">Bahasa Indonesia</option>
-                  <option value="bahasa-inggris">Bahasa Inggris</option>
-                </select>
+      <nav class="nav nav-pills gap-2 mb-4" role="tablist" aria-label="Jenis latihan">
+        <button class="nav-link active" id="practice-menu-tab" type="button" role="tab" aria-selected="true" aria-controls="practice-menu-panel">
+          <i class="bi bi-journal-check me-1" aria-hidden="true"></i>Latihan Soal
+        </button>
+        <button class="nav-link" id="tryout-menu-tab" type="button" role="tab" aria-selected="false" aria-controls="tryout-menu-panel">
+          <i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Try Out
+        </button>
+      </nav>
+
+      <section id="practice-menu-panel" role="tabpanel" aria-labelledby="practice-menu-tab">
+        <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="practice-selection-title">
+          <div class="card-body p-4 p-lg-5">
+            <h2 class="h5 mb-1" id="practice-selection-title">Pilih kategori latihan</h2>
+            <p class="text-secondary mb-4">Kamu bisa mengerjakan semua soal dalam satu mata pelajaran atau memilih satu submateri.</p>
+            <form id="practice-selection-form">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                  <label class="form-label fw-semibold" for="practice-subject">Mata pelajaran</label>
+                  <select class="form-select" id="practice-subject" required>
+                    <option value="matematika">Matematika</option>
+                    <option value="ipa">Ilmu Pengetahuan Alam</option>
+                    <option value="bahasa-indonesia">Bahasa Indonesia</option>
+                    <option value="bahasa-inggris">Bahasa Inggris</option>
+                  </select>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label fw-semibold" for="practice-topic">Submateri</label>
+                  <select class="form-select" id="practice-topic" required>
+                    <option value="all">Semua submateri dalam mata pelajaran</option>
+                    <option value="persamaan-linear" data-subject-id="matematika">Persamaan Linear Dua Variabel</option>
+                    <option value="operasi-bentuk-aljabar" data-subject-id="matematika">Operasi Bentuk Aljabar</option>
+                    <option value="teorema-pythagoras" data-subject-id="matematika">Teorema Pythagoras</option>
+                    <option value="luas-bangun-datar" data-subject-id="matematika">Luas Bangun Datar</option>
+                    <option value="tata-surya" data-subject-id="ipa">Tata Surya</option>
+                    <option value="rotasi-dan-revolusi-bumi" data-subject-id="ipa">Rotasi dan Revolusi Bumi</option>
+                    <option value="komponen-ekosistem" data-subject-id="ipa">Komponen Ekosistem</option>
+                    <option value="rantai-makanan" data-subject-id="ipa">Rantai Makanan</option>
+                    <option value="gagasan-utama" data-subject-id="bahasa-indonesia">Gagasan Utama dan Gagasan Pendukung</option>
+                    <option value="simpulan-teks" data-subject-id="bahasa-indonesia">Menyimpulkan Isi Teks</option>
+                    <option value="teks-eksplanasi" data-subject-id="bahasa-indonesia">Teks Eksplanasi</option>
+                    <option value="teks-persuasif" data-subject-id="bahasa-indonesia">Teks Persuasif</option>
+                    <option value="simple-past" data-subject-id="bahasa-inggris">Simple Past Tense</option>
+                    <option value="present-continuous" data-subject-id="bahasa-inggris">Present Continuous Tense</option>
+                    <option value="descriptive-text" data-subject-id="bahasa-inggris">Descriptive Text</option>
+                    <option value="main-idea" data-subject-id="bahasa-inggris">Finding the Main Idea</option>
+                  </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                  <button class="btn btn-primary rounded-3" type="submit">Mulai Latihan Soal</button>
+                </div>
               </div>
-              <div class="col-md-5">
-                <label class="form-label fw-semibold" for="practice-topic">Submateri</label>
-                <select class="form-select" id="practice-topic" required>
-                  <option value="all">Semua submateri dalam mata pelajaran</option>
-                  <option value="persamaan-linear" data-subject-id="matematika">Persamaan Linear Dua Variabel</option>
-                  <option value="operasi-bentuk-aljabar" data-subject-id="matematika">Operasi Bentuk Aljabar</option>
-                  <option value="teorema-pythagoras" data-subject-id="matematika">Teorema Pythagoras</option>
-                  <option value="luas-bangun-datar" data-subject-id="matematika">Luas Bangun Datar</option>
-                  <option value="tata-surya" data-subject-id="ipa">Tata Surya</option>
-                  <option value="rotasi-dan-revolusi-bumi" data-subject-id="ipa">Rotasi dan Revolusi Bumi</option>
-                  <option value="komponen-ekosistem" data-subject-id="ipa">Komponen Ekosistem</option>
-                  <option value="rantai-makanan" data-subject-id="ipa">Rantai Makanan</option>
-                  <option value="gagasan-utama" data-subject-id="bahasa-indonesia">Gagasan Utama dan Gagasan Pendukung</option>
-                  <option value="simpulan-teks" data-subject-id="bahasa-indonesia">Menyimpulkan Isi Teks</option>
-                  <option value="teks-eksplanasi" data-subject-id="bahasa-indonesia">Teks Eksplanasi</option>
-                  <option value="teks-persuasif" data-subject-id="bahasa-indonesia">Teks Persuasif</option>
-                  <option value="simple-past" data-subject-id="bahasa-inggris">Simple Past Tense</option>
-                  <option value="present-continuous" data-subject-id="bahasa-inggris">Present Continuous Tense</option>
-                  <option value="descriptive-text" data-subject-id="bahasa-inggris">Descriptive Text</option>
-                  <option value="main-idea" data-subject-id="bahasa-inggris">Finding the Main Idea</option>
-                </select>
-              </div>
-              <div class="col-md-2 d-grid">
-                <button class="btn btn-primary rounded-3" type="submit">Mulai latihan</button>
-              </div>
-            </div>
-          </form>
-        </div>
+            </form>
+          </div>
+        </section>
       </section>
 
-      <section class="card border-0 bg-primary text-white rounded-4" aria-labelledby="tryout-title">
-        <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-          <div>
-            <h2 class="h5 mb-1" id="tryout-title">Ingin mencoba tryout?</h2>
-            <p class="small mb-0 opacity-75">Kerjakan paket soal dengan batas waktu seperti ujian.</p>
-          </div>
-          <a class="btn btn-light text-primary rounded-3 text-nowrap" href="kerjakan-latihan.html?mode=tryout">Pilih paket tryout</a>
+      <section id="tryout-menu-panel" role="tabpanel" aria-labelledby="tryout-menu-tab" hidden>
+        <div class="alert alert-info" id="tryout-packages-loading" role="status">Memuat paket Try Out...</div>
+        <div class="row g-3" id="tryout-packages"></div>
+        <div class="alert alert-warning" id="tryout-packages-empty" role="status" hidden>
+          Belum ada paket Try Out yang tersedia.
         </div>
       </section>
     </section>
   </main>
   <template id="practice-subject-option-template"><option></option></template>
   <template id="practice-topic-option-template"><option></option></template>
+  <template id="tryout-package-template">
+    <div class="col-md-6 col-xl-4">
+      <article class="card h-100 border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 d-flex flex-column">
+          <span class="d-grid rounded-3 bg-primary-subtle text-primary justify-content-center align-items-center mb-3" style="width:44px;height:44px">
+            <i class="bi bi-collection fs-5" aria-hidden="true"></i>
+          </span>
+          <h2 class="h5" data-package-title></h2>
+          <p class="small text-secondary mb-4"><span data-package-count></span> soal · <span data-package-duration></span> menit</p>
+          <a class="btn btn-primary rounded-3 mt-auto" data-package-link>Mulai Try Out</a>
+        </div>
+      </article>
+    </div>
+  </template>
   <script src="js/app-nav.js"></script>
   <script src="js/latihan-select.js"></script>
 </body>
