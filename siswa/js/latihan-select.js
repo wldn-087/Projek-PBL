@@ -195,16 +195,10 @@
     ? "tryout"
     : "practice");
 
-  fetch("../data/latihan.json")
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
-      }
-      return response.json();
-    })
-    .then(function (quizData) {
-      var dataLatihanTersimpan = localStorage.getItem("siaplulusLatihanData");
-      tampilkanPaketTryout(dataLatihanTersimpan ? JSON.parse(dataLatihanTersimpan) : quizData, topikAktif);
+  window.SiapLulusData.initialize(["siaplulusMateriaData", "siaplulusLatihanData"])
+    .then(function () {
+      var quizData = JSON.parse(localStorage.getItem("siaplulusLatihanData"));
+      tampilkanPaketTryout(quizData, topikAktif);
       statusMemuatPaket.hidden = true;
     })
     .catch(function (error) {

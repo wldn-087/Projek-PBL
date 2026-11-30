@@ -618,29 +618,19 @@
     }
   }
 
-  fetch("../data/latihan.json")
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
-      }
-      return response.json();
-    })
-    .then(function (quizData) {
+  window.SiapLulusData.initialize(["siaplulusMateriaData", "siaplulusLatihanData"])
+    .then(function () {
+      var quizData = bacaDataTersimpan("siaplulusLatihanData");
       if (!quizData || !Array.isArray(quizData.questions) ||
           !Array.isArray(quizData.packages)) {
         throw new Error("Format data latihan tidak valid.");
       }
 
       var savedMaterials = bacaDataTersimpan("siaplulusMateriaData");
-      var savedQuiz = bacaDataTersimpan("siaplulusLatihanData");
-      var activeQuiz = savedQuiz || quizData;
-      if (!Array.isArray(activeQuiz.packages)) {
-        throw new Error("Data paket Try Out tidak valid.");
-      }
       perbaruiPilihanTopik(savedMaterials);
-      perbaruiSoal(activeQuiz, savedMaterials);
+      perbaruiSoal(quizData, savedMaterials);
       document.getElementById("latihan-loading").hidden = true;
-      mulaiDariAlamat(activeQuiz);
+      mulaiDariAlamat(quizData);
     })
     .catch(function (error) {
       document.getElementById("latihan-loading").hidden = true;

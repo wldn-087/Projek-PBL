@@ -184,21 +184,10 @@
     window.location.href = "dashboard.html#soal-review/" + encodeURIComponent(questionId);
   }
 
-  Promise.all([
-    fetch("../data/materi.json").then(function (response) {
-      if (!response.ok) throw new Error("Permintaan data materi gagal: HTTP " + response.status);
-      return response.json();
-    }),
-    fetch("../data/latihan.json").then(function (response) {
-      if (!response.ok) throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
-      return response.json();
-    })
-  ])
-    .then(function (loaded) {
-      var savedMaterials = localStorage.getItem(MATERIAL_KEY);
-      var savedQuiz = localStorage.getItem(QUIZ_KEY);
-      materialData = savedMaterials ? JSON.parse(savedMaterials) : loaded[0];
-      quizData = savedQuiz ? JSON.parse(savedQuiz) : loaded[1];
+  window.SiapLulusData.initialize([MATERIAL_KEY, QUIZ_KEY])
+    .then(function () {
+      materialData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
+      quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
       if (!materialData || !Array.isArray(materialData.subjects) ||
           !quizData || !Array.isArray(quizData.questions)) {
         throw new Error("Struktur data materi atau latihan tidak valid.");

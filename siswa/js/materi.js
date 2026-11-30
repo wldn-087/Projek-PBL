@@ -269,31 +269,26 @@
     document.getElementById("materi-selection-title").focus();
   }
 
-  try {
+  function initializePage() {
     applyAdminMaterials();
     var registeredLevel = localStorage.getItem("siaplulusLevel");
     if (["smp", "sma", "smk"].indexOf(registeredLevel) !== -1) {
       levelFilter.value = registeredLevel;
     }
-  } catch (error) {
-    var loadError = document.getElementById("materi-load-error");
-    loadError.hidden = false;
-    loadError.textContent = "Perubahan materi dari admin tidak dapat dibaca. Data materi bawaan tetap tersedia.";
-    console.error("Gagal membaca perubahan materi:", error);
-  }
 
-  var requestedTopic = new URLSearchParams(window.location.search).get("topik");
-  var requestedLink = requestedTopic ? findByTopic(links(), requestedTopic) : null;
-  renderList();
-  if (requestedLink && requestedLink.dataset.published !== "false") {
-    activeSubject = requestedLink.dataset.subjectId;
-    subjectNav.querySelectorAll("[data-subject-filter]").forEach(function (button) {
-      var active = button.dataset.subjectFilter === activeSubject;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
+    var requestedTopic = new URLSearchParams(window.location.search).get("topik");
+    var requestedLink = requestedTopic ? findByTopic(links(), requestedTopic) : null;
     renderList();
-    selectTopic(requestedTopic, false);
+    if (requestedLink && requestedLink.dataset.published !== "false") {
+      activeSubject = requestedLink.dataset.subjectId;
+      subjectNav.querySelectorAll("[data-subject-filter]").forEach(function (button) {
+        var active = button.dataset.subjectFilter === activeSubject;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      renderList();
+      selectTopic(requestedTopic, false);
+    }
   }
 
   subjectNav.addEventListener("click", function (event) {
@@ -352,4 +347,15 @@
       selectTopic(items[index + 1].dataset.topicId, true);
     }
   });
+
+  renderList();
+  window.SiapLulusData.initialize(["siaplulusMateriaData"])
+    .then(initializePage)
+    .catch(function (error) {
+      var loadError = document.getElementById("materi-load-error");
+      loadError.hidden = false;
+      loadError.textContent = "Data awal materi tidak dapat dimuat. Materi bawaan tetap tersedia.";
+      console.error("Gagal menyiapkan penyimpanan materi:", error);
+      renderList();
+    });
 })();

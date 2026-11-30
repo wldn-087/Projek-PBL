@@ -153,11 +153,22 @@
     renderHistory(state.attempts);
   }
 
-  try {
-    renderProgress(window.SiapLulusProgress.read());
-  } catch (error) {
-    errorMessage.hidden = false;
-    errorMessage.textContent = "Progress tidak dapat dimuat. Muat ulang halaman atau periksa penyimpanan browser.";
-    console.error("Gagal memuat progress belajar:", error);
+  function initializePage() {
+    try {
+      renderProgress(window.SiapLulusProgress.read());
+    } catch (error) {
+      errorMessage.hidden = false;
+      errorMessage.textContent = "Progress tidak dapat dimuat. Muat ulang halaman atau periksa penyimpanan browser.";
+      console.error("Gagal memuat progress belajar:", error);
+    }
   }
+
+  window.SiapLulusData.initialize(["siaplulusMateriaData"])
+    .then(initializePage)
+    .catch(function (error) {
+      errorMessage.hidden = false;
+      errorMessage.textContent = "Data awal materi tidak dapat dimuat. Katalog bawaan tetap digunakan.";
+      console.error("Gagal menyiapkan penyimpanan progress:", error);
+      initializePage();
+    });
 })();

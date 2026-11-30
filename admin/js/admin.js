@@ -381,21 +381,10 @@
   }
 
   function initializeContent() {
-    Promise.all([
-      fetch("../data/materi.json").then(function (response) {
-        if (!response.ok) throw new Error("Permintaan data materi gagal: HTTP " + response.status);
-        return response.json();
-      }),
-      fetch("../data/latihan.json").then(function (response) {
-        if (!response.ok) throw new Error("Permintaan data latihan gagal: HTTP " + response.status);
-        return response.json();
-      })
-    ])
-      .then(function (data) {
-        var savedMaterials = localStorage.getItem(MATERIAL_KEY);
-        var savedQuiz = localStorage.getItem(QUIZ_KEY);
-        materialsData = savedMaterials ? JSON.parse(savedMaterials) : data[0];
-        quizData = savedQuiz ? JSON.parse(savedQuiz) : data[1];
+    window.SiapLulusData.initialize([MATERIAL_KEY, QUIZ_KEY])
+      .then(function () {
+        materialsData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
+        quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
         if (!materialsData || !Array.isArray(materialsData.subjects) ||
             materialsData.subjects.some(function (subject) {
               return !subject || !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {

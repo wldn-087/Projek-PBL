@@ -256,14 +256,9 @@
     window.location.href = "dashboard.html#materi-review/" + encodeURIComponent(topicId);
   }
 
-  fetch("../data/materi.json")
-    .then(function (response) {
-      if (!response.ok) throw new Error("Permintaan data materi gagal: HTTP " + response.status);
-      return response.json();
-    })
-    .then(function (baseData) {
-      var saved = localStorage.getItem(MATERIAL_KEY);
-      data = saved ? JSON.parse(saved) : baseData;
+  window.SiapLulusData.initialize([MATERIAL_KEY])
+    .then(function () {
+      data = JSON.parse(localStorage.getItem(MATERIAL_KEY));
       if (!data || !Array.isArray(data.subjects) || !data.subjects.length ||
           data.subjects.some(function (subject) {
             return !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
