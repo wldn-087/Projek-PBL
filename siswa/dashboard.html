@@ -12,9 +12,47 @@
   <link rel="stylesheet" href="../css/app-nav.css">
 </head>
 <body>
-  <div id="siswa-nav" data-active="dashboard"></div>
+  <aside class="app-sidebar" aria-label="Menu siswa">
+    <a class="app-brand" href="dashboard.html" aria-label="SiapLulus, ke dashboard">
+      <img class="app-brand-mark" src="../assets/Icon.png" alt="" aria-hidden="true"><span>SiapLulus</span>
+    </a>
+    <p class="app-nav-label">MENU UTAMA</p>
+    <nav class="app-links" aria-label="Navigasi utama">
+      <a class="app-link active" href="dashboard.html" aria-current="page"><i class="app-icon bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a class="app-link" href="materi.html"><i class="app-icon bi bi-book" aria-hidden="true"></i><span>Materi</span></a>
+      <a class="app-link" href="latihan.html"><i class="app-icon bi bi-ui-checks" aria-hidden="true"></i><span>Latihan Soal</span></a>
+      <a class="app-link" href="diskusi.html"><i class="app-icon bi bi-chat-dots" aria-hidden="true"></i><span>Diskusi</span></a>
+      <a class="app-link" href="progress.html"><i class="app-icon bi bi-bar-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    </nav>
+    <div class="app-bottom">
+      <a class="app-logout" href="../login.html" aria-label="Keluar dari SiapLulus"><i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span></a>
+    </div>
+  </aside>
+  <nav class="app-tabs" aria-label="Menu siswa">
+    <a class="app-tab active" href="dashboard.html" aria-current="page"><i class="app-icon bi bi-speedometer2" aria-hidden="true"></i><span class="app-label">Dashboard</span></a>
+    <a class="app-tab" href="materi.html"><i class="app-icon bi bi-book" aria-hidden="true"></i><span class="app-label">Materi</span></a>
+    <a class="app-tab" href="latihan.html"><i class="app-icon bi bi-ui-checks" aria-hidden="true"></i><span class="app-label">Latihan</span></a>
+    <a class="app-tab" href="diskusi.html"><i class="app-icon bi bi-chat-dots" aria-hidden="true"></i><span class="app-label">Diskusi</span></a>
+    <a class="app-tab" href="progress.html"><i class="app-icon bi bi-bar-chart-line" aria-hidden="true"></i><span class="app-label">Progress</span></a>
+  </nav>
   <main class="main-content">
-    <div id="siswa-topbar" data-title="Dashboard"></div>
+    <header class="app-topbar">
+      <div class="app-crumb">SiapLulus <span>/</span> <strong>Dashboard</strong></div>
+      <div class="app-top-right">
+        <span class="app-avatar" data-user-initials aria-hidden="true">S</span>
+        <span class="app-user-name" data-user-name title="Siswa SiapLulus">Siswa SiapLulus</span>
+        <div class="app-user-menu">
+          <button class="app-user-menu-toggle" type="button" aria-label="Menu akun" aria-expanded="false" aria-controls="app-user-dropdown">
+            <span class="app-mobile-avatar" data-user-initials aria-hidden="true">S</span>
+            <i class="app-dropdown-chevron bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="app-user-dropdown" id="app-user-dropdown" role="menu">
+            <span class="app-dropdown-name" data-user-name>Siswa SiapLulus</span>
+            <a class="app-dropdown-logout" href="../login.html" role="menuitem"><i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span></a>
+          </div>
+        </div>
+      </div>
+    </header>
     <section class="pb-5" aria-label="Ringkasan dashboard siswa">
       <div class="py-4">
         <p class="text-primary fw-semibold mb-1">Dashboard</p>
@@ -171,6 +209,6 @@
       </div>
     </section>
   </main>
-  <script src="../js/app-nav.js"></script>
+  <script src="js/app-nav.js"></script>
 </body>
 </html>

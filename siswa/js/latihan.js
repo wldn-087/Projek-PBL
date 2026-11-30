@@ -1,519 +1,533 @@
 (function () {
   "use strict";
 
-  function loadJSON(path) {
-    return fetch(path).then(function (response) {
-      if (!response.ok) {
-        throw new Error("Permintaan " + path + " gagal: HTTP " + response.status);
+  var subjectSelect = document.getElementById("practice-subject");
+  var topicSelect = document.getElementById("practice-topic");
+  var practiceSetup = document.getElementById("practice-setup");
+  var practiceEmpty = document.getElementById("practice-empty");
+  var practiceResult = document.getElementById("practice-result");
+  var tryoutPanel = document.getElementById("tryout-panel");
+  var tryoutPackages = document.getElementById("tryout-packages");
+  var tryoutResult = document.getElementById("tryout-result");
+  var quizSession = document.getElementById("quiz-session");
+  var sessionTitle = document.getElementById("quiz-session-title");
+  var sessionLabel = document.getElementById("quiz-session-label");
+  var quizStep = document.getElementById("quiz-step");
+  var quizTimer = document.getElementById("quiz-timer");
+  var quizTimerStatus = document.getElementById("quiz-timer-status");
+  var quizProgress = document.getElementById("quiz-progress");
+  var quizProgressBar = document.getElementById("quiz-progress-bar");
+  var quizProgressLabel = document.getElementById("quiz-progress-label");
+  var quizAnswered = document.getElementById("quiz-answered");
+  var questionBank = document.getElementById("quiz-question-bank");
+  var practiceControls = document.getElementById("quiz-practice-controls");
+  var tryoutControls = document.getElementById("quiz-tryout-controls");
+  var practiceCheck = document.getElementById("practice-check");
+  var practiceNext = document.getElementById("practice-next");
+  var practiceResultScore = document.getElementById("practice-result-score");
+  var practiceResultMessage = document.getElementById("practice-result-message");
+  var tryoutPrevious = document.getElementById("tryout-previous");
+  var tryoutNext = document.getElementById("tryout-next");
+  var tryoutSubmit = document.getElementById("tryout-submit");
+  var tryoutResultTitle = document.getElementById("tryout-result-title");
+  var tryoutResultSummary = document.getElementById("tryout-result-summary");
+  var tryoutReview = document.getElementById("tryout-review");
+  var practiceTab = document.getElementById("practice-tab");
+  var tryoutTab = document.getElementById("tryout-tab");
+  var practicePanel = document.getElementById("practice-panel");
+  var originalTopicOptions = Array.prototype.slice.call(topicSelect.options);
+  var mode = "";
+  var currentQuestions = [];
+  var answers = Object.create(null);
+  var currentIndex = 0;
+  var currentPackage = null;
+  var timerDeadline = 0;
+  var timerInterval = null;
+  var submitted = false;
+
+  function cloneTemplate(id) {
+    return document.getElementById(id).content.firstElementChild.cloneNode(true);
+  }
+
+  function findQuestion(questionId) {
+    return Array.prototype.slice.call(questionBank.querySelectorAll("[data-question-id]"))
+      .find(function (question) { return question.dataset.questionId === questionId; });
+  }
+
+  function readStoredData(key) {
+    var value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : null;
+  }
+
+  function updateTopicOptions(materialData) {
+    var activeTopics = Object.create(null);
+    if (materialData) {
+      if (!Array.isArray(materialData.subjects)) {
+        throw new Error("Data materi tersimpan tidak valid.");
       }
-      return response.json();
+
+      materialData.subjects.forEach(function (subject) {
+        var subjectOption = Array.prototype.slice.call(subjectSelect.options)
+          .find(function (option) { return option.value === subject.id; });
+        if (!subjectOption) {
+          subjectOption = document.createElement("option");
+          subjectSelect.appendChild(subjectOption);
+        }
+        subjectOption.value = subject.id;
+        subjectOption.textContent = subject.name;
+
+        (subject.chapters || []).forEach(function (chapter) {
+          (chapter.topics || []).forEach(function (topic) {
+            var option = Array.prototype.slice.call(topicSelect.options)
+              .find(function (item) { return item.value === topic.id; });
+            if (!option) {
+              option = cloneTemplate("quiz-topic-option-template");
+              topicSelect.appendChild(option);
+            }
+            option.value = topic.id;
+            option.textContent = topic.title;
+            option.dataset.subjectId = subject.id;
+            option.disabled = Boolean(topic.status && topic.status !== "published");
+            if (!option.disabled) activeTopics[topic.id] = true;
+          });
+        });
+      });
+
+      originalTopicOptions.forEach(function (option) {
+        if (!activeTopics[option.value]) option.disabled = true;
+      });
+    }
+
+    Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
+      option.hidden = option.dataset.subjectId !== subjectSelect.value;
+    });
+    if (!topicSelect.selectedOptions.length ||
+        topicSelect.selectedOptions[0].disabled ||
+        topicSelect.selectedOptions[0].dataset.subjectId !== subjectSelect.value) {
+      var firstTopic = Array.prototype.slice.call(topicSelect.options).find(function (option) {
+        return !option.disabled && option.dataset.subjectId === subjectSelect.value;
+      });
+      if (firstTopic) topicSelect.value = firstTopic.value;
+    }
+  }
+
+  function setQuestionContent(questionElement, question) {
+    questionElement.dataset.questionId = question.id;
+    questionElement.dataset.topicId = question.topicId;
+    questionElement.dataset.correctOption = question.correctOptionId;
+    questionElement.querySelector("[data-question-prompt]").textContent = question.prompt;
+    questionElement.querySelector("[data-question-explanation]").textContent = question.explanation || "";
+
+    var optionsContainer = questionElement.querySelector("[data-question-options]");
+    optionsContainer.replaceChildren();
+    question.options.forEach(function (option) {
+      var label = cloneTemplate("quiz-option-template");
+      var input = label.querySelector("input");
+      input.name = question.id;
+      input.value = option.id;
+      label.querySelector("span").textContent = option.text;
+      optionsContainer.appendChild(label);
     });
   }
 
-  function initialize(materialData, quizData) {
-    if (!Array.isArray(materialData.subjects) ||
-        !Array.isArray(quizData.questions) ||
-        !Array.isArray(quizData.packages)) {
-      throw new Error("Struktur data materi atau latihan tidak valid.");
-    }
-
-    var topicsById = Object.create(null);
-    materialData.subjects.forEach(function (subject) {
-      subject.chapters.forEach(function (chapter) {
-        chapter.topics.forEach(function (topic) {
-          topicsById[topic.id] = { subject: subject, chapter: chapter, topic: topic };
+  function updateQuestions(quizData, materialData) {
+    if (!quizData || !Array.isArray(quizData.questions)) return;
+    var activeTopics = Object.create(null);
+    if (materialData && Array.isArray(materialData.subjects)) {
+      materialData.subjects.forEach(function (subject) {
+        (subject.chapters || []).forEach(function (chapter) {
+          (chapter.topics || []).forEach(function (topic) {
+            if (!topic.status || topic.status === "published") activeTopics[topic.id] = true;
+          });
         });
       });
-    });
+    } else {
+      Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
+        activeTopics[option.value] = true;
+      });
+    }
 
-    var questionsById = Object.create(null);
+    var savedIds = Object.create(null);
     quizData.questions.forEach(function (question) {
-      if (!topicsById[question.topicId] ||
-          !Array.isArray(question.options) ||
-          !question.options.some(function (option) { return option.id === question.correctOptionId; })) {
-        throw new Error("Data soal tidak lengkap: " + question.id);
+      if (!question.id || !question.topicId || !Array.isArray(question.options)) {
+        throw new Error("Data soal tersimpan tidak valid.");
       }
-      questionsById[question.id] = question;
-    });
-
-    quizData.packages.forEach(function (quizPackage) {
-      if (!Array.isArray(quizPackage.questionIds) ||
-          !quizPackage.questionIds.length ||
-          typeof quizPackage.durationMinutes !== "number" ||
-          quizPackage.durationMinutes <= 0 ||
-          quizPackage.questionIds.some(function (id) { return !questionsById[id]; })) {
-        throw new Error("Paket tryout tidak valid: " + quizPackage.id);
-      }
-    });
-
-    var subjectSelect = document.getElementById("practice-subject");
-    var topicSelect = document.getElementById("practice-topic");
-    var practiceSetup = document.getElementById("practice-setup");
-    var practiceEmpty = document.getElementById("practice-empty");
-    var practiceSession = document.getElementById("practice-session");
-    var practiceTopicLabel = document.getElementById("practice-topic-label");
-    var practiceStep = document.getElementById("practice-step");
-    var practiceProgress = document.getElementById("practice-progress");
-    var practiceProgressBar = document.getElementById("practice-progress-bar");
-    var practicePrompt = document.getElementById("practice-prompt");
-    var practiceOptions = document.getElementById("practice-options");
-    var practiceFeedback = document.getElementById("practice-feedback");
-    var practiceCheck = document.getElementById("practice-check");
-    var practiceNext = document.getElementById("practice-next");
-    var practiceResult = document.getElementById("practice-result");
-    var practiceResultScore = document.getElementById("practice-result-score");
-    var practiceResultMessage = document.getElementById("practice-result-message");
-    var tryoutTab = document.getElementById("tryout-tab");
-    var practiceTab = document.getElementById("practice-tab");
-    var practicePanel = document.getElementById("practice-panel");
-    var tryoutPanel = document.getElementById("tryout-panel");
-    var tryoutPackages = document.getElementById("tryout-packages");
-    var tryoutSession = document.getElementById("tryout-session");
-    var tryoutSessionTitle = document.getElementById("tryout-session-title");
-    var tryoutStep = document.getElementById("tryout-step");
-    var tryoutTimer = document.getElementById("tryout-timer");
-    var tryoutTimerStatus = document.getElementById("tryout-timer-status");
-    var tryoutProgressLabel = document.getElementById("tryout-progress-label");
-    var tryoutAnswered = document.getElementById("tryout-answered");
-    var tryoutProgress = document.getElementById("tryout-progress");
-    var tryoutProgressBar = document.getElementById("tryout-progress-bar");
-    var tryoutPrompt = document.getElementById("tryout-prompt");
-    var tryoutOptions = document.getElementById("tryout-options");
-    var tryoutPrevious = document.getElementById("tryout-previous");
-    var tryoutNext = document.getElementById("tryout-next");
-    var tryoutSubmit = document.getElementById("tryout-submit");
-    var tryoutResult = document.getElementById("tryout-result");
-    var tryoutResultTitle = document.getElementById("tryout-result-title");
-    var tryoutResultSummary = document.getElementById("tryout-result-summary");
-    var tryoutReview = document.getElementById("tryout-review");
-    var practiceQuestions = [];
-    var practiceAnswers = Object.create(null);
-    var practiceIndex = 0;
-    var currentPackage;
-    var tryoutQuestions = [];
-    var tryoutAnswers = Object.create(null);
-    var tryoutIndex = 0;
-    var tryoutDeadline = 0;
-    var tryoutTimerInterval = null;
-    var tryoutSubmitted = false;
-
-    function element(tag, className, text) {
-      var node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined) node.textContent = text;
-      return node;
-    }
-
-    function topicsFor(subject) {
-      return subject.chapters.reduce(function (topics, chapter) {
-        return topics.concat(chapter.topics);
-      }, []);
-    }
-
-    function renderTopics(selectedId) {
-      var subject = materialData.subjects.find(function (item) {
-        return item.id === subjectSelect.value;
-      });
-      topicSelect.replaceChildren();
-      topicsFor(subject).forEach(function (topic) {
-        var option = element("option", "", topic.title);
-        option.value = topic.id;
-        topicSelect.appendChild(option);
-      });
-      if (selectedId && topicsById[selectedId] && topicsById[selectedId].subject.id === subject.id) {
-        topicSelect.value = selectedId;
-      }
-    }
-
-    function renderChoices(container, question, groupName, selectedId) {
-      container.replaceChildren();
-      question.options.forEach(function (option, index) {
-        var wrapper = element("div", "border rounded-3 p-3");
-        var check = element("div", "form-check");
-        var input = element("input", "form-check-input");
-        var inputId = groupName + "-" + question.id + "-" + option.id;
-        input.type = "radio";
-        input.name = groupName + "-" + question.id;
-        input.id = inputId;
-        input.value = option.id;
-        input.checked = option.id === selectedId;
-        var label = element("label", "form-check-label w-100", option.text);
-        label.htmlFor = inputId;
-        check.appendChild(input);
-        check.appendChild(label);
-        wrapper.appendChild(check);
-        container.appendChild(wrapper);
-      });
-    }
-
-    function setTab(mode) {
-      var isPractice = mode === "practice";
-      practiceTab.classList.toggle("active", isPractice);
-      tryoutTab.classList.toggle("active", !isPractice);
-      practiceTab.setAttribute("aria-selected", isPractice ? "true" : "false");
-      tryoutTab.setAttribute("aria-selected", isPractice ? "false" : "true");
-      practicePanel.hidden = !isPractice;
-      tryoutPanel.hidden = isPractice;
-    }
-
-    function startPractice() {
-      var selectedTopic = topicsById[topicSelect.value];
-      practiceQuestions = quizData.questions.filter(function (question) {
-        return question.topicId === selectedTopic.topic.id;
-      });
-      practiceAnswers = Object.create(null);
-      practiceIndex = 0;
-      practiceEmpty.hidden = practiceQuestions.length !== 0;
-      practiceEmpty.textContent = "Belum ada soal untuk submateri ini.";
-      practiceResult.hidden = true;
-      if (!practiceQuestions.length) {
-        practiceSession.hidden = true;
+      savedIds[question.id] = true;
+      var visible = (!question.status || question.status === "published") &&
+        activeTopics[question.topicId];
+      var questionElement = findQuestion(question.id);
+      if (!visible) {
+        if (questionElement) {
+          questionElement.dataset.published = "false";
+          questionElement.hidden = true;
+        }
         return;
       }
-      practiceSetup.hidden = true;
-      practiceSession.hidden = false;
-      renderPracticeQuestion();
-    }
+      if (!questionElement) {
+        questionElement = cloneTemplate("quiz-question-template");
+        questionBank.appendChild(questionElement);
+      }
+      setQuestionContent(questionElement, question);
+      questionElement.dataset.published = "true";
+    });
 
-    function renderPracticeQuestion() {
-      var question = practiceQuestions[practiceIndex];
-      practiceTopicLabel.textContent = topicsById[question.topicId].topic.title;
-      practiceStep.textContent = "Soal " + (practiceIndex + 1) + " dari " + practiceQuestions.length;
-      practicePrompt.textContent = question.prompt;
-      practiceProgress.setAttribute("aria-valuenow", String(Math.round(((practiceIndex + 1) / practiceQuestions.length) * 100)));
-      practiceProgressBar.style.width = ((practiceIndex + 1) / practiceQuestions.length * 100) + "%";
-      practiceFeedback.hidden = true;
+    Array.prototype.slice.call(questionBank.querySelectorAll("[data-question-id]"))
+      .forEach(function (question) {
+        if (!savedIds[question.dataset.questionId]) {
+          question.dataset.published = "false";
+          question.hidden = true;
+        }
+      });
+  }
+
+  function updatePackages(quizData) {
+    if (!quizData || !Array.isArray(quizData.packages)) return;
+    var savedIds = Object.create(null);
+    quizData.packages.forEach(function (quizPackage) {
+      if (!quizPackage.id || !Array.isArray(quizPackage.questionIds)) {
+        throw new Error("Data paket tryout tersimpan tidak valid.");
+      }
+      savedIds[quizPackage.id] = true;
+      var card = Array.prototype.slice.call(tryoutPackages.querySelectorAll("[data-package-id]"))
+        .find(function (item) { return item.dataset.packageId === quizPackage.id; });
+      if (!card) {
+        card = cloneTemplate("quiz-package-template");
+        tryoutPackages.appendChild(card);
+      }
+
+      var availableIds = quizPackage.questionIds.filter(function (id) {
+        var question = findQuestion(id);
+        return question && question.dataset.published !== "false";
+      });
+      card.dataset.packageId = quizPackage.id;
+      card.dataset.questionIds = availableIds.join(" ");
+      card.dataset.duration = String(quizPackage.durationMinutes);
+      card.hidden = !availableIds.length || (quizPackage.status && quizPackage.status !== "published");
+      card.querySelector("[data-package-title]").textContent = quizPackage.title;
+      card.querySelector("[data-package-count]").textContent = String(availableIds.length);
+      card.querySelector("[data-package-duration]").textContent = String(quizPackage.durationMinutes);
+    });
+
+    Array.prototype.slice.call(tryoutPackages.querySelectorAll("[data-package-id]"))
+      .forEach(function (card) {
+        if (!savedIds[card.dataset.packageId]) card.hidden = true;
+      });
+  }
+
+  function allQuestions() {
+    return Array.prototype.slice.call(questionBank.querySelectorAll("[data-question-id]"))
+      .filter(function (question) { return question.dataset.published !== "false"; });
+  }
+
+  function setTab(selectedMode) {
+    var isPractice = selectedMode === "practice";
+    practiceTab.classList.toggle("active", isPractice);
+    tryoutTab.classList.toggle("active", !isPractice);
+    practiceTab.setAttribute("aria-selected", isPractice ? "true" : "false");
+    tryoutTab.setAttribute("aria-selected", isPractice ? "false" : "true");
+    practicePanel.hidden = !isPractice;
+    tryoutPanel.hidden = isPractice;
+    quizSession.hidden = !mode || mode !== selectedMode;
+  }
+
+  function showSession(selectedMode, title) {
+    mode = selectedMode;
+    setTab(selectedMode);
+    quizSession.hidden = false;
+    practiceSetup.hidden = selectedMode === "practice";
+    practiceResult.hidden = true;
+    tryoutPackages.hidden = selectedMode === "tryout";
+    tryoutResult.hidden = true;
+    practiceControls.hidden = selectedMode !== "practice";
+    tryoutControls.hidden = selectedMode !== "tryout";
+    sessionTitle.textContent = title;
+    sessionLabel.textContent = selectedMode === "practice" ? "LATIHAN MATERI" : "TRYOUT PAKET";
+    quizTimer.hidden = selectedMode !== "tryout";
+    quizProgressLabel.textContent = selectedMode === "practice" ? "Progres latihan" : "Progres pengerjaan";
+  }
+
+  function selectedAnswer(question) {
+    var selected = question.querySelector("input[type=radio]:checked");
+    return selected ? selected.value : "";
+  }
+
+  function answeredCount() {
+    return currentQuestions.filter(function (question) {
+      return Boolean(answers[question.dataset.questionId]);
+    }).length;
+  }
+
+  function renderQuestion() {
+    var question = currentQuestions[currentIndex];
+    if (!question) return;
+    allQuestions().forEach(function (item) {
+      item.hidden = item !== question;
+    });
+    question.querySelectorAll("input[type=radio]").forEach(function (input) {
+      input.checked = answers[question.dataset.questionId] === input.value;
+      input.disabled = false;
+    });
+    var feedback = question.querySelector("[data-question-feedback]");
+    feedback.hidden = true;
+    quizStep.textContent = "Soal " + (currentIndex + 1) + " dari " + currentQuestions.length;
+    quizAnswered.textContent = mode === "tryout" ? answeredCount() + " dijawab" : "";
+    var progress = Math.round(((currentIndex + 1) / currentQuestions.length) * 100);
+    quizProgress.setAttribute("aria-valuenow", String(progress));
+    quizProgressBar.style.width = progress + "%";
+
+    if (mode === "practice") {
       practiceCheck.hidden = false;
-      practiceCheck.disabled = true;
+      practiceCheck.disabled = !answers[question.dataset.questionId];
       practiceNext.hidden = true;
-      renderChoices(practiceOptions, question, "practice-answer", practiceAnswers[question.id]);
-      practiceOptions.querySelectorAll("input").forEach(function (input) {
-        input.addEventListener("change", function () {
-          practiceCheck.disabled = false;
-        });
-      });
-    }
-
-    function checkPracticeAnswer() {
-      var question = practiceQuestions[practiceIndex];
-      var selected = practiceOptions.querySelector("input:checked");
-      if (!selected) return;
-      practiceAnswers[question.id] = selected.value;
-      practiceOptions.querySelectorAll("input").forEach(function (input) {
-        input.disabled = true;
-      });
-      var isCorrect = selected.value === question.correctOptionId;
-      practiceFeedback.className = "alert mt-4 mb-0 " + (isCorrect ? "alert-success" : "alert-danger");
-      practiceFeedback.textContent = (isCorrect ? "Benar. " : "Belum tepat. ") + question.explanation;
-      practiceFeedback.hidden = false;
-      practiceCheck.hidden = true;
-      practiceNext.hidden = false;
-      practiceNext.textContent = practiceIndex === practiceQuestions.length - 1
+      practiceNext.textContent = currentIndex === currentQuestions.length - 1
         ? "Lihat hasil"
         : "Soal berikutnya";
-      if (practiceIndex < practiceQuestions.length - 1) {
-        practiceNext.appendChild(element("i", "bi bi-arrow-right ms-1", ""));
-      }
+    } else {
+      tryoutPrevious.disabled = currentIndex === 0;
+      tryoutNext.disabled = currentIndex === currentQuestions.length - 1;
     }
+  }
 
-    function finishPractice() {
-      var correct = practiceQuestions.filter(function (question) {
-        return practiceAnswers[question.id] === question.correctOptionId;
-      }).length;
-      var topicId = practiceQuestions[0].topicId;
-      window.SiapLulusProgress.recordAttempt({
-        type: "practice",
-        title: topicsById[topicId].topic.title,
-        score: (correct / practiceQuestions.length) * 100,
+  function startPractice() {
+    var topicId = topicSelect.value;
+    currentQuestions = allQuestions().filter(function (question) {
+      return question.dataset.topicId === topicId;
+    });
+    answers = Object.create(null);
+    currentIndex = 0;
+    practiceEmpty.hidden = currentQuestions.length > 0;
+    if (!currentQuestions.length) {
+      quizSession.hidden = true;
+      return;
+    }
+    showSession("practice", topicSelect.selectedOptions[0].textContent);
+    renderQuestion();
+  }
+
+  function finishPractice() {
+    var correct = currentQuestions.filter(function (question) {
+      return answers[question.dataset.questionId] === question.dataset.correctOption;
+    }).length;
+    var topicId = currentQuestions[0].dataset.topicId;
+    window.SiapLulusProgress.recordAttempt({
+      type: "practice",
+      title: topicSelect.selectedOptions[0].textContent,
+      score: (correct / currentQuestions.length) * 100,
+      correct: correct,
+      total: currentQuestions.length,
+      answered: answeredCount(),
+      topicResults: [{
+        topicId: topicId,
         correct: correct,
-        total: practiceQuestions.length,
-        answered: practiceQuestions.length,
-        topicResults: [{
-          topicId: topicId,
-          correct: correct,
-          total: practiceQuestions.length,
-          answered: practiceQuestions.length
-        }]
-      });
-      practiceSession.hidden = true;
-      practiceResult.hidden = false;
-      practiceResultScore.textContent = correct + " dari " + practiceQuestions.length + " soal benar";
-      practiceResultMessage.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
+        total: currentQuestions.length,
+        answered: answeredCount()
+      }]
+    });
+    quizSession.hidden = true;
+    practiceResult.hidden = false;
+    practiceResultScore.textContent = correct + " dari " + currentQuestions.length + " soal benar";
+    practiceResultMessage.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
+  }
+
+  function checkPracticeAnswer() {
+    var question = currentQuestions[currentIndex];
+    var answer = selectedAnswer(question);
+    if (!answer) return;
+    answers[question.dataset.questionId] = answer;
+    question.querySelectorAll("input[type=radio]").forEach(function (input) { input.disabled = true; });
+    var correct = answer === question.dataset.correctOption;
+    var feedback = question.querySelector("[data-question-feedback]");
+    feedback.className = "alert mt-4 mb-0 " + (correct ? "alert-success" : "alert-danger");
+    feedback.textContent = (correct ? "Benar. " : "Belum tepat. ") +
+      question.querySelector("[data-question-explanation]").textContent;
+    feedback.hidden = false;
+    practiceCheck.hidden = true;
+    practiceNext.hidden = false;
+  }
+
+  function stopTimer() {
+    if (timerInterval !== null) {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
     }
+  }
 
-    function stopTryoutTimer() {
-      if (tryoutTimerInterval !== null) {
-        window.clearInterval(tryoutTimerInterval);
-        tryoutTimerInterval = null;
-      }
+  function formatTime(seconds) {
+    var minutes = Math.floor(seconds / 60);
+    var remainingSeconds = seconds % 60;
+    return (minutes < 10 ? "0" : "") + minutes + ":" +
+      (remainingSeconds < 10 ? "0" : "") + remainingSeconds;
+  }
+
+  function updateTimer() {
+    var secondsLeft = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+    quizTimer.textContent = formatTime(secondsLeft);
+    quizTimer.classList.toggle("text-bg-warning", secondsLeft > 0 && secondsLeft <= 60);
+    quizTimer.classList.toggle("text-bg-danger", secondsLeft > 60 || secondsLeft === 0);
+    if (secondsLeft === 0) {
+      quizTimerStatus.textContent = "Waktu habis. Tryout dikumpulkan otomatis.";
+      submitTryout(true);
     }
+  }
 
-    function formatTime(seconds) {
-      var minutes = Math.floor(seconds / 60);
-      var remainingSeconds = seconds % 60;
-      return (minutes < 10 ? "0" : "") + minutes + ":" +
-        (remainingSeconds < 10 ? "0" : "") + remainingSeconds;
-    }
+  function startTryout(packageCard) {
+    currentPackage = {
+      id: packageCard.dataset.packageId,
+      title: packageCard.querySelector("[data-package-title]").textContent,
+      durationMinutes: Number(packageCard.dataset.duration),
+      questionIds: packageCard.dataset.questionIds.split(/\s+/).filter(Boolean)
+    };
+    currentQuestions = currentPackage.questionIds.map(findQuestion).filter(Boolean);
+    if (!currentQuestions.length) return;
+    answers = Object.create(null);
+    currentIndex = 0;
+    submitted = false;
+    showSession("tryout", currentPackage.title);
+    timerDeadline = Date.now() + currentPackage.durationMinutes * 60 * 1000;
+    quizTimerStatus.textContent = "";
+    updateTimer();
+    timerInterval = window.setInterval(updateTimer, 1000);
+    renderQuestion();
+  }
 
-    function updateTryoutTimer() {
-      var secondsLeft = Math.max(0, Math.ceil((tryoutDeadline - Date.now()) / 1000));
-      tryoutTimer.textContent = formatTime(secondsLeft);
-      tryoutTimer.classList.toggle("text-bg-warning", secondsLeft > 0 && secondsLeft <= 60);
-      tryoutTimer.classList.toggle("text-bg-danger", secondsLeft > 60 || secondsLeft === 0);
-      if (secondsLeft === 0) {
-        tryoutTimerStatus.textContent = "Waktu habis. Tryout dikumpulkan otomatis.";
-        submitTryout(true);
-      }
-    }
+  function optionText(question, optionId) {
+    var input = Array.prototype.slice.call(question.querySelectorAll("input[type=radio]"))
+      .find(function (item) { return item.value === optionId; });
+    return input ? input.parentElement.querySelector("span").textContent : "Belum dijawab";
+  }
 
-    function startTryoutTimer(durationMinutes) {
-      stopTryoutTimer();
-      tryoutTimerStatus.textContent = "";
-      tryoutDeadline = Date.now() + durationMinutes * 60 * 1000;
-      updateTryoutTimer();
-      if (!tryoutSubmitted) {
-        tryoutTimerInterval = window.setInterval(updateTryoutTimer, 1000);
-      }
-    }
-
-    function renderTryoutPackages() {
-      tryoutPackages.replaceChildren();
-      quizData.packages.forEach(function (quizPackage) {
-        var column = element("div", "col-md-6 col-xl-4");
-        var card = element("article", "card h-100 border-0 shadow-sm rounded-4");
-        var body = element("div", "card-body p-4 d-flex flex-column");
-        body.appendChild(element("div", "d-grid rounded-3 bg-primary-subtle text-primary justify-content-center align-items-center mb-3", ""));
-        body.lastChild.style.width = "44px";
-        body.lastChild.style.height = "44px";
-        body.lastChild.appendChild(element("i", "bi bi-collection fs-5", ""));
-        body.appendChild(element("h2", "h5", quizPackage.title));
-        body.appendChild(element("p", "small text-secondary mb-4",
-          quizPackage.questionIds.length + " soal · " + quizPackage.durationMinutes + " menit"));
-        var startButton = element("button", "btn btn-primary rounded-3 mt-auto", "Mulai tryout");
-        startButton.type = "button";
-        startButton.dataset.packageId = quizPackage.id;
-        body.appendChild(startButton);
-        card.appendChild(body);
-        column.appendChild(card);
-        tryoutPackages.appendChild(column);
-      });
-    }
-
-    function answeredCount() {
-      return tryoutQuestions.filter(function (question) {
-        return Boolean(tryoutAnswers[question.id]);
-      }).length;
-    }
-
-    function renderTryoutQuestion() {
-      var question = tryoutQuestions[tryoutIndex];
-      tryoutStep.textContent = "Soal " + (tryoutIndex + 1) + " dari " + tryoutQuestions.length;
-      tryoutProgressLabel.textContent = "Progres pengerjaan";
-      tryoutAnswered.textContent = answeredCount() + " dijawab";
-      tryoutProgress.setAttribute("aria-valuenow", String(Math.round(((tryoutIndex + 1) / tryoutQuestions.length) * 100)));
-      tryoutProgressBar.style.width = ((tryoutIndex + 1) / tryoutQuestions.length * 100) + "%";
-      tryoutPrompt.textContent = question.prompt;
-      tryoutPrevious.disabled = tryoutIndex === 0;
-      tryoutNext.disabled = tryoutIndex === tryoutQuestions.length - 1;
-      renderChoices(tryoutOptions, question, "tryout-answer", tryoutAnswers[question.id]);
-      tryoutOptions.querySelectorAll("input").forEach(function (input) {
-        input.addEventListener("change", function () {
-          tryoutAnswers[question.id] = input.value;
-          tryoutAnswered.textContent = answeredCount() + " dijawab";
-        });
-      });
-    }
-
-    function startTryout(quizPackage) {
-      currentPackage = quizPackage;
-      tryoutQuestions = quizPackage.questionIds.map(function (id) {
-        return questionsById[id];
-      });
-      tryoutAnswers = Object.create(null);
-      tryoutIndex = 0;
-      tryoutSubmitted = false;
-      tryoutSessionTitle.textContent = quizPackage.title;
-      tryoutPackages.hidden = true;
-      tryoutResult.hidden = true;
-      tryoutSession.hidden = false;
-      startTryoutTimer(quizPackage.durationMinutes);
-      renderTryoutQuestion();
-    }
-
-    function optionText(question, optionId) {
-      var option = question.options.find(function (item) { return item.id === optionId; });
-      return option ? option.text : "Belum dijawab";
-    }
-
-    function submitTryout(expired) {
-      if (tryoutSubmitted) return;
-      tryoutSubmitted = true;
-      stopTryoutTimer();
-      var correct = tryoutQuestions.filter(function (question) {
-        return tryoutAnswers[question.id] === question.correctOptionId;
-      }).length;
-      var answered = answeredCount();
-      var score = Math.round((correct / tryoutQuestions.length) * 100);
-      window.SiapLulusProgress.recordAttempt({
-        type: "tryout",
-        title: currentPackage.title,
-        score: score,
-        correct: correct,
-        total: tryoutQuestions.length,
-        answered: answered,
-        topicResults: tryoutQuestions.map(function (question) {
-          return {
-            topicId: question.topicId,
-            correct: tryoutAnswers[question.id] === question.correctOptionId ? 1 : 0,
-            total: 1,
-            answered: tryoutAnswers[question.id] ? 1 : 0
-          };
-        })
-      });
-      tryoutSession.hidden = true;
-      tryoutResult.hidden = false;
-      tryoutResultTitle.textContent = score + " / 100";
-      tryoutResultSummary.textContent =
-        correct + " dari " + tryoutQuestions.length + " soal benar · " +
-        answered + " dari " + tryoutQuestions.length + " soal dijawab" +
-        (expired ? " · Waktu habis, tryout dikumpulkan otomatis." : "");
-      tryoutReview.replaceChildren();
-
-      tryoutQuestions.forEach(function (question, index) {
-        var isCorrect = tryoutAnswers[question.id] === question.correctOptionId;
-        var review = element("article", "card border-0 " + (isCorrect ? "bg-success-subtle" : "bg-light"));
-        var body = element("div", "card-body");
-        body.appendChild(element("h3", "h6 lh-base", "Soal " + (index + 1) + ": " + question.prompt));
-        body.appendChild(element("p", "small mb-1", "Jawabanmu: " + optionText(question, tryoutAnswers[question.id])));
-        body.appendChild(element("p", "small fw-semibold mb-2", "Jawaban benar: " + optionText(question, question.correctOptionId)));
-        body.appendChild(element("p", "small text-secondary mb-0", question.explanation));
-        review.appendChild(body);
-        tryoutReview.appendChild(review);
-      });
-    }
-
-    materialData.subjects.forEach(function (subject) {
-      var option = element("option", "", subject.name);
-      option.value = subject.id;
-      subjectSelect.appendChild(option);
+  function submitTryout(expired) {
+    if (submitted) return;
+    submitted = true;
+    stopTimer();
+    var correct = currentQuestions.filter(function (question) {
+      return answers[question.dataset.questionId] === question.dataset.correctOption;
+    }).length;
+    var answered = answeredCount();
+    var score = Math.round((correct / currentQuestions.length) * 100);
+    window.SiapLulusProgress.recordAttempt({
+      type: "tryout",
+      title: currentPackage.title,
+      score: score,
+      correct: correct,
+      total: currentQuestions.length,
+      answered: answered,
+      topicResults: currentQuestions.map(function (question) {
+        return {
+          topicId: question.dataset.topicId,
+          correct: answers[question.dataset.questionId] === question.dataset.correctOption ? 1 : 0,
+          total: 1,
+          answered: answers[question.dataset.questionId] ? 1 : 0
+        };
+      })
     });
 
-    var requestedTopicId = new URLSearchParams(window.location.search).get("topik");
-    var requestedTopic = requestedTopicId ? topicsById[requestedTopicId] : null;
-    subjectSelect.value = requestedTopic ? requestedTopic.subject.id : materialData.subjects[0].id;
-    renderTopics(requestedTopic && requestedTopic.topic.id);
-    renderTryoutPackages();
-
-    subjectSelect.addEventListener("change", function () {
-      renderTopics();
-    });
-    document.getElementById("practice-start").addEventListener("click", startPractice);
-    practiceCheck.addEventListener("click", checkPracticeAnswer);
-    practiceNext.addEventListener("click", function () {
-      if (practiceIndex < practiceQuestions.length - 1) {
-        practiceIndex++;
-        renderPracticeQuestion();
-      } else {
-        finishPractice();
-      }
-    });
-    document.getElementById("practice-retry").addEventListener("click", startPractice);
-    document.getElementById("practice-change-topic").addEventListener("click", function () {
-      practiceResult.hidden = true;
-      practiceSetup.hidden = false;
-    });
-
-    practiceTab.addEventListener("click", function () { setTab("practice"); });
-    tryoutTab.addEventListener("click", function () { setTab("tryout"); });
-    tryoutPackages.addEventListener("click", function (event) {
-      var button = event.target.closest("button[data-package-id]");
-      if (!button) return;
-      var quizPackage = quizData.packages.find(function (item) { return item.id === button.dataset.packageId; });
-      if (quizPackage) startTryout(quizPackage);
-    });
-    tryoutPrevious.addEventListener("click", function () {
-      if (tryoutIndex > 0) {
-        tryoutIndex--;
-        renderTryoutQuestion();
-      }
-    });
-    tryoutNext.addEventListener("click", function () {
-      if (tryoutIndex < tryoutQuestions.length - 1) {
-        tryoutIndex++;
-        renderTryoutQuestion();
-      }
-    });
-    tryoutSubmit.addEventListener("click", function () {
-      submitTryout(false);
-    });
-    document.getElementById("tryout-retry").addEventListener("click", function () {
-      startTryout(currentPackage);
-    });
-    document.getElementById("tryout-back").addEventListener("click", function () {
-      tryoutResult.hidden = true;
-      tryoutPackages.hidden = false;
+    quizSession.hidden = true;
+    tryoutResult.hidden = false;
+    tryoutResultTitle.textContent = score + " / 100";
+    tryoutResultSummary.textContent =
+      correct + " dari " + currentQuestions.length + " soal benar · " +
+      answered + " dari " + currentQuestions.length + " soal dijawab" +
+      (expired ? " · Waktu habis, tryout dikumpulkan otomatis." : "");
+    tryoutReview.replaceChildren();
+    currentQuestions.forEach(function (question, index) {
+      var review = cloneTemplate("tryout-review-template");
+      review.classList.toggle("bg-success-subtle",
+        answers[question.dataset.questionId] === question.dataset.correctOption);
+      review.querySelector("[data-review-prompt]").textContent =
+        "Soal " + (index + 1) + ": " + question.querySelector("[data-question-prompt]").textContent;
+      review.querySelector("[data-review-answer]").textContent =
+        "Jawabanmu: " + optionText(question, answers[question.dataset.questionId]);
+      review.querySelector("[data-review-correct]").textContent =
+        "Jawaban benar: " + optionText(question, question.dataset.correctOption);
+      review.querySelector("[data-review-explanation]").textContent =
+        question.querySelector("[data-question-explanation]").textContent;
+      tryoutReview.appendChild(review);
     });
   }
 
-  Promise.all([
-    loadJSON("../data/materi.json"),
-    loadJSON("../data/latihan.json")
-  ]).then(function (data) {
-    var savedMaterials = localStorage.getItem("siaplulusMateriaData");
-    var savedQuiz = localStorage.getItem("siaplulusLatihanData");
-    var materialData = savedMaterials ? JSON.parse(savedMaterials) : data[0];
-    var quizData = savedQuiz ? JSON.parse(savedQuiz) : data[1];
-    var publishedMaterials = materialData.subjects.map(function (subject) {
-      return {
-        id: subject.id,
-        name: subject.name,
-        icon: subject.icon,
-        chapters: subject.chapters.map(function (chapter) {
-          return {
-            id: chapter.id,
-            name: chapter.name,
-            topics: chapter.topics.filter(function (topic) {
-              return !topic.status || topic.status === "published";
-            })
-          };
-        }).filter(function (chapter) {
-          return chapter.topics.length > 0;
-        })
-      };
-    }).filter(function (subject) {
-      return subject.chapters.length > 0;
+  try {
+    var savedMaterials = readStoredData("siaplulusMateriaData");
+    var savedQuiz = readStoredData("siaplulusLatihanData");
+    updateTopicOptions(savedMaterials);
+    updateQuestions(savedQuiz, savedMaterials);
+    updatePackages(savedQuiz);
+  } catch (error) {
+    var loadError = document.getElementById("latihan-load-error");
+    loadError.hidden = false;
+    loadError.textContent = "Perubahan latihan dari admin tidak dapat dibaca. Soal bawaan tetap tersedia.";
+    console.error("Gagal membaca perubahan latihan:", error);
+  }
+
+  subjectSelect.addEventListener("change", function () {
+    Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
+      option.hidden = option.dataset.subjectId !== subjectSelect.value;
     });
-    var topicIds = Object.create(null);
-    publishedMaterials.forEach(function (subject) {
-      subject.chapters.forEach(function (chapter) {
-        chapter.topics.forEach(function (topic) { topicIds[topic.id] = true; });
-      });
+    var firstTopic = Array.prototype.slice.call(topicSelect.options).find(function (option) {
+      return !option.disabled && option.dataset.subjectId === subjectSelect.value;
     });
-    var publishedQuestions = quizData.questions.filter(function (question) {
-      return (!question.status || question.status === "published") && topicIds[question.topicId];
-    });
-    var questionIds = Object.create(null);
-    publishedQuestions.forEach(function (question) { questionIds[question.id] = true; });
-    var publishedPackages = quizData.packages.map(function (quizPackage) {
-      return {
-        id: quizPackage.id,
-        title: quizPackage.title,
-        durationMinutes: quizPackage.durationMinutes,
-        questionIds: quizPackage.questionIds.filter(function (id) { return questionIds[id]; })
-      };
-    }).filter(function (quizPackage) {
-      return quizPackage.questionIds.length > 0;
-    });
-    initialize(publishedMaterials, {
-      questions: publishedQuestions,
-      packages: publishedPackages
-    });
-  }).catch(function (error) {
-    var message = document.getElementById("latihan-load-error");
-    if (message) {
-      message.hidden = false;
-      message.textContent = "Data latihan tidak dapat dimuat. Jalankan halaman melalui server lokal, lalu coba lagi.";
+    if (firstTopic) topicSelect.value = firstTopic.value;
+  });
+  document.getElementById("practice-start").addEventListener("click", startPractice);
+  practiceCheck.addEventListener("click", checkPracticeAnswer);
+  practiceNext.addEventListener("click", function () {
+    if (currentIndex < currentQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      finishPractice();
     }
-    console.error("Gagal memuat data latihan:", error);
+  });
+  document.getElementById("practice-retry").addEventListener("click", startPractice);
+  document.getElementById("practice-change-topic").addEventListener("click", function () {
+    practiceResult.hidden = true;
+    practiceSetup.hidden = false;
+  });
+
+  practiceTab.addEventListener("click", function () { setTab("practice"); });
+  tryoutTab.addEventListener("click", function () { setTab("tryout"); });
+  tryoutPackages.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-start-package]");
+    var card = button ? button.closest("[data-package-card]") : null;
+    if (card && !card.hidden) startTryout(card);
+  });
+  questionBank.addEventListener("change", function (event) {
+    if (!event.target.matches("input[type=radio]")) return;
+    var question = event.target.closest("[data-question-id]");
+    answers[question.dataset.questionId] = event.target.value;
+    if (mode === "practice") practiceCheck.disabled = false;
+    else quizAnswered.textContent = answeredCount() + " dijawab";
+  });
+  document.querySelectorAll("[data-quiz-cancel]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (mode === "tryout") stopTimer();
+      quizSession.hidden = true;
+      if (mode === "practice") practiceSetup.hidden = false;
+      else tryoutPackages.hidden = false;
+      mode = "";
+    });
+  });
+  tryoutPrevious.addEventListener("click", function () {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+    }
+  });
+  tryoutNext.addEventListener("click", function () {
+    if (currentIndex < currentQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    }
+  });
+  tryoutSubmit.addEventListener("click", function () { submitTryout(false); });
+  document.getElementById("tryout-retry").addEventListener("click", function () {
+    var card = Array.prototype.slice.call(tryoutPackages.querySelectorAll("[data-package-id]"))
+      .find(function (item) { return item.dataset.packageId === currentPackage.id; });
+    if (card) startTryout(card);
+  });
+  document.getElementById("tryout-back").addEventListener("click", function () {
+    tryoutResult.hidden = true;
+    tryoutPackages.hidden = false;
+    mode = "";
   });
 })();

@@ -8,7 +8,9 @@
   var filter = document.getElementById("discussion-filter");
   var popular = document.getElementById("popular-topics");
   var composeForm = document.getElementById("compose-form");
+  var errorMessage = document.getElementById("discussion-error");
   var openReplies = Object.create(null);
+  var threads;
 
   function currentName() {
     return (
@@ -23,113 +25,150 @@
       .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "S";
   }
 
-  function seedThreads() {
-    var now = Date.now();
-    return [
-      {
-        id: "seed-1",
-        subject: "Matematika",
-        title: "Cara membedakan persamaan linear dua variabel?",
-        body: "Aku masih bingung kapan suatu soal bisa diselesaikan dengan metode eliminasi atau substitusi. Ada tips cepatnya?",
-        author: "Nanda Putri",
-        createdAt: new Date(now - 18 * 60 * 1000).toISOString(),
-        likes: 8,
-        liked: false,
-        replies: [
-          { id: "reply-1", author: "Dimas Arif", body: "Coba pilih eliminasi jika koefisien salah satu variabel mudah disamakan. Kalau satu variabel sudah mudah dinyatakan dalam variabel lain, substitusi biasanya lebih cepat.", createdAt: new Date(now - 12 * 60 * 1000).toISOString() }
-        ]
-      },
-      {
-        id: "seed-2",
-        subject: "Bahasa Inggris",
-        title: "Perbedaan simple past dan present perfect",
-        body: "Untuk soal naratif yang menyebutkan “yesterday”, biasanya lebih tepat memakai simple past ya? Mohon dikoreksi.",
-        author: "Raka Maulana",
-        createdAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
-        likes: 14,
-        liked: false,
-        replies: [
-          { id: "reply-2", author: "Bu Hana", body: "Betul. Yesterday menunjukkan waktu lampau yang spesifik, sehingga umumnya menggunakan simple past.", createdAt: new Date(now - 90 * 60 * 1000).toISOString() },
-          { id: "reply-3", author: "Aulia", body: "Present perfect dipakai ketika waktunya tidak spesifik atau masih berhubungan dengan saat ini.", createdAt: new Date(now - 75 * 60 * 1000).toISOString() }
-        ]
-      },
-      {
-        id: "seed-3",
-        subject: "Ilmu Pengetahuan Alam",
-        title: "Apakah gravitasi bumi ada di luar angkasa?",
-        body: "Saya menemukan penjelasan yang berbeda-beda. Apakah di luar angkasa gravitasi benar-benar hilang?",
-        author: "Farhan",
-        createdAt: new Date(now - 26 * 60 * 60 * 1000).toISOString(),
-        likes: 5,
-        liked: false,
-        replies: []
-      }
-    ];
+  function readSeedThreads() {
+    return Array.prototype.slice.call(feed.querySelectorAll("[data-thread-id]"))
+      .map(function (article) {
+        var minutesAgo = Number(article.dataset.minutesAgo) || 0;
+        var replies = Array.prototype.slice.call(article.querySelectorAll("[data-seed-reply]"))
+          .map(function (reply, index) {
+            return {
+              id: article.dataset.threadId + "-reply-" + index,
+              author: reply.dataset.author,
+              body: reply.dataset.body,
+              createdAt: new Date(Date.now() - (Number(reply.dataset.minutesAgo) || 0) * 60000).toISOString()
+            };
+          });
+        return {
+          id: article.dataset.threadId,
+          subject: article.dataset.subject,
+          title: article.querySelector("[data-thread-title]").textContent,
+          body: article.querySelector("[data-thread-body]").textContent,
+          author: article.dataset.author,
+          createdAt: new Date(Date.now() - minutesAgo * 60000).toISOString(),
+          likes: Number(article.dataset.likes) || 0,
+          liked: false,
+          replies: replies
+        };
+      });
   }
 
   function readThreads() {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return readSeedThreads();
+    var parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) throw new Error("Data diskusi tersimpan tidak valid.");
+    return parsed;
+  }
+
+  function saveThreads() {
     try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : seedThreads();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+      errorMessage.hidden = true;
     } catch (error) {
-      return seedThreads();
+      errorMessage.hidden = false;
+      errorMessage.textContent = "Perubahan diskusi tidak dapat disimpan. Periksa ruang penyimpanan browser.";
+      console.error("Gagal menyimpan diskusi:", error);
     }
   }
 
-  function writeThreads(threads) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+  function relativeTime(value) {
+    var seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+    if (seconds < 60) return "baru saja";
+    var minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + " menit lalu";
+    var hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + " jam lalu";
+    return Math.floor(hours / 24) + " hari lalu";
   }
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function (char) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+  function findArticle(id) {
+    return Array.prototype.slice.call(feed.querySelectorAll("[data-thread-id]"))
+      .find(function (article) { return article.dataset.threadId === id; });
+  }
+
+  function createArticle() {
+    return document.getElementById("discussion-thread-template")
+      .content.firstElementChild.cloneNode(true);
+  }
+
+  function renderReplies(article, thread) {
+    var replyList = article.querySelector("[data-reply-list]");
+    var emptyReplies = article.querySelector("[data-no-replies]");
+    var replyForm = article.querySelector("[data-reply-form]");
+    var replyAvatar = article.querySelector("[data-reply-avatar]");
+    replyList.replaceChildren();
+    thread.replies.forEach(function (reply) {
+      var item = document.getElementById("discussion-reply-template")
+        .content.firstElementChild.cloneNode(true);
+      item.querySelector("[data-reply-initials]").textContent = initials(reply.author);
+      item.querySelector("[data-reply-author]").textContent = reply.author;
+      item.querySelector("[data-reply-time]").textContent = relativeTime(reply.createdAt);
+      item.querySelector("[data-reply-body]").textContent = reply.body;
+      replyList.appendChild(item);
+    });
+    emptyReplies.hidden = thread.replies.length > 0;
+    replyForm.dataset.threadId = thread.id;
+    replyAvatar.textContent = initials(currentName());
+    article.querySelector("[data-replies]").hidden = !openReplies[thread.id];
+  }
+
+  function updateArticle(thread) {
+    var article = findArticle(thread.id);
+    if (!article) {
+      article = createArticle();
+      feed.appendChild(article);
+    }
+    article.dataset.threadId = thread.id;
+    article.dataset.subject = thread.subject;
+    article.dataset.author = thread.author;
+    article.querySelector("[data-thread-avatar]").textContent = initials(thread.author);
+    article.querySelector("[data-thread-avatar]").classList.toggle("seed", thread.id.indexOf("seed-") === 0);
+    article.querySelector("[data-thread-author]").textContent = thread.author;
+    article.querySelector("[data-thread-time]").textContent = relativeTime(thread.createdAt);
+    var subject = article.querySelector("[data-thread-subject]");
+    subject.textContent = thread.subject;
+    subject.className = "badge rounded-pill me-2 " + (
+      thread.subject === "Bahasa Inggris" ? "text-bg-info" :
+      thread.subject === "Bahasa Indonesia" ? "text-bg-success" :
+      thread.subject === "Ilmu Pengetahuan Alam" ? "text-bg-warning" :
+      thread.subject === "Ilmu Pengetahuan Sosial" ? "text-bg-secondary" : "text-bg-primary"
+    );
+    article.querySelector("[data-thread-title]").textContent = thread.title;
+    article.querySelector("[data-thread-body]").textContent = thread.body;
+    article.querySelector("[data-thread-answered]").hidden = thread.replies.length === 0;
+    article.querySelector("[data-reply-count]").textContent = String(thread.replies.length);
+    var likeButton = article.querySelector('[data-action="like"]');
+    likeButton.setAttribute("aria-pressed", String(thread.liked));
+    likeButton.classList.toggle("active", thread.liked);
+    likeButton.querySelector("i").className = "bi " + (thread.liked ? "bi-heart-fill" : "bi-heart");
+    article.querySelector("[data-like-count]").textContent = String(thread.likes);
+    var replyButton = article.querySelector('[data-action="reply"]');
+    replyButton.setAttribute("aria-expanded", String(Boolean(openReplies[thread.id])));
+    replyButton.classList.toggle("active", Boolean(openReplies[thread.id]));
+    renderReplies(article, thread);
+    return article;
+  }
+
+  function renderPopularThreads() {
+    var popularThreads = threads.slice().sort(function (left, right) {
+      return (right.likes + right.replies.length) - (left.likes + left.replies.length);
+    }).slice(0, 3);
+    popular.replaceChildren();
+    popularThreads.forEach(function (thread) {
+      var link = document.getElementById("popular-topic-template")
+        .content.firstElementChild.cloneNode(true);
+      link.dataset.threadId = thread.id;
+      link.querySelector("[data-popular-subject]").textContent = thread.subject;
+      link.querySelector("[data-popular-title]").textContent = thread.title;
+      link.querySelector("[data-popular-replies]").textContent = String(thread.replies.length);
+      link.querySelector("[data-popular-likes]").textContent = String(thread.likes);
+      popular.appendChild(link);
     });
   }
 
-  function relativeTime(value) {
-    var seconds = Math.max(1, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
-    if (seconds < 60) return "baru saja";
-    var minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return minutes + " menit";
-    var hours = Math.floor(minutes / 60);
-    if (hours < 24) return hours + " jam";
-    var days = Math.floor(hours / 24);
-    return days + " hari";
-  }
-
-  function subjectBadge(subject) {
-    var classes = "text-bg-primary";
-    if (subject === "Bahasa Inggris") classes = "text-bg-info";
-    if (subject === "Bahasa Indonesia") classes = "text-bg-success";
-    if (subject === "Ilmu Pengetahuan Alam") classes = "text-bg-warning";
-    if (subject === "Ilmu Pengetahuan Sosial") classes = "text-bg-secondary";
-    return '<span class="badge rounded-pill ' + classes + ' me-2">' + escapeHTML(subject) + "</span>";
-  }
-
-  function renderReplies(thread) {
-    if (!openReplies[thread.id]) return "";
-    var replies = thread.replies.map(function (reply) {
-      return '<div class="diskusi-reply">' +
-        '<span class="diskusi-reply-avatar" aria-hidden="true">' + escapeHTML(initials(reply.author)) + "</span>" +
-        '<div class="min-w-0 flex-grow-1">' +
-          '<div class="d-flex align-items-center gap-2 mb-1"><strong class="small">' + escapeHTML(reply.author) + '</strong><span class="text-secondary small">' + relativeTime(reply.createdAt) + " lalu</span></div>" +
-          '<p class="small mb-0 text-break">' + escapeHTML(reply.body) + "</p>" +
-        "</div></div>";
-    }).join("");
-
-    return '<div class="diskusi-replies px-3 px-md-4 pb-3">' +
-      (replies || '<p class="text-secondary small mb-0 py-3">Belum ada balasan. Jadilah yang pertama menjawab.</p>') +
-      '<form class="diskusi-reply-form" data-thread-id="' + escapeHTML(thread.id) + '">' +
-        '<span class="diskusi-reply-avatar" aria-hidden="true">' + escapeHTML(initials(currentName())) + "</span>" +
-        '<textarea class="form-control form-control-sm" name="reply" rows="1" maxlength="500" required placeholder="Tulis balasan..." aria-label="Tulis balasan"></textarea>' +
-        '<button class="btn btn-primary btn-sm rounded-3" type="submit">Kirim</button>' +
-      "</form></div>";
-  }
-
   function renderThreads() {
-    var threads = readThreads();
     var query = search.value.trim().toLocaleLowerCase("id");
-    threads = threads.filter(function (thread) {
+    var visibleThreads = threads.filter(function (thread) {
       var text = (thread.title + " " + thread.body + " " + thread.subject).toLocaleLowerCase("id");
       var matchesSearch = text.indexOf(query) !== -1;
       var matchesFilter =
@@ -137,95 +176,52 @@
         filter.value === "unanswered" ? thread.replies.length === 0 : true;
       return matchesSearch && matchesFilter;
     });
-
-    threads.sort(function (left, right) {
-      if (filter.value === "popular") return (right.likes + right.replies.length) - (left.likes + left.replies.length);
+    visibleThreads.sort(function (left, right) {
+      if (filter.value === "popular") {
+        return (right.likes + right.replies.length) - (left.likes + left.replies.length);
+      }
       return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
     });
-
-    feed.replaceChildren();
-    empty.hidden = threads.length > 0;
+    var visibleIds = visibleThreads.map(function (thread) { return thread.id; });
 
     threads.forEach(function (thread) {
-      var article = document.createElement("article");
-      article.className = "card diskusi-thread border-0 shadow-sm rounded-4";
-      article.dataset.threadId = thread.id;
-      var seed = String(thread.id).indexOf("seed-") === 0;
-      article.innerHTML =
-        '<div class="card-body p-3 p-md-4 pb-2">' +
-          '<div class="diskusi-thread-head">' +
-            '<span class="diskusi-author-avatar ' + (seed ? "seed" : "") + '" aria-hidden="true">' + escapeHTML(initials(thread.author)) + "</span>" +
-            '<div class="min-w-0">' +
-              '<div class="d-flex flex-wrap align-items-center mb-1">' +
-                '<strong class="small me-2">' + escapeHTML(thread.author) + "</strong>" +
-                '<span class="text-secondary small">' + relativeTime(thread.createdAt) + " lalu</span>" +
-              "</div>" +
-              subjectBadge(thread.subject) +
-              (thread.replies.length ? '<span class="badge rounded-pill text-bg-light border text-secondary">Terjawab</span>' : "") +
-            "</div>" +
-          "</div>" +
-          '<h2 class="diskusi-title h6 mt-3 mb-2">' + escapeHTML(thread.title) + "</h2>" +
-          '<p class="diskusi-body small mb-3">' + escapeHTML(thread.body) + "</p>" +
-          '<div class="d-flex align-items-center gap-2">' +
-            '<button class="diskusi-action reply-toggle ' + (openReplies[thread.id] ? "active" : "") + '" type="button" data-action="reply" data-thread-id="' + escapeHTML(thread.id) + '" aria-expanded="' + Boolean(openReplies[thread.id]) + '">' +
-              '<i class="bi bi-chat" aria-hidden="true"></i><span>' + thread.replies.length + "</span></button>" +
-            '<button class="diskusi-action like-button ' + (thread.liked ? "active" : "") + '" type="button" data-action="like" data-thread-id="' + escapeHTML(thread.id) + '" aria-pressed="' + Boolean(thread.liked) + '">' +
-              '<i class="bi ' + (thread.liked ? "bi-heart-fill" : "bi-heart") + '" aria-hidden="true"></i><span>' + thread.likes + "</span></button>" +
-          "</div>" +
-        "</div>" +
-        renderReplies(thread);
-      feed.appendChild(article);
+      var article = updateArticle(thread);
+      article.hidden = visibleIds.indexOf(thread.id) === -1;
     });
-
-    renderPopularThreads(readThreads());
-  }
-
-  function renderPopularThreads(threads) {
-    popular.replaceChildren();
-    threads.slice().sort(function (left, right) {
-      return (right.likes + right.replies.length) - (left.likes + left.replies.length);
-    }).slice(0, 3).forEach(function (thread) {
-      var link = document.createElement("a");
-      link.className = "popular-topic";
-      link.href = "#";
-      link.dataset.threadId = thread.id;
-      link.innerHTML = '<span class="d-block small text-secondary mb-1">' + escapeHTML(thread.subject) + '</span><strong class="small">' +
-        escapeHTML(thread.title) + '</strong><span class="d-block small text-secondary mt-1">' +
-        thread.replies.length + " balasan · " + thread.likes + " suka</span>";
-      popular.appendChild(link);
+    visibleThreads.forEach(function (thread) {
+      feed.appendChild(findArticle(thread.id));
     });
+    empty.hidden = visibleThreads.length > 0;
+    renderPopularThreads();
   }
 
   function handleFeedClick(event) {
     var actionButton = event.target.closest("[data-action]");
-    if (!actionButton) {
-      var popularLink = event.target.closest(".popular-topic");
-      if (popularLink) {
-        event.preventDefault();
-        var threadId = popularLink.dataset.threadId;
-        openReplies[threadId] = true;
-        filter.value = "latest";
-        search.value = "";
-        renderThreads();
-        var threadElement = document.querySelector('.diskusi-thread[data-thread-id="' + threadId + '"]');
-        if (threadElement) threadElement.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      return;
-    }
-
-    var id = actionButton.dataset.threadId;
-    var threads = readThreads();
-    var thread = threads.find(function (item) { return item.id === id; });
+    if (!actionButton) return;
+    var article = actionButton.closest("[data-thread-id]");
+    var thread = threads.find(function (item) { return item.id === article.dataset.threadId; });
     if (!thread) return;
 
     if (actionButton.dataset.action === "like") {
       thread.liked = !thread.liked;
       thread.likes += thread.liked ? 1 : -1;
-      writeThreads(threads);
+      saveThreads();
     } else {
-      openReplies[id] = !openReplies[id];
+      openReplies[thread.id] = !openReplies[thread.id];
     }
     renderThreads();
+  }
+
+  function handlePopularClick(event) {
+    var link = event.target.closest(".popular-topic");
+    if (!link) return;
+    event.preventDefault();
+    openReplies[link.dataset.threadId] = true;
+    filter.value = "latest";
+    search.value = "";
+    renderThreads();
+    var article = findArticle(link.dataset.threadId);
+    if (article) article.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   composeForm.addEventListener("submit", function (event) {
@@ -235,7 +231,6 @@
     var body = document.getElementById("compose-body").value.trim();
     if (!subject || !title || !body) return;
 
-    var threads = readThreads();
     var thread = {
       id: "thread-" + Date.now(),
       subject: subject,
@@ -248,7 +243,7 @@
       replies: []
     };
     threads.unshift(thread);
-    writeThreads(threads);
+    saveThreads();
     composeForm.reset();
     bootstrap.Modal.getInstance(document.getElementById("composeModal")).hide();
     openReplies[thread.id] = true;
@@ -259,12 +254,11 @@
 
   feed.addEventListener("click", handleFeedClick);
   feed.addEventListener("submit", function (event) {
-    var form = event.target.closest(".diskusi-reply-form");
+    var form = event.target.closest("[data-reply-form]");
     if (!form) return;
     event.preventDefault();
     var body = form.elements.reply.value.trim();
     if (!body) return;
-    var threads = readThreads();
     var thread = threads.find(function (item) { return item.id === form.dataset.threadId; });
     if (!thread) return;
     thread.replies.push({
@@ -273,16 +267,23 @@
       body: body,
       createdAt: new Date().toISOString()
     });
-    writeThreads(threads);
+    saveThreads();
     openReplies[thread.id] = true;
     renderThreads();
   });
 
   search.addEventListener("input", renderThreads);
   filter.addEventListener("change", renderThreads);
+  popular.addEventListener("click", handlePopularClick);
 
-  var name = currentName();
-  document.getElementById("compose-avatar").textContent = initials(name);
-  popular.replaceChildren();
-  renderThreads();
+  try {
+    var name = currentName();
+    document.getElementById("compose-avatar").textContent = initials(name);
+    threads = readThreads();
+    renderThreads();
+  } catch (error) {
+    errorMessage.hidden = false;
+    errorMessage.textContent = "Diskusi tidak dapat dimuat. Periksa penyimpanan browser lalu muat ulang halaman.";
+    console.error("Gagal memuat diskusi:", error);
+  }
 })();

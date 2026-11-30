@@ -12,9 +12,47 @@
   <link rel="stylesheet" href="../css/app-nav.css">
 </head>
 <body>
-  <div id="siswa-nav" data-active="progress"></div>
+  <aside class="app-sidebar" aria-label="Menu siswa">
+    <a class="app-brand" href="dashboard.html" aria-label="SiapLulus, ke dashboard">
+      <img class="app-brand-mark" src="../assets/Icon.png" alt="" aria-hidden="true"><span>SiapLulus</span>
+    </a>
+    <p class="app-nav-label">MENU UTAMA</p>
+    <nav class="app-links" aria-label="Navigasi utama">
+      <a class="app-link" href="dashboard.html"><i class="app-icon bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a class="app-link" href="materi.html"><i class="app-icon bi bi-book" aria-hidden="true"></i><span>Materi</span></a>
+      <a class="app-link" href="latihan.html"><i class="app-icon bi bi-ui-checks" aria-hidden="true"></i><span>Latihan Soal</span></a>
+      <a class="app-link" href="diskusi.html"><i class="app-icon bi bi-chat-dots" aria-hidden="true"></i><span>Diskusi</span></a>
+      <a class="app-link active" href="progress.html" aria-current="page"><i class="app-icon bi bi-bar-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    </nav>
+    <div class="app-bottom">
+      <a class="app-logout" href="../login.html" aria-label="Keluar dari SiapLulus"><i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span></a>
+    </div>
+  </aside>
+  <nav class="app-tabs" aria-label="Menu siswa">
+    <a class="app-tab" href="dashboard.html"><i class="app-icon bi bi-speedometer2" aria-hidden="true"></i><span class="app-label">Dashboard</span></a>
+    <a class="app-tab" href="materi.html"><i class="app-icon bi bi-book" aria-hidden="true"></i><span class="app-label">Materi</span></a>
+    <a class="app-tab" href="latihan.html"><i class="app-icon bi bi-ui-checks" aria-hidden="true"></i><span class="app-label">Latihan</span></a>
+    <a class="app-tab" href="diskusi.html"><i class="app-icon bi bi-chat-dots" aria-hidden="true"></i><span class="app-label">Diskusi</span></a>
+    <a class="app-tab active" href="progress.html" aria-current="page"><i class="app-icon bi bi-bar-chart-line" aria-hidden="true"></i><span class="app-label">Progress</span></a>
+  </nav>
   <main class="main-content">
-    <div id="siswa-topbar" data-title="Progress"></div>
+    <header class="app-topbar">
+      <div class="app-crumb">SiapLulus <span>/</span> <strong>Progress</strong></div>
+      <div class="app-top-right">
+        <span class="app-avatar" data-user-initials aria-hidden="true">S</span>
+        <span class="app-user-name" data-user-name title="Siswa SiapLulus">Siswa SiapLulus</span>
+        <div class="app-user-menu">
+          <button class="app-user-menu-toggle" type="button" aria-label="Menu akun" aria-expanded="false" aria-controls="app-user-dropdown">
+            <span class="app-mobile-avatar" data-user-initials aria-hidden="true">S</span>
+            <i class="app-dropdown-chevron bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="app-user-dropdown" id="app-user-dropdown" role="menu">
+            <span class="app-dropdown-name" data-user-name>Siswa SiapLulus</span>
+            <a class="app-dropdown-logout" href="../login.html" role="menuitem"><i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span></a>
+          </div>
+        </div>
+      </div>
+    </header>
     <div class="alert alert-danger mt-3" id="progress-load-error" role="alert" hidden></div>
     <section class="py-4 pb-5" aria-labelledby="page-title">
       <header class="mb-4">
@@ -93,7 +131,36 @@
           <h2 class="h5 mb-0" id="subject-progress-title">Progress per mata pelajaran</h2>
         </div>
         <div class="card-body p-4 pt-3">
-          <div class="row g-3" id="progress-subjects"></div>
+          <div class="row g-3" id="progress-subjects">
+            <div class="col-md-6" data-subject-card data-subject-id="matematika" data-topic-ids="persamaan-linear operasi-bentuk-aljabar teorema-pythagoras luas-bangun-datar">
+              <article class="card h-100 border rounded-4"><div class="card-body p-3 p-lg-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><h3 class="h6 mb-0" data-subject-name>Matematika</h3><span class="small text-secondary text-nowrap"><span data-completed-count>0</span> / <span data-total-count>4</span> materi</span></div>
+                <div class="progress mb-2" role="progressbar" aria-label="Materi selesai untuk Matematika" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="height:7px"><div class="progress-bar" data-progress-bar style="width:0%"></div></div>
+                <div class="d-flex justify-content-between small text-secondary"><span data-completion-percent>0% materi selesai</span><span data-mastery>Nilai: —</span></div>
+              </div></article>
+            </div>
+            <div class="col-md-6" data-subject-card data-subject-id="ipa" data-topic-ids="tata-surya rotasi-dan-revolusi-bumi komponen-ekosistem rantai-makanan">
+              <article class="card h-100 border rounded-4"><div class="card-body p-3 p-lg-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><h3 class="h6 mb-0" data-subject-name>Ilmu Pengetahuan Alam</h3><span class="small text-secondary text-nowrap"><span data-completed-count>0</span> / <span data-total-count>4</span> materi</span></div>
+                <div class="progress mb-2" role="progressbar" aria-label="Materi selesai untuk Ilmu Pengetahuan Alam" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="height:7px"><div class="progress-bar" data-progress-bar style="width:0%"></div></div>
+                <div class="d-flex justify-content-between small text-secondary"><span data-completion-percent>0% materi selesai</span><span data-mastery>Nilai: —</span></div>
+              </div></article>
+            </div>
+            <div class="col-md-6" data-subject-card data-subject-id="bahasa-indonesia" data-topic-ids="gagasan-utama simpulan-teks teks-eksplanasi teks-persuasif">
+              <article class="card h-100 border rounded-4"><div class="card-body p-3 p-lg-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><h3 class="h6 mb-0" data-subject-name>Bahasa Indonesia</h3><span class="small text-secondary text-nowrap"><span data-completed-count>0</span> / <span data-total-count>4</span> materi</span></div>
+                <div class="progress mb-2" role="progressbar" aria-label="Materi selesai untuk Bahasa Indonesia" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="height:7px"><div class="progress-bar" data-progress-bar style="width:0%"></div></div>
+                <div class="d-flex justify-content-between small text-secondary"><span data-completion-percent>0% materi selesai</span><span data-mastery>Nilai: —</span></div>
+              </div></article>
+            </div>
+            <div class="col-md-6" data-subject-card data-subject-id="bahasa-inggris" data-topic-ids="simple-past present-continuous descriptive-text main-idea">
+              <article class="card h-100 border rounded-4"><div class="card-body p-3 p-lg-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><h3 class="h6 mb-0" data-subject-name>Bahasa Inggris</h3><span class="small text-secondary text-nowrap"><span data-completed-count>0</span> / <span data-total-count>4</span> materi</span></div>
+                <div class="progress mb-2" role="progressbar" aria-label="Materi selesai untuk Bahasa Inggris" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="height:7px"><div class="progress-bar" data-progress-bar style="width:0%"></div></div>
+                <div class="d-flex justify-content-between small text-secondary"><span data-completion-percent>0% materi selesai</span><span data-mastery>Nilai: —</span></div>
+              </div></article>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -122,7 +189,24 @@
       </section>
     </section>
   </main>
-  <script src="../js/app-nav.js"></script>
+  <template id="progress-subject-template">
+    <div class="col-md-6" data-subject-card data-subject-id>
+      <article class="card h-100 border rounded-4"><div class="card-body p-3 p-lg-4">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><h3 class="h6 mb-0" data-subject-name></h3><span class="small text-secondary text-nowrap"><span data-completed-count>0</span> / <span data-total-count>0</span> materi</span></div>
+        <div class="progress mb-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="height:7px"><div class="progress-bar" data-progress-bar style="width:0%"></div></div>
+        <div class="d-flex justify-content-between small text-secondary"><span data-completion-percent>0% materi selesai</span><span data-mastery>Nilai: —</span></div>
+      </div></article>
+    </div>
+  </template>
+  <template id="progress-history-row-template">
+    <tr>
+      <td class="px-4 text-secondary text-nowrap" data-history-date></td>
+      <td><span class="badge rounded-pill" data-history-type></span></td>
+      <td class="fw-semibold" data-history-title></td>
+      <td class="text-end px-4 text-nowrap" data-history-score></td>
+    </tr>
+  </template>
+  <script src="js/app-nav.js"></script>
   <script src="js/progress.js"></script>
   <script src="js/progress-page.js"></script>
 </body>
