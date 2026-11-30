@@ -11,6 +11,7 @@
   var selectionSection = document.getElementById("materi-selection");
   var readingSection = document.getElementById("materi-reading");
   var backButton = document.getElementById("materi-back");
+  var quizLink = document.getElementById("materi-quiz-link");
   var topicContent = document.getElementById("materi-topic-content");
   var previousButton = document.getElementById("materi-previous");
   var nextButton = document.getElementById("materi-next");
@@ -234,6 +235,10 @@
     activeTopicId = topicId;
     selectionSection.hidden = true;
     readingSection.hidden = false;
+    var quizUrl = new URL("latihan.html", window.location.href);
+    quizUrl.searchParams.set("mapel", link.dataset.subjectId);
+    quizUrl.searchParams.set("topik", topicId);
+    quizLink.href = quizUrl.href;
     articles().forEach(function (item) { item.hidden = item !== article; });
     renderList();
     updateCompletion();

@@ -44,9 +44,16 @@
   var timerDeadline = 0;
   var timerInterval = null;
   var submitted = false;
+  var practiceTitle = "";
 
   function cloneTemplate(id) {
     return document.getElementById(id).content.firstElementChild.cloneNode(true);
+  }
+
+  function findTopicOption(topicId) {
+    return Array.prototype.slice.call(topicSelect.options).find(function (option) {
+      return option.value === topicId;
+    });
   }
 
   function findQuestion(questionId) {
@@ -94,20 +101,22 @@
       });
 
       originalTopicOptions.forEach(function (option) {
-        if (!activeTopics[option.value]) option.disabled = true;
+        if (option.value !== "all" && !activeTopics[option.value]) option.disabled = true;
       });
     }
 
     Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
-      option.hidden = option.dataset.subjectId !== subjectSelect.value;
+      option.hidden = option.value !== "all" &&
+        option.dataset.subjectId !== subjectSelect.value;
     });
     if (!topicSelect.selectedOptions.length ||
         topicSelect.selectedOptions[0].disabled ||
-        topicSelect.selectedOptions[0].dataset.subjectId !== subjectSelect.value) {
+        (topicSelect.value !== "all" &&
+          topicSelect.selectedOptions[0].dataset.subjectId !== subjectSelect.value)) {
       var firstTopic = Array.prototype.slice.call(topicSelect.options).find(function (option) {
         return !option.disabled && option.dataset.subjectId === subjectSelect.value;
       });
-      if (firstTopic) topicSelect.value = firstTopic.value;
+      topicSelect.value = firstTopic ? firstTopic.value : "all";
     }
   }
 
@@ -233,10 +242,16 @@
   function showSession(selectedMode, title) {
     mode = selectedMode;
     setTab(selectedMode);
+    practicePanel.hidden = selectedMode === "practice";
+    tryoutPanel.hidden = false;
+    tryoutPanel.setAttribute(
+      "aria-labelledby",
+      selectedMode === "practice" ? "practice-tab" : "tryout-tab"
+    );
     quizSession.hidden = false;
     practiceSetup.hidden = selectedMode === "practice";
     practiceResult.hidden = true;
-    tryoutPackages.hidden = selectedMode === "tryout";
+    tryoutPackages.hidden = true;
     tryoutResult.hidden = true;
     practiceControls.hidden = selectedMode !== "practice";
     tryoutControls.hidden = selectedMode !== "tryout";
@@ -288,19 +303,32 @@
     }
   }
 
-  function startPractice() {
-    var topicId = topicSelect.value;
+  function startPractice(requestedTopic, requestedSubject) {
+    var topicId = requestedTopic || topicSelect.value;
+    var subjectId = requestedSubject || subjectSelect.value;
+    var selectedTopic = findTopicOption(topicId);
+    if (topicId !== "all" && selectedTopic) subjectId = selectedTopic.dataset.subjectId;
+    subjectSelect.value = subjectId;
+    topicSelect.value = topicId;
     currentQuestions = allQuestions().filter(function (question) {
-      return question.dataset.topicId === topicId;
+      if (topicId !== "all") return question.dataset.topicId === topicId;
+      var option = findTopicOption(question.dataset.topicId);
+      return option && option.dataset.subjectId === subjectId;
     });
     answers = Object.create(null);
     currentIndex = 0;
     practiceEmpty.hidden = currentQuestions.length > 0;
+    practiceTitle = topicId === "all"
+      ? subjectSelect.selectedOptions[0].textContent
+      : (selectedTopic ? selectedTopic.textContent : topicId);
     if (!currentQuestions.length) {
       quizSession.hidden = true;
+      practiceSetup.hidden = true;
+      practiceEmpty.querySelector("[data-empty-message]").textContent =
+        "Belum ada soal untuk kategori " + practiceTitle + ".";
       return;
     }
-    showSession("practice", topicSelect.selectedOptions[0].textContent);
+    showSession("practice", practiceTitle);
     renderQuestion();
   }
 
@@ -308,22 +336,33 @@
     var correct = currentQuestions.filter(function (question) {
       return answers[question.dataset.questionId] === question.dataset.correctOption;
     }).length;
-    var topicId = currentQuestions[0].dataset.topicId;
+    var topicTotals = Object.create(null);
+    currentQuestions.forEach(function (question) {
+      var topicId = question.dataset.topicId;
+      if (!topicTotals[topicId]) {
+        topicTotals[topicId] = { topicId: topicId, correct: 0, total: 0, answered: 0 };
+      }
+      var result = topicTotals[topicId];
+      result.total++;
+      if (answers[question.dataset.questionId] === question.dataset.correctOption) {
+        result.correct++;
+      }
+      if (answers[question.dataset.questionId]) result.answered++;
+    });
     window.SiapLulusProgress.recordAttempt({
       type: "practice",
-      title: topicSelect.selectedOptions[0].textContent,
+      title: practiceTitle,
       score: (correct / currentQuestions.length) * 100,
       correct: correct,
       total: currentQuestions.length,
       answered: answeredCount(),
-      topicResults: [{
-        topicId: topicId,
-        correct: correct,
-        total: currentQuestions.length,
-        answered: answeredCount()
-      }]
+      topicResults: Object.keys(topicTotals).map(function (topicId) {
+        return topicTotals[topicId];
+      })
     });
     quizSession.hidden = true;
+    tryoutPanel.hidden = true;
+    practicePanel.hidden = false;
     practiceResult.hidden = false;
     practiceResultScore.textContent = correct + " dari " + currentQuestions.length + " soal benar";
     practiceResultMessage.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
@@ -459,15 +498,21 @@
     console.error("Gagal membaca perubahan latihan:", error);
   }
 
-  subjectSelect.addEventListener("change", function () {
+  function filterTopicOptions() {
     Array.prototype.slice.call(topicSelect.options).forEach(function (option) {
-      option.hidden = option.dataset.subjectId !== subjectSelect.value;
+      option.hidden = option.value !== "all" &&
+        option.dataset.subjectId !== subjectSelect.value;
     });
     var firstTopic = Array.prototype.slice.call(topicSelect.options).find(function (option) {
       return !option.disabled && option.dataset.subjectId === subjectSelect.value;
     });
-    if (firstTopic) topicSelect.value = firstTopic.value;
-  });
+    if (!topicSelect.selectedOptions.length ||
+        topicSelect.selectedOptions[0].hidden ||
+        topicSelect.selectedOptions[0].disabled) {
+      topicSelect.value = firstTopic ? firstTopic.value : "all";
+    }
+  }
+  subjectSelect.addEventListener("change", filterTopicOptions);
   document.getElementById("practice-start").addEventListener("click", startPractice);
   practiceCheck.addEventListener("click", checkPracticeAnswer);
   practiceNext.addEventListener("click", function () {
@@ -480,8 +525,7 @@
   });
   document.getElementById("practice-retry").addEventListener("click", startPractice);
   document.getElementById("practice-change-topic").addEventListener("click", function () {
-    practiceResult.hidden = true;
-    practiceSetup.hidden = false;
+    window.location.href = "latihan.html";
   });
 
   practiceTab.addEventListener("click", function () { setTab("practice"); });
@@ -501,9 +545,12 @@
   document.querySelectorAll("[data-quiz-cancel]").forEach(function (button) {
     button.addEventListener("click", function () {
       if (mode === "tryout") stopTimer();
+      if (mode === "practice") {
+        window.location.href = "latihan.html";
+        return;
+      }
       quizSession.hidden = true;
-      if (mode === "practice") practiceSetup.hidden = false;
-      else tryoutPackages.hidden = false;
+      tryoutPackages.hidden = false;
       mode = "";
     });
   });
@@ -530,4 +577,36 @@
     tryoutPackages.hidden = false;
     mode = "";
   });
+
+  var route = new URLSearchParams(window.location.search);
+  if (route.get("mode") === "tryout") {
+    setTab("tryout");
+  } else {
+    var requestedTopic = route.get("topik");
+    var requestedSubject = route.get("mapel");
+    if (requestedTopic) {
+      var requestedOption = findTopicOption(requestedTopic);
+      if (!requestedSubject && requestedOption) {
+        requestedSubject = requestedOption.dataset.subjectId;
+      }
+      var requestedSubjectOption = Array.prototype.slice.call(subjectSelect.options)
+        .find(function (option) { return option.value === requestedSubject; });
+      if (!requestedSubject || !requestedSubjectOption) {
+        window.location.replace("latihan.html");
+        return;
+      }
+      subjectSelect.value = requestedSubject;
+      filterTopicOptions();
+      if (requestedTopic !== "all" &&
+          (!requestedOption || requestedOption.disabled ||
+            requestedOption.dataset.subjectId !== requestedSubject)) {
+        window.location.replace("latihan.html");
+        return;
+      }
+      practiceSetup.hidden = true;
+      startPractice(requestedTopic, requestedSubject);
+    } else {
+      window.location.replace("latihan.html");
+    }
+  }
 })();

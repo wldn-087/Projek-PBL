@@ -201,7 +201,7 @@
             <div class="card-body p-4">
               <i class="bi bi-calendar-event fs-4 mb-3 d-block" aria-hidden="true"></i>
               <p class="small mb-1 opacity-75">Ujian Nasional</p>
-              <h2 class="h4 mb-2">120 hari lagi</h2>
+              <h2 class="h4 mb-2" id="exam-countdown" aria-live="polite"></h2>
               <p class="small mb-0 opacity-75">Tetap konsisten dengan rencana belajarmu.</p>
             </div>
           </article>
@@ -209,6 +209,18 @@
       </div>
     </section>
   </main>
+  <script>
+    const examDate = new Date(Date.UTC(2027, 0, 1));
+    const today = new Date();
+    const todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const daysUntilExam = (examDate.getTime() - todayDate) / 86400000;
+    const countdown = document.getElementById("exam-countdown");
+
+    countdown.textContent = daysUntilExam > 0
+      ? `${daysUntilExam} hari lagi`
+      : daysUntilExam === 0 ? "Hari ini"
+        : "Ujian telah berlangsung";
+  </script>
   <script src="js/app-nav.js"></script>
 </body>
 </html>
