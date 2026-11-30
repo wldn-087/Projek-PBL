@@ -72,7 +72,7 @@
             <option value="bahasa-inggris">Bahasa Inggris</option>
           </select>
           <select id="practice-topic">
-            <option value="all">Semua submateri dalam mata pelajaran</option>
+            <option value="all">Semua materi dalam mata pelajaran</option>
             <option value="persamaan-linear" data-subject-id="matematika">Persamaan Linear Dua Variabel</option>
             <option value="operasi-bentuk-aljabar" data-subject-id="matematika">Operasi Bentuk Aljabar</option>
             <option value="teorema-pythagoras" data-subject-id="matematika">Teorema Pythagoras</option>
@@ -105,7 +105,7 @@
             <p class="text-secondary" id="practice-result-message"></p>
             <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-primary rounded-3" id="practice-retry" type="button">Ulangi latihan</button>
-              <button class="btn btn-outline-primary rounded-3" id="practice-change-topic" type="button">Pilih submateri lain</button>
+              <button class="btn btn-outline-primary rounded-3" id="practice-change-topic" type="button">Pilih materi lain</button>
             </div>
           </div>
         </section>
@@ -148,11 +148,24 @@
             <div class="row g-4 align-items-start">
               <div class="col-12" id="quiz-question-column">
                 <div id="quiz-question-bank"></div>
-                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4" id="quiz-practice-controls">
-                  <button class="btn btn-outline-secondary rounded-3" type="button" data-quiz-cancel>Kembali</button>
-                  <div class="d-flex gap-2">
-                    <button class="btn btn-primary rounded-3" type="button" id="practice-check" disabled>Periksa jawaban</button>
-                    <button class="btn btn-primary rounded-3" type="button" id="practice-next" hidden>Soal berikutnya</button>
+                <div id="quiz-practice-controls" hidden>
+                  <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4">
+                    <button class="btn btn-outline-secondary rounded-3" type="button" data-quiz-cancel>Kembali</button>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-primary rounded-3" type="button" id="practice-check" disabled>Periksa jawaban</button>
+                      <button class="btn btn-primary rounded-3" type="button" id="practice-next" hidden>Soal berikutnya</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="quiz-tryout-navigation" hidden>
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4">
+                    <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-previous"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sebelumnya</button>
+                    <div class="d-flex flex-wrap gap-2">
+                      <button class="btn btn-outline-warning rounded-3" type="button" id="tryout-mark" aria-pressed="false">
+                        <i class="bi bi-flag me-1" aria-hidden="true"></i><span>Tandai soal</span>
+                      </button>
+                      <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-next">Berikutnya<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -169,15 +182,9 @@
                       <span class="badge text-bg-light border border-warning border-2">Ditandai</span>
                     </div>
                   </section>
-                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 w-100">
-                    <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-previous"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sebelumnya</button>
-                    <div class="d-flex flex-wrap gap-2">
-                      <button class="btn btn-outline-warning rounded-3" type="button" id="tryout-mark" aria-pressed="false">
-                        <i class="bi bi-flag me-1" aria-hidden="true"></i><span>Tandai soal</span>
-                      </button>
-                      <button class="btn btn-outline-primary rounded-3" type="button" id="tryout-next">Berikutnya<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
-                    </div>
-                  </div>
+                  <button class="btn btn-success rounded-3 w-100" type="button" id="tryout-submit">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Kumpulkan Try Out
+                  </button>
                 </div>
               </div>
             </div>

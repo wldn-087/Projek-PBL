@@ -20,6 +20,7 @@
   var kolomSoal = document.getElementById("quiz-question-column");
   var elemenDaftarSoal = document.getElementById("quiz-question-bank");
   var kontrolLatihan = document.getElementById("quiz-practice-controls");
+  var navigasiTryout = document.getElementById("quiz-tryout-navigation");
   var kontrolTryout = document.getElementById("quiz-tryout-controls");
   var tombolPeriksaJawaban = document.getElementById("practice-check");
   var tombolSoalBerikutnya = document.getElementById("practice-next");
@@ -192,6 +193,7 @@
     hasilLatihan.hidden = true;
     hasilTryout.hidden = true;
     kontrolLatihan.hidden = selectedMode !== "practice";
+    navigasiTryout.hidden = selectedMode !== "tryout";
     kontrolTryout.hidden = selectedMode !== "tryout";
     judulSesi.textContent = title;
     labelSesi.textContent = selectedMode === "practice" ? "LATIHAN MATERI" : "TRYOUT PAKET";
@@ -372,7 +374,7 @@
     panelHasilLatihan.hidden = false;
     hasilLatihan.hidden = false;
     nilaiLatihan.textContent = correct + " dari " + daftarSoalAktif.length + " soal benar";
-    pesanHasilLatihan.textContent = "Kamu dapat mengulang latihan ini atau memilih submateri lain.";
+    pesanHasilLatihan.textContent = "Kamu dapat mengulang latihan ini atau memilih materi lain.";
   }
 
   function periksaJawaban() {
@@ -522,7 +524,9 @@
       selesaikanLatihan();
     }
   });
-  document.getElementById("practice-retry").addEventListener("click", mulaiLatihan);
+  document.getElementById("practice-retry").addEventListener("click", function () {
+    mulaiLatihan();
+  });
   document.getElementById("practice-change-topic").addEventListener("click", function () {
     window.location.href = "latihan.html";
   });
@@ -556,6 +560,9 @@
       indeksSoal++;
       tampilkanSoal();
     }
+  });
+  document.getElementById("tryout-submit").addEventListener("click", function () {
+    kumpulkanTryout(false);
   });
   gridSoalTryout.addEventListener("click", function (event) {
     var button = event.target.closest("[data-question-index]");

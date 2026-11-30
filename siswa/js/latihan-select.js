@@ -54,7 +54,7 @@
       (subject.chapters || []).forEach(function (chapter) {
         (chapter.topics || []).forEach(function (topic) {
           if (!topic.id || !topic.title) {
-            throw new Error("Data submateri tersimpan tidak valid.");
+            throw new Error("Data materi tersimpan tidak valid.");
           }
           var pilihanTopikDiminta = cariPilihan(pilihTopik, topic.id);
           if (!pilihanTopikDiminta) {
@@ -168,7 +168,7 @@
         pilihTopik.value = topikDiminta;
       } else {
         pesanError.hidden = false;
-        pesanError.textContent = "Submateri yang dipilih tidak tersedia. Silakan pilih kategori latihan.";
+        pesanError.textContent = "Materi yang dipilih tidak tersedia. Silakan pilih kategori latihan.";
       }
     }
   }
@@ -181,7 +181,7 @@
     var topic = pilihTopik.selectedOptions[0];
     if (!topic || topic.disabled || topic.hidden) {
       pesanError.hidden = false;
-      pesanError.textContent = "Pilih submateri yang tersedia untuk mata pelajaran ini.";
+      pesanError.textContent = "Pilih materi yang tersedia untuk mata pelajaran ini.";
       return;
     }
 

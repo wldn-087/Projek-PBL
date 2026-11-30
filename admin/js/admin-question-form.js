@@ -29,7 +29,6 @@
             id: topic.id,
             title: topic.title,
             subject: subject.name,
-            chapter: chapter.name,
             status: topic.status || "published"
           });
         });
@@ -49,7 +48,7 @@
     getTopics().forEach(function (topic) {
       var option = document.createElement("option");
       option.value = topic.id;
-      option.textContent = topic.subject + " · " + topic.chapter + " · " + topic.title +
+      option.textContent = topic.subject + " · " + topic.title +
         (topic.status === "published" ? "" : " · " + (topic.status === "review" ? "Perlu tinjauan" : "Draft"));
       select.appendChild(option);
     });
@@ -124,12 +123,12 @@
     var topicId = document.getElementById("question-topic").value;
     var topic = getTopics().find(function (item) { return item.id === topicId; });
     if (!topic) {
-      showError("Submateri tidak valid. Pilih submateri yang tersedia.");
+      showError("Judul materi tidak valid. Pilih materi yang tersedia.");
       return;
     }
     var status = document.getElementById("question-status").value;
     if (status === "published" && topic.status !== "published") {
-      showError("Terbitkan submateri terlebih dahulu sebelum menerbitkan soal ini.");
+      showError("Terbitkan materi terlebih dahulu sebelum menerbitkan soal ini.");
       return;
     }
 

@@ -33,7 +33,7 @@
 
   function setTopicCompleted(topicId, completed) {
     if (typeof topicId !== "string" || !topicId) {
-      throw new Error("ID submateri untuk progres tidak valid.");
+      throw new Error("ID materi untuk progres tidak valid.");
     }
 
     var state = read();
@@ -81,7 +81,7 @@
             result.answered < 0 ||
             result.answered > result.total ||
             result.total <= 0) {
-          throw new Error("Ringkasan hasil submateri tidak valid.");
+          throw new Error("Ringkasan hasil materi tidak valid.");
         }
         return {
           topicId: result.topicId,

@@ -9,6 +9,10 @@
   var topicCount = document.getElementById("materi-count");
   var emptyMessage = document.getElementById("materi-empty");
   var selectionSection = document.getElementById("materi-selection");
+  var subjectSelection = document.getElementById("materi-subject-selection");
+  var topicSelection = document.getElementById("materi-topic-selection");
+  var topicTitle = document.getElementById("materi-topic-title");
+  var subjectBackButton = document.getElementById("materi-subject-back");
   var readingSection = document.getElementById("materi-reading");
   var backButton = document.getElementById("materi-back");
   var quizLink = document.getElementById("materi-quiz-link");
@@ -16,7 +20,7 @@
   var previousButton = document.getElementById("materi-previous");
   var nextButton = document.getElementById("materi-next");
   var completeButton = document.getElementById("materi-complete-toggle");
-  var activeSubject = "all";
+  var activeSubject = "";
   var activeTopicId = "";
 
   function links() {
@@ -44,11 +48,6 @@
     group.dataset.subjectGroup = subjectId;
     group.querySelector("[data-subject-heading]").textContent = subjectName;
     chapterList.appendChild(group);
-
-    var subjectButton = cloneTemplate("materi-subject-template");
-    subjectButton.dataset.subjectFilter = subjectId;
-    subjectButton.textContent = subjectName;
-    subjectNav.appendChild(subjectButton);
     return group;
   }
 
@@ -95,15 +94,15 @@
     var savedIds = Object.create(null);
     data.subjects.forEach(function (subject) {
       if (!Array.isArray(subject.chapters)) {
-        throw new Error("Data bab materi tidak valid.");
+        throw new Error("Daftar materi tidak valid.");
       }
       subject.chapters.forEach(function (chapter) {
         if (!Array.isArray(chapter.topics)) {
-          throw new Error("Data submateri tidak valid.");
+          throw new Error("Daftar judul materi tidak valid.");
         }
         chapter.topics.forEach(function (topic) {
           if (!topic.id || !topic.title) {
-            throw new Error("Data submateri tidak memiliki ID atau judul.");
+            throw new Error("Materi tidak memiliki ID atau judul.");
           }
           savedIds[topic.id] = true;
           var link = findByTopic(links(), topic.id);
@@ -136,8 +135,7 @@
           var linkTitle = link.querySelector("[data-link-title]") || link.querySelector(".fw-semibold");
           var linkDuration = link.querySelector("[data-link-duration]") || link.querySelector(".small");
           linkTitle.textContent = topic.title;
-          linkDuration.textContent =
-            chapter.name + (durationText ? " · " + durationText : "");
+          linkDuration.textContent = durationText;
 
           article.dataset.subjectId = subject.id;
           article.dataset.subjectName = subject.name;
@@ -182,10 +180,10 @@
   function renderList() {
     var query = searchInput.value.trim().toLocaleLowerCase("id");
     var visibleCount = 0;
+    topicCount.hidden = !activeSubject;
     links().forEach(function (link) {
-      var matchesSubject = activeSubject === "all" || link.dataset.subjectId === activeSubject;
-      var matchesSearch = (link.textContent + " " + link.dataset.chapter)
-        .toLocaleLowerCase("id").indexOf(query) !== -1;
+      var matchesSubject = link.dataset.subjectId === activeSubject;
+      var matchesSearch = link.textContent.toLocaleLowerCase("id").indexOf(query) !== -1;
       var visible = link.dataset.published !== "false" &&
         matchesSubject && matchesSearch && isRecommended(link);
       link.hidden = !visible;
@@ -200,7 +198,8 @@
         function (link) { return !link.hidden; }
       );
       chapter.hidden = !hasVisibleLinks;
-      if (query && hasVisibleLinks) chapter.open = true;
+      chapter.open = true;
+      chapter.querySelector("summary").classList.add("d-none");
     });
 
     chapterList.querySelectorAll("[data-subject-group]").forEach(function (group) {
@@ -209,14 +208,15 @@
         function (link) { return !link.hidden; }
       );
       group.hidden = !hasVisibleLinks;
+      group.querySelector("h3").classList.add("d-none");
     });
 
-    resultCount.textContent = visibleCount + " submateri";
-    topicCount.textContent = visibleCount + " submateri";
+    resultCount.textContent = visibleCount + " judul materi";
+    topicCount.textContent = visibleCount + " judul materi";
     emptyMessage.hidden = visibleCount > 0;
     emptyMessage.textContent = query
-      ? "Tidak ada submateri yang cocok. Coba kata kunci lain."
-      : "Belum ada submateri untuk filter ini. Pilih semua jenjang atau mata pelajaran lain.";
+      ? "Tidak ada judul materi yang cocok. Coba kata kunci lain."
+      : "Belum ada materi untuk filter ini. Coba jenjang lain.";
   }
 
   function updateCompletion() {
@@ -233,6 +233,7 @@
     if (!article || !link || link.dataset.published === "false") return;
 
     activeTopicId = topicId;
+    article.querySelector("[data-topic-chapter]").hidden = true;
     selectionSection.hidden = true;
     readingSection.hidden = false;
     var quizUrl = new URL("latihan.html", window.location.href);
@@ -262,10 +263,27 @@
   function showTopicPicker() {
     readingSection.hidden = true;
     selectionSection.hidden = false;
+    subjectSelection.hidden = true;
+    topicSelection.hidden = false;
     articles().forEach(function (item) { item.hidden = true; });
     var url = new URL(window.location.href);
     url.searchParams.delete("topik");
     window.history.replaceState(null, "", url);
+    topicTitle.focus();
+  }
+
+  function showSubjectPicker() {
+    topicSelection.hidden = true;
+    subjectSelection.hidden = false;
+    activeSubject = "";
+    activeTopicId = "";
+    searchInput.value = "";
+    topicCount.hidden = true;
+    subjectNav.querySelectorAll("[data-subject-filter]").forEach(function (button) {
+      button.classList.remove("active");
+      button.setAttribute("aria-pressed", "false");
+    });
+    renderList();
     document.getElementById("materi-selection-title").focus();
   }
 
@@ -281,6 +299,8 @@
     renderList();
     if (requestedLink && requestedLink.dataset.published !== "false") {
       activeSubject = requestedLink.dataset.subjectId;
+      subjectSelection.hidden = true;
+      topicSelection.hidden = true;
       subjectNav.querySelectorAll("[data-subject-filter]").forEach(function (button) {
         var active = button.dataset.subjectFilter === activeSubject;
         button.classList.toggle("active", active);
@@ -295,18 +315,21 @@
     var button = event.target.closest("[data-subject-filter]");
     if (!button) return;
     activeSubject = button.dataset.subjectFilter;
+    activeTopicId = "";
+    subjectSelection.hidden = true;
+    topicSelection.hidden = false;
+    topicTitle.textContent = button.dataset.subjectName;
     subjectNav.querySelectorAll("[data-subject-filter]").forEach(function (item) {
       var active = item === button;
       item.classList.toggle("active", active);
       item.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    if (activeTopicId && activeSubject !== "all") {
-      var activeLink = findByTopic(links(), activeTopicId);
-      if (activeLink && activeLink.dataset.subjectId !== activeSubject) activeTopicId = "";
-    }
+    searchInput.value = "";
     renderList();
+    topicTitle.focus();
   });
 
+  subjectBackButton.addEventListener("click", showSubjectPicker);
   chapterList.addEventListener("click", function (event) {
     var link = event.target.closest("[data-topic-id]");
     if (link && !link.hidden) selectTopic(link.dataset.topicId, true);

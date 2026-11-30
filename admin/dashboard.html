@@ -224,15 +224,20 @@
           <div><p class="text-primary fw-semibold mb-1">KONTEN PEMBELAJARAN</p><h1 class="h3 mb-1">Kelola Materi</h1><p class="text-secondary mb-0">Tambah, tinjau, dan perbarui materi pembelajaran.</p></div>
           <a class="btn btn-primary rounded-3" href="materi-form.html"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah materi</a>
         </header>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="material-subject-filter">Mata pelajaran</label>
+          <select class="form-select" id="material-subject-filter">
+            <option value="" selected>Pilih mata pelajaran</option>
+          </select>
+        </div>
+        <div class="alert alert-info" id="material-select-prompt" role="status">Pilih mata pelajaran untuk menampilkan daftar materi.</div>
         <div class="alert alert-danger" id="material-error" role="alert" hidden></div>
+        <div id="material-content" hidden>
         <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
           <div class="card-header bg-white border-0 px-4 pt-4 pb-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
             <div><h2 class="h5 mb-1">Daftar Materi</h2><p class="small text-secondary mb-0"><span id="material-count">0</span> materi</p></div>
             <div class="d-flex flex-column flex-sm-row gap-2">
               <input class="form-control form-control-sm" id="material-search" type="search" placeholder="Cari materi" aria-label="Cari materi">
-              <select class="form-select form-select-sm" id="material-subject-filter" aria-label="Filter mata pelajaran materi">
-                <option value="all">Semua mata pelajaran</option>
-              </select>
               <select class="form-select form-select-sm" id="material-status-filter" aria-label="Filter status materi">
                 <option value="all">Semua status</option><option value="published">Terbit</option><option value="review">Perlu tinjauan</option><option value="draft">Draft</option>
               </select>
@@ -240,12 +245,13 @@
           </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-              <thead class="table-light"><tr><th class="px-4" scope="col">Materi</th><th scope="col">Mata pelajaran</th><th scope="col">Bab</th><th scope="col">Jenjang</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
+              <thead class="table-light"><tr><th class="px-4" scope="col">Judul Materi</th><th scope="col">Mata pelajaran</th><th scope="col">Jenjang</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
               <tbody id="material-list"></tbody>
             </table>
           </div>
           <div class="px-4 py-3 small text-secondary" id="material-empty" hidden>Tidak ada materi yang cocok dengan pencarian.</div>
         </article>
+        </div>
       </section>
 
       <section class="admin-panel" data-panel="materi-review" hidden>
@@ -264,8 +270,8 @@
               <span class="badge text-bg-light border text-secondary rounded-pill" id="material-review-levels"></span>
               <span class="badge rounded-pill" id="material-review-status"></span>
             </div>
-            <p class="small text-secondary mb-2" id="material-review-chapter"></p>
             <p class="lead fs-6 text-secondary mb-4" id="material-review-intro"></p>
+            <h2 class="h5">Pembahasan</h2>
             <div id="material-review-sections"></div>
             <div class="alert alert-primary border-0 rounded-3 mt-4 mb-4">
               <div class="fw-semibold mb-1"><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Inti materi</div>
@@ -284,7 +290,15 @@
           <div><p class="text-primary fw-semibold mb-1">BANK PERTANYAAN</p><h1 class="h3 mb-1">Kelola Latihan Soal</h1><p class="text-secondary mb-0">Buat, tinjau, dan perbarui soal pilihan ganda.</p></div>
           <a class="btn btn-primary rounded-3" href="soal-form.html"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah soal</a>
         </header>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="question-subject-filter">Mata pelajaran</label>
+          <select class="form-select" id="question-subject-filter">
+            <option value="" selected>Pilih mata pelajaran</option>
+          </select>
+        </div>
+        <div class="alert alert-info" id="question-select-prompt" role="status">Pilih mata pelajaran untuk menampilkan daftar soal.</div>
         <div class="alert alert-danger" id="question-error" role="alert" hidden></div>
+        <div id="question-content" hidden>
         <div class="row g-3 mb-4">
           <div class="col-6 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Total soal</span><i class="bi bi-ui-checks text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="question-count">0</p></div></article></div>
           <div class="col-6 col-md-4"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex align-items-center justify-content-between mb-3"><span class="text-secondary small">Perlu tinjauan</span><i class="bi bi-hourglass-split text-warning fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="question-review-count">0</p></div></article></div>
@@ -295,9 +309,6 @@
             <h2 class="h5 mb-0">Daftar Soal</h2>
             <div class="d-flex flex-column flex-sm-row gap-2">
               <input class="form-control form-control-sm" id="question-search" type="search" placeholder="Cari soal" aria-label="Cari soal">
-              <select class="form-select form-select-sm" id="question-subject-filter" aria-label="Filter mata pelajaran soal">
-                <option value="all">Semua mata pelajaran</option>
-              </select>
               <select class="form-select form-select-sm" id="question-status-filter" aria-label="Filter status soal">
                 <option value="all">Semua status</option><option value="published">Terbit</option><option value="review">Perlu tinjauan</option><option value="draft">Draft</option>
               </select>
@@ -305,12 +316,13 @@
           </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-              <thead class="table-light"><tr><th class="px-4" scope="col">Pertanyaan</th><th scope="col">Submateri</th><th scope="col">Mata pelajaran</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
+              <thead class="table-light"><tr><th class="px-4" scope="col">Pertanyaan</th><th scope="col">Judul Materi</th><th scope="col">Mata pelajaran</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
               <tbody id="question-list"></tbody>
             </table>
           </div>
           <div class="px-4 py-3 small text-secondary" id="question-empty" hidden>Tidak ada soal yang cocok dengan pencarian.</div>
         </article>
+        </div>
       </section>
 
       <section class="admin-panel" data-panel="soal-review" hidden>

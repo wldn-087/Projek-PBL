@@ -141,7 +141,6 @@
         chapter.topics.forEach(function (topic) {
           entries.push({
             subject: subject,
-            chapter: chapter,
             topic: topic,
             status: topic.status || "published"
           });
@@ -186,22 +185,26 @@
 
   function renderMaterialList() {
     if (!materialsData) return;
+    var selectedSubject = document.getElementById("material-subject-filter").value;
+    var content = document.getElementById("material-content");
+    var prompt = document.getElementById("material-select-prompt");
+    content.hidden = !selectedSubject;
+    prompt.hidden = Boolean(selectedSubject);
+    if (!selectedSubject) return;
+
     var entries = getMaterialEntries();
     var query = document.getElementById("material-search").value.trim().toLocaleLowerCase("id");
-    var selectedSubject = document.getElementById("material-subject-filter").value;
     var selectedStatus = document.getElementById("material-status-filter").value;
     var filtered = entries.filter(function (entry) {
-      var searchable = [
-        entry.topic.title,
-        entry.subject.name,
-        entry.chapter.name
-      ].join(" ").toLocaleLowerCase("id");
-      return (selectedSubject === "all" || entry.subject.id === selectedSubject) &&
+      var searchable = (entry.topic.title + " " + entry.subject.name).toLocaleLowerCase("id");
+      return entry.subject.id === selectedSubject &&
         (selectedStatus === "all" || entry.status === selectedStatus) &&
         searchable.indexOf(query) !== -1;
     });
 
-    document.getElementById("material-count").textContent = String(entries.length);
+    document.getElementById("material-count").textContent = String(
+      entries.filter(function (entry) { return entry.subject.id === selectedSubject; }).length
+    );
     document.getElementById("material-empty").hidden = filtered.length !== 0;
     document.getElementById("material-list").innerHTML = filtered.map(function (entry) {
       var id = encodeURIComponent(entry.topic.id);
@@ -210,7 +213,6 @@
       return "<tr>" +
         '<td class="px-4 fw-semibold">' + escapeHTML(entry.topic.title) + "</td>" +
         "<td>" + escapeHTML(entry.subject.name) + "</td>" +
-        "<td>" + escapeHTML(entry.chapter.name) + "</td>" +
         "<td>" + escapeHTML(levelNames(entry.topic.levels)) + "</td>" +
         '<td><span class="badge rounded-pill ' + status.badge + '">' + status.label + "</span></td>" +
         '<td class="text-end px-4 text-nowrap">' +
@@ -233,7 +235,6 @@
     document.getElementById("material-review-subject").textContent = entry.subject.name;
     document.getElementById("material-review-duration").textContent = entry.topic.duration;
     document.getElementById("material-review-levels").textContent = "Disarankan: " + levelNames(entry.topic.levels);
-    document.getElementById("material-review-chapter").textContent = entry.chapter.name;
     document.getElementById("material-review-intro").textContent = entry.topic.intro;
     document.getElementById("material-review-summary").textContent = entry.topic.summary;
     var status = statusInfo(entry.status);
@@ -296,21 +297,29 @@
   }
 
   function renderQuestionList() {
+    var selectedSubject = document.getElementById("question-subject-filter").value;
+    var content = document.getElementById("question-content");
+    var prompt = document.getElementById("question-select-prompt");
+    content.hidden = !selectedSubject;
+    prompt.hidden = Boolean(selectedSubject);
+    if (!selectedSubject) return;
+
     var entries = getQuestionEntries();
     var query = document.getElementById("question-search").value.trim().toLocaleLowerCase("id");
-    var selectedSubject = document.getElementById("question-subject-filter").value;
     var selectedStatus = document.getElementById("question-status-filter").value;
-    var filtered = entries.filter(function (entry) {
+    var subjectEntries = entries.filter(function (entry) {
+      return entry.material && entry.material.subject.id === selectedSubject;
+    });
+    var filtered = subjectEntries.filter(function (entry) {
       var topicTitle = entry.material ? entry.material.topic.title : "";
       var subjectName = entry.material ? entry.material.subject.name : "";
       var searchable = (entry.question.prompt + " " + topicTitle + " " + subjectName).toLocaleLowerCase("id");
-      return (selectedSubject === "all" || (entry.material && entry.material.subject.id === selectedSubject)) &&
-        (selectedStatus === "all" || entry.status === selectedStatus) &&
+      return (selectedStatus === "all" || entry.status === selectedStatus) &&
         searchable.indexOf(query) !== -1;
     });
 
-    document.getElementById("question-count").textContent = String(entries.length);
-    document.getElementById("question-review-count").textContent = String(entries.filter(function (entry) {
+    document.getElementById("question-count").textContent = String(subjectEntries.length);
+    document.getElementById("question-review-count").textContent = String(subjectEntries.filter(function (entry) {
       return entry.status === "review";
     }).length);
     document.getElementById("question-package-count").textContent = String(quizData.packages.length);
@@ -318,7 +327,7 @@
     document.getElementById("question-list").innerHTML = filtered.map(function (entry) {
       var id = escapeHTML(encodeURIComponent(entry.question.id));
       var status = statusInfo(entry.status);
-      var topicTitle = entry.material ? entry.material.topic.title : "Submateri tidak ditemukan";
+      var topicTitle = entry.material ? entry.material.topic.title : "Judul materi tidak ditemukan";
       var subjectName = entry.material ? entry.material.subject.name : "—";
       return "<tr>" +
         '<td class="px-4 fw-semibold">' + escapeHTML(entry.question.prompt) + "</td>" +
@@ -344,8 +353,8 @@
     var entry = findMaterial(question.topicId);
     document.getElementById("question-review-title").textContent = "Review Soal";
     document.getElementById("question-review-topic").textContent = entry
-      ? entry.chapter.name + " · " + entry.topic.title
-      : "Submateri tidak ditemukan";
+      ? entry.topic.title
+      : "Judul materi tidak ditemukan";
     document.getElementById("question-review-subject").textContent = entry ? entry.subject.name : "Tidak diketahui";
     var status = statusInfo(question.status || "published");
     var statusBadge = document.getElementById("question-review-status");

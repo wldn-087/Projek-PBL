@@ -46,7 +46,7 @@
     heading.className = "d-flex align-items-center justify-content-between gap-2 mb-3";
     var title = document.createElement("h2");
     title.className = "h6 mb-0";
-    title.textContent = "Bagian materi";
+    title.textContent = "Bagian pembahasan";
     var remove = document.createElement("button");
     remove.className = "btn btn-sm btn-outline-danger";
     remove.type = "button";
@@ -142,7 +142,6 @@
     }
 
     subjectSelect.value = entry.subject.id;
-    document.getElementById("material-chapter").value = entry.chapter.name;
     document.getElementById("material-title").value = entry.topic.title;
     document.getElementById("material-duration").value = entry.topic.duration;
     document.getElementById("material-intro").value = entry.topic.intro;
@@ -181,12 +180,11 @@
       return;
     }
     var title = document.getElementById("material-title").value.trim();
-    var chapterName = document.getElementById("material-chapter").value.trim();
     var duration = document.getElementById("material-duration").value.trim();
     var intro = document.getElementById("material-intro").value.trim();
     var summary = document.getElementById("material-summary").value.trim();
-    if (!title || !chapterName || !duration || !intro || !summary) {
-      showError("Judul, bab, estimasi waktu, pengantar, dan ringkasan wajib diisi.");
+    if (!title || !duration || !intro || !summary) {
+      showError("Judul materi, estimasi waktu, pengantar, dan ringkasan wajib diisi.");
       return;
     }
 
@@ -223,16 +221,10 @@
     }
 
     var chapter = subject.chapters.find(function (item) {
-      return item.name.toLocaleLowerCase("id") === chapterName.toLocaleLowerCase("id");
+      return item.name === "Materi";
     });
     if (!chapter) {
-      var chapterId = slugify(chapterName) || "bab";
-      var baseChapterId = chapterId;
-      var chapterSuffix = 2;
-      while (subject.chapters.some(function (item) { return item.id === chapterId; })) {
-        chapterId = baseChapterId + "-" + chapterSuffix++;
-      }
-      chapter = { id: chapterId, name: chapterName, topics: [] };
+      chapter = { id: "materi", name: "Materi", topics: [] };
       subject.chapters.push(chapter);
     }
     chapter.topics.push({
