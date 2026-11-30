@@ -6,11 +6,11 @@
     return;
   }
 
-  var TEACHER_KEY = "siaplulusTeachers";
   var MATERIAL_KEY = "siaplulusMateriaData";
   var QUIZ_KEY = "siaplulusLatihanData";
   var materialsData = null;
   var quizData = null;
+  var teachersData = [];
   var items = [
     { id: "dashboard", label: "Dashboard", icon: "bi-speedometer2" },
     { id: "materi", label: "Materi", icon: "bi-book" },
@@ -76,45 +76,62 @@
     renderContentRoute();
   }
 
-  function seedTeachers() {
-    return [
-      { name: "Hana Puspita, S.Pd.", subject: "Bahasa Inggris", active: true },
-      { name: "Budi Santoso, M.Pd.", subject: "Matematika", active: true },
-      { name: "Rina Kartika, S.Pd.", subject: "IPA", active: true },
-      { name: "Dimas Prasetyo, S.Pd.", subject: "IPS", active: true },
-      { name: "Sinta Maharani, S.Pd.", subject: "Bahasa Indonesia", active: true },
-      { name: "Arif Nugraha, S.Pd.", subject: "Matematika", active: true },
-      { name: "Yuni Astuti, S.Pd.", subject: "IPA", active: true },
-      { name: "Fajar Ramadhan, S.Pd.", subject: "Bahasa Inggris", active: true },
-      { name: "Maya Putri, S.Pd.", subject: "IPS", active: true },
-      { name: "Eko Wibowo, S.Pd.", subject: "Matematika", active: false },
-      { name: "Linda Kusuma, S.Pd.", subject: "Bahasa Indonesia", active: true },
-      { name: "Andi Saputra, S.Pd.", subject: "IPA", active: true }
-    ];
-  }
-
-  function readTeachers() {
-    try {
-      var saved = JSON.parse(localStorage.getItem(TEACHER_KEY));
-      return Array.isArray(saved) ? saved : seedTeachers();
-    } catch (error) {
-      return seedTeachers();
-    }
-  }
-
   function renderTeachers() {
-    var teachers = readTeachers();
-    var teacherRows = teachers.map(function (teacher) {
+    var query = document.getElementById("teacher-search").value.trim().toLocaleLowerCase("id");
+    var subjectFilter = document.getElementById("teacher-subject-filter").value;
+    var statusFilter = document.getElementById("teacher-status-filter").value;
+    var teachers = teachersData.map(function (teacher, index) {
+      return { teacher: teacher, index: index };
+    }).filter(function (entry) {
+      var teacher = entry.teacher;
+      return teacher.name.toLocaleLowerCase("id").indexOf(query) !== -1 &&
+        (subjectFilter === "all" || teacher.subject === subjectFilter) &&
+        (statusFilter === "all" || (statusFilter === "active") === teacher.active);
+    });
+    var teacherRows = teachers.map(function (entry) {
+      var teacher = entry.teacher;
       return "<tr>" +
         '<td class="px-4 fw-semibold">' + escapeHTML(teacher.name) + "</td>" +
         "<td>" + escapeHTML(teacher.subject) + "</td>" +
         "<td><span class=\"badge " + (teacher.active ? "text-bg-success" : "text-bg-secondary") + "\">" +
         (teacher.active ? "Aktif" : "Nonaktif") + "</span></td>" +
-        '<td class="text-end px-4"><button class="btn btn-sm btn-light" type="button" aria-label="Edit pengajar"><i class="bi bi-pencil"></i></button></td>' +
+        '<td class="text-end px-4"><a class="btn btn-sm btn-outline-secondary rounded-3" href="pengajar-form.html?edit=' +
+        entry.index + '" aria-label="Edit ' + escapeHTML(teacher.name) + '"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>' +
         "</tr>";
     }).join("");
     document.getElementById("teacher-list").innerHTML = teacherRows;
-    document.getElementById("teacher-count").textContent = String(teachers.length);
+    document.getElementById("teacher-visible-count").textContent = String(teachers.length);
+    document.getElementById("teacher-empty").hidden = teachers.length !== 0;
+  }
+
+  function initializeTeachers() {
+    var error = document.getElementById("teacher-error");
+    try {
+      teachersData = window.SiapLulusAdminTeachers.read();
+    } catch (exception) {
+      error.hidden = false;
+      error.textContent = exception.message;
+      return;
+    }
+    var activeCount = teachersData.filter(function (teacher) { return teacher.active; }).length;
+    document.getElementById("teacher-count").textContent = String(teachersData.length);
+    document.getElementById("teacher-active-count").textContent = String(activeCount);
+    document.getElementById("teacher-inactive-count").textContent = String(teachersData.length - activeCount);
+    var subjects = [];
+    teachersData.forEach(function (teacher) {
+      if (subjects.indexOf(teacher.subject) === -1) subjects.push(teacher.subject);
+    });
+    var subjectFilter = document.getElementById("teacher-subject-filter");
+    subjects.forEach(function (subject) {
+      var option = document.createElement("option");
+      option.value = subject;
+      option.textContent = subject;
+      subjectFilter.appendChild(option);
+    });
+    document.getElementById("teacher-search").addEventListener("input", renderTeachers);
+    subjectFilter.addEventListener("change", renderTeachers);
+    document.getElementById("teacher-status-filter").addEventListener("change", renderTeachers);
+    renderTeachers();
   }
 
   function getMaterialEntries(source) {
@@ -420,6 +437,168 @@
       });
   }
 
+  var demoProgressStudents = [
+    { name: "Aulia Rahma", level: "SMP", subject: "Matematika", completed: 20, total: 24, practices: 36, score: 88, lastActiveDays: 0 },
+    { name: "Raka Maulana", level: "SMA", subject: "IPA", completed: 16, total: 24, practices: 24, score: 82, lastActiveDays: 1 },
+    { name: "Nanda Putri", level: "SMP", subject: "Bahasa Indonesia", completed: 10, total: 24, practices: 12, score: 65, lastActiveDays: 5 },
+    { name: "Dimas Pratama", level: "SMK", subject: "Bahasa Inggris", completed: 18, total: 24, practices: 29, score: 79, lastActiveDays: 2 },
+    { name: "Siti Maharani", level: "SMA", subject: "Matematika", completed: 23, total: 24, practices: 45, score: 94, lastActiveDays: 0 },
+    { name: "Fajar Ramadhan", level: "SMK", subject: "IPA", completed: 9, total: 24, practices: 10, score: 58, lastActiveDays: 7 },
+    { name: "Putri Lestari", level: "SMP", subject: "Bahasa Inggris", completed: 14, total: 24, practices: 18, score: 74, lastActiveDays: 3 },
+    { name: "Bima Saputra", level: "SMA", subject: "Bahasa Indonesia", completed: 6, total: 24, practices: 8, score: 61, lastActiveDays: 9 }
+  ];
+
+  function progressPercent(student) {
+    return Math.round((student.completed / student.total) * 100);
+  }
+
+  function needsProgressAttention(student) {
+    return progressPercent(student) < 45 || student.lastActiveDays >= 5;
+  }
+
+  function lastActiveLabel(days) {
+    if (days === 0) return "Hari ini";
+    if (days === 1) return "Kemarin";
+    return days + " hari lalu";
+  }
+
+  function renderProgressStudentList() {
+    var query = document.getElementById("progress-search").value.trim().toLocaleLowerCase("id");
+    var subjectFilter = document.getElementById("progress-subject-filter").value;
+    var levelFilter = document.getElementById("progress-level-filter").value;
+    var statusFilter = document.getElementById("progress-status-filter").value;
+    var students = demoProgressStudents.filter(function (student) {
+      var isAttention = needsProgressAttention(student);
+      return student.name.toLocaleLowerCase("id").indexOf(query) !== -1 &&
+        (subjectFilter === "all" || student.subject === subjectFilter) &&
+        (levelFilter === "all" || student.level === levelFilter) &&
+        (statusFilter === "all" || (statusFilter === "attention") === isAttention);
+    });
+    document.getElementById("progress-visible-count").textContent = String(students.length);
+    document.getElementById("progress-list-empty").hidden = students.length !== 0;
+    document.getElementById("progress-student-list").innerHTML = students.map(function (student) {
+      var percent = progressPercent(student);
+      var attention = needsProgressAttention(student);
+      return "<tr>" +
+        '<td class="px-4 fw-semibold">' + escapeHTML(student.name) + "</td>" +
+        "<td>" + student.level + "</td>" +
+        "<td>" + escapeHTML(student.subject) + "</td>" +
+        '<td><div class="d-flex flex-column gap-1"><span class="small">' + student.completed + " / " + student.total + "</span>" +
+        '<div class="progress" role="progressbar" aria-label="Progress materi ' + escapeHTML(student.name) +
+        '" aria-valuenow="' + percent + '" aria-valuemin="0" aria-valuemax="100" style="height:6px"><div class="progress-bar" style="width:' +
+        percent + '%"></div></div></div></td>' +
+        "<td>" + student.practices + "</td>" +
+        "<td>" + student.score + " / 100</td>" +
+        '<td class="text-nowrap">' + lastActiveLabel(student.lastActiveDays) + "</td>" +
+        '<td class="px-4"><span class="badge rounded-pill ' + (attention ? "text-bg-warning" : "text-bg-success") + '">' +
+        (attention ? "Perlu perhatian" : "Aktif") + "</span></td></tr>";
+    }).join("");
+  }
+
+  function renderProgressDashboard() {
+    var students = demoProgressStudents;
+    var completion = students.reduce(function (sum, student) {
+      return sum + progressPercent(student);
+    }, 0) / students.length;
+    var averageScore = students.reduce(function (sum, student) {
+      return sum + student.score;
+    }, 0) / students.length;
+    document.getElementById("progress-student-count").textContent = String(students.length);
+    document.getElementById("progress-average-completion").textContent = Math.round(completion) + "%";
+    document.getElementById("progress-average-score").textContent = Math.round(averageScore) + " / 100";
+    document.getElementById("progress-attention-count").textContent = String(students.filter(needsProgressAttention).length);
+
+    var subjectSelect = document.getElementById("progress-subject-filter");
+    var subjectNames = [];
+    students.forEach(function (student) {
+      if (subjectNames.indexOf(student.subject) === -1) subjectNames.push(student.subject);
+    });
+    subjectNames.forEach(function (name) {
+      var option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      subjectSelect.appendChild(option);
+    });
+
+    var subjectContainer = document.getElementById("progress-subject-summary");
+    subjectContainer.replaceChildren();
+    subjectNames.forEach(function (name) {
+      var subjectStudents = students.filter(function (student) { return student.subject === name; });
+      var subjectCompletion = Math.round(subjectStudents.reduce(function (sum, student) {
+        return sum + progressPercent(student);
+      }, 0) / subjectStudents.length);
+      var subjectScore = Math.round(subjectStudents.reduce(function (sum, student) {
+        return sum + student.score;
+      }, 0) / subjectStudents.length);
+      var block = document.createElement("div");
+      var heading = document.createElement("div");
+      heading.className = "d-flex justify-content-between gap-2 small mb-2";
+      var label = document.createElement("span");
+      label.textContent = name;
+      var values = document.createElement("strong");
+      values.textContent = subjectCompletion + "%";
+      heading.appendChild(label);
+      heading.appendChild(values);
+      var progress = document.createElement("div");
+      progress.className = "progress mb-1";
+      progress.setAttribute("role", "progressbar");
+      progress.setAttribute("aria-label", "Progress materi " + name);
+      progress.setAttribute("aria-valuenow", String(subjectCompletion));
+      progress.setAttribute("aria-valuemin", "0");
+      progress.setAttribute("aria-valuemax", "100");
+      progress.style.height = "7px";
+      var bar = document.createElement("div");
+      bar.className = "progress-bar";
+      bar.style.width = subjectCompletion + "%";
+      progress.appendChild(bar);
+      var score = document.createElement("span");
+      score.className = "small text-secondary";
+      score.textContent = "Nilai rata-rata " + subjectScore + " / 100";
+      block.appendChild(heading);
+      block.appendChild(progress);
+      block.appendChild(score);
+      subjectContainer.appendChild(block);
+    });
+
+    var chart = document.getElementById("progress-activity-chart");
+    var dailyActivity = [
+      { day: "Sen", count: 18 }, { day: "Sel", count: 24 }, { day: "Rab", count: 21 },
+      { day: "Kam", count: 33 }, { day: "Jum", count: 29 }, { day: "Sab", count: 42 },
+      { day: "Min", count: 37 }
+    ];
+    var maxActivity = Math.max.apply(null, dailyActivity.map(function (item) { return item.count; }));
+    chart.replaceChildren();
+    dailyActivity.forEach(function (item) {
+      var column = document.createElement("div");
+      column.className = "d-flex flex-column align-items-center flex-grow-1";
+      var count = document.createElement("span");
+      count.className = "small text-secondary mb-1";
+      count.textContent = String(item.count);
+      var track = document.createElement("div");
+      track.className = "d-flex align-items-end justify-content-center w-100";
+      track.style.height = "88px";
+      var bar = document.createElement("div");
+      bar.className = "bg-primary rounded-top";
+      bar.style.width = "min(32px, 70%)";
+      bar.style.height = Math.max(8, Math.round((item.count / maxActivity) * 76)) + "px";
+      bar.setAttribute("aria-hidden", "true");
+      track.appendChild(bar);
+      var day = document.createElement("span");
+      day.className = "small text-secondary mt-2";
+      day.textContent = item.day;
+      column.appendChild(count);
+      column.appendChild(track);
+      column.appendChild(day);
+      chart.appendChild(column);
+    });
+
+    ["progress-search", "progress-subject-filter", "progress-level-filter", "progress-status-filter"].forEach(function (id) {
+      var eventName = id === "progress-search" ? "input" : "change";
+      document.getElementById(id).addEventListener(eventName, renderProgressStudentList);
+    });
+    renderProgressStudentList();
+  }
+
   function renderDashboardDate() {
     var date = new Date();
     var dateElement = document.getElementById("dashboard-date");
@@ -468,19 +647,6 @@
     });
   }
 
-  document.getElementById("teacher-form").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var name = document.getElementById("teacher-name").value.trim();
-    var subject = document.getElementById("teacher-subject").value.trim();
-    if (!name || !subject) return;
-    var teachers = readTeachers();
-    teachers.push({ name: name, subject: subject, active: true });
-    localStorage.setItem(TEACHER_KEY, JSON.stringify(teachers));
-    event.target.reset();
-    bootstrap.Modal.getInstance(document.getElementById("teacherModal")).hide();
-    renderTeachers();
-  });
-
   document.querySelectorAll("[data-admin-toast]").forEach(function (button) {
     button.addEventListener("click", function () {
       document.getElementById("admin-toast-text").textContent = button.dataset.adminToast;
@@ -494,8 +660,9 @@
 
   window.addEventListener("hashchange", renderPanel);
   renderDashboardDate();
-  renderTeachers();
+  initializeTeachers();
   initializeStudentTable();
   renderPanel();
   initializeContent();
+  renderProgressDashboard();
 })();

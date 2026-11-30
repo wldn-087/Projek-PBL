@@ -340,52 +340,95 @@
       </section>
 
       <section class="admin-panel" data-panel="progress" hidden>
-        <header class="mb-4"><p class="text-primary fw-semibold mb-1">MONITOR PEMBELAJARAN</p><h1 class="h3 mb-1">Laporan Progress Siswa</h1><p class="text-secondary mb-0">Pantau penyelesaian materi, nilai, dan siswa yang perlu bimbingan.</p></header>
+        <header class="mb-4">
+          <p class="text-primary fw-semibold mb-1">MONITOR PEMBELAJARAN</p>
+          <h1 class="h3 mb-1">Progress Siswa</h1>
+          <p class="text-secondary mb-0">Pantau capaian materi, nilai latihan, dan aktivitas belajar.</p>
+        </header>
+        <div class="alert alert-info border-0 rounded-3 mb-4" role="note">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          Data siswa di halaman ini adalah <strong>contoh untuk demo</strong>, bukan data akun siswa.
+        </div>
+        <div class="row g-3 mb-4" aria-label="Ringkasan progress siswa contoh">
+          <div class="col-6 col-xl-3"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><span class="small text-secondary">Siswa dipantau</span><i class="bi bi-people text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="progress-student-count">0</p></div></article></div>
+          <div class="col-6 col-xl-3"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><span class="small text-secondary">Rata-rata materi selesai</span><i class="bi bi-journal-check text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="progress-average-completion">0%</p></div></article></div>
+          <div class="col-6 col-xl-3"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><span class="small text-secondary">Rata-rata nilai</span><i class="bi bi-bar-chart-line text-primary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="progress-average-score">0</p></div></article></div>
+          <div class="col-6 col-xl-3"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><span class="small text-secondary">Perlu perhatian</span><i class="bi bi-exclamation-circle text-warning fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="progress-attention-count">0</p></div></article></div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-7">
+            <article class="card h-100 border-0 shadow-sm rounded-4">
+              <div class="card-header bg-white border-0 px-4 pt-4 pb-2"><h2 class="h5 mb-1">Aktivitas belajar</h2><p class="small text-secondary mb-0">Jumlah sesi latihan dalam 7 hari terakhir · data contoh</p></div>
+              <div class="card-body px-4 pt-3">
+                <div class="d-flex align-items-end justify-content-between gap-2" id="progress-activity-chart" role="img" aria-label="Grafik jumlah sesi latihan selama tujuh hari"></div>
+              </div>
+            </article>
+          </div>
+          <div class="col-lg-5">
+            <article class="card h-100 border-0 shadow-sm rounded-4">
+              <div class="card-header bg-white border-0 px-4 pt-4 pb-2"><h2 class="h5 mb-1">Progress per mata pelajaran</h2><p class="small text-secondary mb-0">Capaian materi dan nilai rata-rata</p></div>
+              <div class="card-body px-4 pt-3"><div class="vstack gap-3" id="progress-subject-summary"></div></div>
+            </article>
+          </div>
+        </div>
+
         <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div class="card-header bg-white border-0 px-4 pt-4 pb-2"><h2 class="h5 mb-0">Ringkasan Siswa</h2></div>
+          <div class="card-header bg-white border-0 px-4 pt-4 pb-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div><h2 class="h5 mb-1">Rincian progress siswa</h2><p class="small text-secondary mb-0"><span id="progress-visible-count">0</span> siswa ditampilkan</p></div>
+            <div class="d-flex flex-column flex-sm-row flex-wrap gap-2">
+              <input class="form-control form-control-sm" id="progress-search" type="search" placeholder="Cari nama siswa" aria-label="Cari nama siswa">
+              <select class="form-select form-select-sm" id="progress-subject-filter" aria-label="Filter mata pelajaran progress"><option value="all">Semua mata pelajaran</option></select>
+              <select class="form-select form-select-sm" id="progress-level-filter" aria-label="Filter jenjang siswa">
+                <option value="all">Semua jenjang</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="SMK">SMK</option>
+              </select>
+              <select class="form-select form-select-sm" id="progress-status-filter" aria-label="Filter status progress">
+                <option value="all">Semua status</option><option value="active">Aktif</option><option value="attention">Perlu perhatian</option>
+              </select>
+            </div>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-              <thead class="table-light"><tr><th class="px-4" scope="col">Siswa</th><th scope="col">Materi selesai</th><th scope="col">Latihan</th><th scope="col">Rata-rata nilai</th><th scope="col">Status</th></tr></thead>
-              <tbody>
-                <tr><td class="px-4 fw-semibold">Aulia Rahma</td><td>82%</td><td>36</td><td>88</td><td><span class="badge rounded-pill text-bg-success">Aktif</span></td></tr>
-                <tr><td class="px-4 fw-semibold">Raka Maulana</td><td>68%</td><td>24</td><td>82</td><td><span class="badge rounded-pill text-bg-success">Aktif</span></td></tr>
-                <tr><td class="px-4 fw-semibold">Nanda Putri</td><td>41%</td><td>12</td><td>65</td><td><span class="badge rounded-pill text-bg-warning">Perlu bimbingan</span></td></tr>
-              </tbody>
+              <thead class="table-light"><tr><th class="px-4" scope="col">Nama siswa</th><th scope="col">Jenjang</th><th scope="col">Mata pelajaran</th><th scope="col">Materi selesai</th><th scope="col">Latihan</th><th scope="col">Nilai rata-rata</th><th scope="col">Aktivitas terakhir</th><th class="px-4" scope="col">Status</th></tr></thead>
+              <tbody id="progress-student-list"></tbody>
             </table>
           </div>
+          <div class="px-4 py-3 small text-secondary" id="progress-list-empty" hidden>Tidak ada siswa yang cocok dengan filter.</div>
         </article>
       </section>
 
       <section class="admin-panel" data-panel="pengajar" hidden>
         <header class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2 mb-4">
           <div><p class="text-primary fw-semibold mb-1">TIM PEMBELAJARAN</p><h1 class="h3 mb-1">Manajemen Pengajar</h1><p class="text-secondary mb-0"><span id="teacher-count">0</span> pengajar terdaftar. Kelola mata pelajaran dan status pengajar.</p></div>
-          <button class="btn btn-primary rounded-3" type="button" data-bs-toggle="modal" data-bs-target="#teacherModal"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengajar</button>
+          <a class="btn btn-primary rounded-3" href="pengajar-form.html"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengajar</a>
         </header>
+        <div class="alert alert-danger" id="teacher-error" role="alert" hidden></div>
+        <div class="row g-3 mb-4">
+          <div class="col-6"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><span class="small text-secondary">Pengajar aktif</span><i class="bi bi-person-check text-success fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="teacher-active-count">0</p></div></article></div>
+          <div class="col-6"><article class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><span class="small text-secondary">Pengajar nonaktif</span><i class="bi bi-person-x text-secondary fs-5" aria-hidden="true"></i></div><p class="h4 mb-0" id="teacher-inactive-count">0</p></div></article></div>
+        </div>
         <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div class="card-header bg-white border-0 px-4 pt-4 pb-2"><h2 class="h5 mb-0">Daftar Pengajar</h2></div>
+          <div class="card-header bg-white border-0 px-4 pt-4 pb-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div><h2 class="h5 mb-1">Daftar Pengajar</h2><p class="small text-secondary mb-0"><span id="teacher-visible-count">0</span> ditampilkan</p></div>
+            <div class="d-flex flex-column flex-sm-row flex-wrap gap-2">
+              <input class="form-control form-control-sm" id="teacher-search" type="search" placeholder="Cari nama pengajar" aria-label="Cari nama pengajar">
+              <select class="form-select form-select-sm" id="teacher-subject-filter" aria-label="Filter mata pelajaran pengajar"><option value="all">Semua mata pelajaran</option></select>
+              <select class="form-select form-select-sm" id="teacher-status-filter" aria-label="Filter status pengajar">
+                <option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option>
+              </select>
+            </div>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light"><tr><th class="px-4" scope="col">Nama</th><th scope="col">Mata pelajaran</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
               <tbody id="teacher-list"></tbody>
             </table>
           </div>
+          <div class="px-4 py-3 small text-secondary" id="teacher-empty" hidden>Tidak ada pengajar yang cocok dengan pencarian.</div>
         </article>
       </section>
     </section>
   </main>
-
-  <div class="modal fade" id="teacherModal" tabindex="-1" aria-labelledby="teacherModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <form class="modal-content border-0 rounded-4" id="teacher-form">
-        <div class="modal-header border-0 pb-0"><h2 class="modal-title h5" id="teacherModalLabel">Tambah Pengajar</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-        <div class="modal-body vstack gap-3">
-          <div><label class="form-label fw-semibold" for="teacher-name">Nama pengajar</label><input class="form-control" id="teacher-name" required></div>
-          <div><label class="form-label fw-semibold" for="teacher-subject">Mata pelajaran</label><input class="form-control" id="teacher-subject" required></div>
-        </div>
-        <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Tambah</button></div>
-      </form>
-    </div>
-  </div>
 
   <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div class="toast align-items-center text-bg-primary border-0" id="admin-toast" role="status" aria-live="polite">
@@ -394,6 +437,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/admin-teachers-data.js"></script>
   <script src="../assets/js/admin.js"></script>
 </body>
 </html>
