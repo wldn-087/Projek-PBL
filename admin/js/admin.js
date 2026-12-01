@@ -1,11 +1,6 @@
 (function () {
   "use strict";
 
-  if (localStorage.getItem("siaplulusRole") !== "admin") {
-    window.location.href = "../login.html";
-    return;
-  }
-
   var MATERIAL_KEY = "siaplulusMateriaData";
   var QUIZ_KEY = "siaplulusLatihanData";
   var materialsData = null;

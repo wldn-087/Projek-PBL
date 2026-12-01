@@ -1,11 +1,6 @@
 (function () {
   "use strict";
 
-  if (localStorage.getItem("siaplulusRole") !== "admin") {
-    window.location.href = "../login.html";
-    return;
-  }
-
   var QUIZ_KEY = "siaplulusLatihanData";
   var MATERIAL_KEY = "siaplulusMateriaData";
   var editingId = new URLSearchParams(window.location.search).get("edit");
@@ -15,6 +10,12 @@
   var errorElement = document.getElementById("tryout-form-error");
   var questionList = document.getElementById("tryout-question-list");
   var questionSearch = document.getElementById("tryout-question-search");
+  var questionSelect = document.getElementById("tryout-question-select");
+  var addQuestionButton = document.getElementById("tryout-add-question");
+  var selectedQuestionEmpty = document.getElementById("tryout-question-selected-empty");
+  var availableQuestionEmpty = document.getElementById("tryout-question-empty");
+  var questionEntries = [];
+  var selectedQuestionIds = [];
   var submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = true;
 
@@ -46,66 +47,80 @@
     }).filter(Boolean);
   }
 
-  function updateQuestionCount() {
-    var selectedCount = questionList.querySelectorAll('input[type="checkbox"]:checked').length;
-    document.getElementById("tryout-question-count").textContent = String(selectedCount);
-  }
-
-  function filterQuestions() {
+  function renderQuestionOptions() {
     var query = questionSearch.value.trim().toLocaleLowerCase("id");
-    questionList.querySelectorAll("[data-search]").forEach(function (item) {
-      item.hidden = item.dataset.search.indexOf(query) === -1;
-    });
-  }
-
-  function renderQuestionOptions(selectedIds) {
     var selected = Object.create(null);
-    selectedIds.forEach(function (id) { selected[id] = true; });
-    questionList.replaceChildren();
+    selectedQuestionIds.forEach(function (id) { selected[id] = true; });
+    questionSelect.replaceChildren(new Option("Pilih soal", ""));
+    var availableCount = 0;
 
-    getQuestionEntries().forEach(function (entry, index) {
-      var row = document.createElement("div");
-      row.className = "form-check border rounded-3 p-3 ps-5";
-      row.dataset.search = (
+    questionEntries.forEach(function (entry) {
+      var id = entry.question.id;
+      var searchText = (
         entry.question.prompt + " " + entry.topic.title + " " + entry.subject
       ).toLocaleLowerCase("id");
+      if (selected[id] || searchText.indexOf(query) === -1) return;
 
-      var checkbox = document.createElement("input");
-      checkbox.className = "form-check-input";
-      checkbox.type = "checkbox";
-      checkbox.id = "tryout-question-" + index;
-      checkbox.value = entry.question.id;
-      checkbox.checked = Boolean(selected[entry.question.id]);
-      checkbox.addEventListener("change", updateQuestionCount);
+      var option = new Option(
+        entry.subject + " · " + entry.topic.title + " — " + entry.question.prompt,
+        id
+      );
+      questionSelect.appendChild(option);
+      availableCount++;
+    });
 
-      var label = document.createElement("label");
-      label.className = "form-check-label d-block";
-      label.htmlFor = checkbox.id;
+    availableQuestionEmpty.hidden = availableCount > 0;
+    availableQuestionEmpty.textContent = query
+      ? "Tidak ada soal yang cocok dengan pencarian."
+      : selectedQuestionIds.length
+        ? "Semua soal yang tersedia sudah ditambahkan."
+        : "Belum ada soal yang dapat dimasukkan ke paket.";
+    addQuestionButton.disabled = true;
+  }
+
+  function renderSelectedQuestions() {
+    questionList.replaceChildren();
+    var renderedCount = 0;
+    selectedQuestionIds.forEach(function (id) {
+      var entry = questionEntries.find(function (item) {
+        return item.question.id === id;
+      });
+      if (!entry) return;
+
+      var row = document.createElement("div");
+      row.className = "d-flex align-items-start justify-content-between gap-3 border rounded-3 p-3";
+      var details = document.createElement("div");
+      details.className = "flex-grow-1";
       var subject = document.createElement("strong");
       subject.className = "d-block small";
       subject.textContent = entry.subject + " · " + entry.topic.title;
       var prompt = document.createElement("span");
       prompt.className = "d-block small text-secondary mt-1";
       prompt.textContent = entry.question.prompt;
-      var status = document.createElement("span");
-      status.className = "badge rounded-pill mt-2 " +
-        ((entry.question.status || "published") === "published"
-          ? "text-bg-success"
-          : ((entry.question.status === "review") ? "text-bg-warning" : "text-bg-secondary"));
-      status.textContent = (entry.question.status || "published") === "published"
-        ? "Terbit"
-        : ((entry.question.status === "review") ? "Perlu tinjauan" : "Draft");
-      label.appendChild(subject);
-      label.appendChild(prompt);
-      label.appendChild(status);
-      row.appendChild(checkbox);
-      row.appendChild(label);
+      details.appendChild(subject);
+      details.appendChild(prompt);
+      var status = entry.question.status || "published";
+      var badge = document.createElement("span");
+      badge.className = "badge rounded-pill mt-2 " +
+        (status === "published" ? "text-bg-success" :
+          status === "review" ? "text-bg-warning" : "text-bg-secondary");
+      badge.textContent = status === "published" ? "Terbit" :
+        status === "review" ? "Perlu tinjauan" : "Draft";
+      details.appendChild(badge);
+      var removeButton = document.createElement("button");
+      removeButton.className = "btn btn-sm btn-outline-danger flex-shrink-0";
+      removeButton.type = "button";
+      removeButton.dataset.removeQuestion = id;
+      removeButton.setAttribute("aria-label", "Hapus soal " + entry.question.prompt);
+      removeButton.innerHTML = '<i class="bi bi-trash" aria-hidden="true"></i>';
+      row.appendChild(details);
+      row.appendChild(removeButton);
       questionList.appendChild(row);
+      renderedCount++;
     });
 
-    document.getElementById("tryout-question-empty").hidden = questionList.children.length > 0;
-    updateQuestionCount();
-    filterQuestions();
+    selectedQuestionEmpty.hidden = renderedCount > 0;
+    document.getElementById("tryout-question-count").textContent = String(renderedCount);
   }
 
   function findPackage(id) {
@@ -126,7 +141,14 @@
       quizPackage ? quizPackage.durationMinutes : 15;
     document.getElementById("tryout-status").value =
       quizPackage ? (quizPackage.status || "published") : "draft";
-    renderQuestionOptions(quizPackage ? quizPackage.questionIds : []);
+    questionEntries = getQuestionEntries();
+    selectedQuestionIds = quizPackage
+      ? quizPackage.questionIds.filter(function (id) {
+        return questionEntries.some(function (entry) { return entry.question.id === id; });
+      })
+      : [];
+    renderSelectedQuestions();
+    renderQuestionOptions();
     if (!editingId || quizPackage) submitButton.disabled = false;
   }
 
@@ -141,10 +163,8 @@
     var title = document.getElementById("tryout-title").value.trim();
     var duration = Number(document.getElementById("tryout-duration").value);
     var status = document.getElementById("tryout-status").value;
-    var selectedIds = Array.from(
-      questionList.querySelectorAll('input[type="checkbox"]:checked')
-    ).map(function (input) { return input.value; });
-    var selectedEntries = getQuestionEntries().filter(function (entry) {
+    var selectedIds = selectedQuestionIds.slice();
+    var selectedEntries = questionEntries.filter(function (entry) {
       return selectedIds.indexOf(entry.question.id) !== -1;
     });
 
@@ -217,6 +237,24 @@
     console.error("Gagal memuat form paket Try Out:", error);
   }
 
-  questionSearch.addEventListener("input", filterQuestions);
+  questionSearch.addEventListener("input", renderQuestionOptions);
+  questionSelect.addEventListener("change", function () {
+    addQuestionButton.disabled = !questionSelect.value;
+  });
+  addQuestionButton.addEventListener("click", function () {
+    if (!questionSelect.value) return;
+    selectedQuestionIds.push(questionSelect.value);
+    renderSelectedQuestions();
+    renderQuestionOptions();
+  });
+  questionList.addEventListener("click", function (event) {
+    var removeButton = event.target.closest("[data-remove-question]");
+    if (!removeButton) return;
+    selectedQuestionIds = selectedQuestionIds.filter(function (id) {
+      return id !== removeButton.dataset.removeQuestion;
+    });
+    renderSelectedQuestions();
+    renderQuestionOptions();
+  });
   form.addEventListener("submit", save);
 })();

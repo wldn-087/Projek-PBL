@@ -37,9 +37,18 @@
               <legend class="form-label fw-semibold mb-1">Pilih soal</legend>
               <p class="form-text mb-2">Jenjang paket mengikuti jenjang materi yang terhubung ke soal.</p>
               <input class="form-control mb-3" id="tryout-question-search" type="search" placeholder="Cari soal atau materi" aria-label="Cari soal atau materi">
-              <div class="vstack gap-2 overflow-auto" id="tryout-question-list" role="group" aria-label="Daftar soal untuk paket" style="max-height: 420px"></div>
+              <div class="input-group mb-3">
+                <select class="form-select" id="tryout-question-select" aria-label="Pilih soal untuk ditambahkan">
+                  <option value="">Pilih soal</option>
+                </select>
+                <button class="btn btn-outline-primary" id="tryout-add-question" type="button" disabled>
+                  <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambahkan
+                </button>
+              </div>
+              <div class="alert alert-light border mb-3" id="tryout-question-empty" hidden></div>
+              <div class="vstack gap-2 overflow-auto" id="tryout-question-list" role="group" aria-label="Soal yang ditambahkan" style="max-height: 420px"></div>
+              <div class="alert alert-light border mt-3 mb-0" id="tryout-question-selected-empty" hidden>Belum ada soal yang ditambahkan.</div>
               <div class="form-text mt-2"><span id="tryout-question-count">0</span> soal dipilih.</div>
-              <div class="alert alert-light border mt-3 mb-0" id="tryout-question-empty" hidden>Belum ada soal yang dapat dimasukkan ke paket.</div>
             </fieldset>
           </div>
           <div class="col-md-4">

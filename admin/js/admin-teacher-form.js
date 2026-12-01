@@ -1,11 +1,6 @@
 (function () {
   "use strict";
 
-  if (localStorage.getItem("siaplulusRole") !== "admin") {
-    window.location.href = "../login.html";
-    return;
-  }
-
   var form = document.getElementById("teacher-form");
   var errorElement = document.getElementById("teacher-form-error");
   var editParam = new URLSearchParams(window.location.search).get("edit");
