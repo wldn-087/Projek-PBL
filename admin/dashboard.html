@@ -35,6 +35,16 @@
       <div class="app-top-right">
         <span class="app-avatar" aria-hidden="true">A</span>
         <span class="app-user-name">Administrator</span>
+        <div class="app-user-menu">
+          <button class="app-user-menu-toggle" type="button" aria-label="Menu akun" aria-expanded="false" aria-controls="app-user-dropdown">
+            <span class="app-mobile-avatar" aria-hidden="true">A</span>
+            <i class="app-dropdown-chevron bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="app-user-dropdown" id="app-user-dropdown" role="menu">
+            <span class="app-dropdown-name">Administrator</span>
+            <a class="app-dropdown-logout" href="../login.html" role="menuitem"><i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span></a>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -323,6 +333,23 @@
           <div class="px-4 py-3 small text-secondary" id="question-empty" hidden>Tidak ada soal yang cocok dengan pencarian.</div>
         </article>
         </div>
+        <div class="alert alert-danger mt-4" id="package-error" role="alert" hidden></div>
+        <article class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4">
+          <div class="card-header bg-white border-0 px-4 pt-4 pb-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+              <h2 class="h5 mb-1">Paket Try Out</h2>
+              <p class="small text-secondary mb-0"><span id="package-count">0</span> paket tersimpan</p>
+            </div>
+            <a class="btn btn-primary btn-sm rounded-3" href="tryout-form.html"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah paket</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th class="px-4" scope="col">Nama paket</th><th scope="col">Jumlah soal</th><th scope="col">Durasi</th><th scope="col">Status</th><th class="text-end px-4" scope="col">Aksi</th></tr></thead>
+              <tbody id="package-list"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-3 small text-secondary" id="package-empty" hidden>Belum ada paket Try Out. Tambahkan paket untuk mulai mengelola Try Out.</div>
+        </article>
       </section>
 
       <section class="admin-panel" data-panel="soal-review" hidden>
@@ -392,7 +419,7 @@
               <input class="form-control form-control-sm" id="progress-search" type="search" placeholder="Cari nama siswa" aria-label="Cari nama siswa">
               <select class="form-select form-select-sm" id="progress-subject-filter" aria-label="Filter mata pelajaran progress"><option value="all">Semua mata pelajaran</option></select>
               <select class="form-select form-select-sm" id="progress-level-filter" aria-label="Filter jenjang siswa">
-                <option value="all">Semua jenjang</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="SMK">SMK</option>
+                <option value="all">Semua jenjang</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="Lainnya">Lainnya</option>
               </select>
               <select class="form-select form-select-sm" id="progress-status-filter" aria-label="Filter status progress">
                 <option value="all">Semua status</option><option value="active">Aktif</option><option value="attention">Perlu perhatian</option>

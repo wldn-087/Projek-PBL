@@ -208,6 +208,136 @@
       ],
       "correctOptionId": "b",
       "explanation": "The details describe several benefits of Rina's walk, so the central idea is that walking to school is beneficial."
+    },
+    {
+      "id": "q-operasi-hitung-sd",
+      "topicId": "operasi-hitung-sd",
+      "prompt": "Rani memiliki 18 pensil. Ia mendapat 7 pensil lagi. Berapa jumlah pensil Rani sekarang?",
+      "options": [
+        { "id": "a", "text": "24 pensil" },
+        { "id": "b", "text": "25 pensil" },
+        { "id": "c", "text": "26 pensil" },
+        { "id": "d", "text": "27 pensil" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Jumlahkan 18 + 7 = 25. Jadi, Rani memiliki 25 pensil."
+    },
+    {
+      "id": "q-perkalian-sd",
+      "topicId": "operasi-hitung-sd",
+      "prompt": "Ada 4 piring. Setiap piring berisi 3 kue. Berapa jumlah semua kue?",
+      "options": [
+        { "id": "a", "text": "7 kue" },
+        { "id": "b", "text": "10 kue" },
+        { "id": "c", "text": "12 kue" },
+        { "id": "d", "text": "14 kue" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Ada 4 kelompok yang masing-masing berisi 3 kue. Jadi 4 × 3 = 12 kue."
+    },
+    {
+      "id": "q-akar-tumbuhan-sd",
+      "topicId": "bagian-tumbuhan-sd",
+      "prompt": "Bagian tumbuhan yang menyerap air dari tanah adalah ...",
+      "options": [
+        { "id": "a", "text": "Akar" },
+        { "id": "b", "text": "Bunga" },
+        { "id": "c", "text": "Buah" },
+        { "id": "d", "text": "Daun" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Akar menyerap air dan zat hara dari tanah serta membantu tumbuhan berdiri kuat."
+    },
+    {
+      "id": "q-daun-tumbuhan-sd",
+      "topicId": "bagian-tumbuhan-sd",
+      "prompt": "Bagian tumbuhan yang membantu membuat makanan dengan bantuan cahaya Matahari adalah ...",
+      "options": [
+        { "id": "a", "text": "Akar" },
+        { "id": "b", "text": "Daun" },
+        { "id": "c", "text": "Biji" },
+        { "id": "d", "text": "Batang" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Daun membantu tumbuhan membuat makanan dengan memanfaatkan cahaya Matahari."
+    },
+    {
+      "id": "q-tokoh-cerita-sd",
+      "topicId": "unsur-cerita-anak",
+      "prompt": "Dalam cerita, siapa yang disebut tokoh?",
+      "options": [
+        { "id": "a", "text": "Tempat terjadinya cerita" },
+        { "id": "b", "text": "Waktu terjadinya cerita" },
+        { "id": "c", "text": "Pelaku yang mengalami peristiwa" },
+        { "id": "d", "text": "Pesan pada akhir cerita" }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Tokoh adalah orang atau hewan yang menjadi pelaku dan mengalami peristiwa dalam cerita."
+    },
+    {
+      "id": "q-latar-cerita-sd",
+      "topicId": "unsur-cerita-anak",
+      "prompt": "Kalimat “Dina bermain di taman pada sore hari” menunjukkan latar ...",
+      "options": [
+        { "id": "a", "text": "Tempat dan waktu" },
+        { "id": "b", "text": "Tokoh dan watak" },
+        { "id": "c", "text": "Masalah dan penyelesaian" },
+        { "id": "d", "text": "Judul dan pengarang" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Taman menunjukkan tempat, sedangkan sore hari menunjukkan waktu terjadinya peristiwa."
+    },
+    {
+      "id": "q-interaksi-kontak-sosial-sma",
+      "topicId": "interaksi-sosial-sma",
+      "prompt": "Dua syarat utama terjadinya interaksi sosial adalah ...",
+      "options": [
+        { "id": "a", "text": "Kontak sosial dan komunikasi" },
+        { "id": "b", "text": "Persaingan dan konflik" },
+        { "id": "c", "text": "Produksi dan konsumsi" },
+        { "id": "d", "text": "Aturan dan hukuman" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Kontak sosial membuka hubungan, sementara komunikasi menyampaikan pesan dalam hubungan tersebut."
+    },
+    {
+      "id": "q-interaksi-kerja-sama-sma",
+      "topicId": "interaksi-sosial-sma",
+      "prompt": "Warga bekerja bersama membersihkan lingkungan. Bentuk interaksi tersebut adalah ...",
+      "options": [
+        { "id": "a", "text": "Konflik" },
+        { "id": "b", "text": "Kerja sama" },
+        { "id": "c", "text": "Persaingan" },
+        { "id": "d", "text": "Kontravensi" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Warga mengerjakan kegiatan bersama untuk mencapai tujuan yang sama, yaitu lingkungan yang bersih."
+    },
+    {
+      "id": "q-ekonomi-distribusi-sma",
+      "topicId": "kegiatan-ekonomi-sma",
+      "prompt": "Peran utama distributor dalam kegiatan ekonomi adalah ...",
+      "options": [
+        { "id": "a", "text": "Menggunakan barang untuk memenuhi kebutuhan" },
+        { "id": "b", "text": "Menyalurkan barang dari produsen kepada konsumen" },
+        { "id": "c", "text": "Membuat seluruh aturan negara" },
+        { "id": "d", "text": "Menghilangkan kebutuhan masyarakat" }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Distributor menyalurkan barang atau jasa agar hasil produksi dapat dijangkau konsumen."
+    },
+    {
+      "id": "q-ekonomi-pemerintah-sma",
+      "topicId": "kegiatan-ekonomi-sma",
+      "prompt": "Salah satu peran pemerintah dalam kegiatan ekonomi adalah ...",
+      "options": [
+        { "id": "a", "text": "Menyediakan layanan publik dan membuat aturan" },
+        { "id": "b", "text": "Menggantikan seluruh kegiatan rumah tangga" },
+        { "id": "c", "text": "Menghentikan semua kegiatan produksi" },
+        { "id": "d", "text": "Menjadi satu-satunya konsumen" }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Pemerintah membuat aturan dan menyediakan layanan publik untuk mendukung kehidupan masyarakat dan kegiatan ekonomi."
     }
   ],
   "packages": [

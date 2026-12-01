@@ -133,6 +133,19 @@ body {
   background: #fff;
 }
 
+.card-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--blue);
+  background: var(--light);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
 .info-card h3,
 .step-card h3 {
   margin-bottom: 10px;

@@ -61,11 +61,11 @@
     const identity = document.querySelector("#email").value.trim().toLocaleLowerCase("id");
     const isAdmin = ["admin", "admin@siaplulus.id"].includes(identity);
     const role = isAdmin ? "admin" : "siswa";
-    const fullName = localStorage.getItem("siaplulusFullName") || "Siswa SiapLulus";
+    const fullName = localStorage.getItem("siaplulusFullName") || "Seorang Siswa";
     const userName = localStorage.getItem("siaplulusUserName") || fullName;
 
     localStorage.setItem("siaplulusRole", role);
-    localStorage.setItem("siaplulusUserName", isAdmin ? "Administrator" : userName);
+    localStorage.setItem("siaplulusUserName", isAdmin ? "Administrator" : fullName);
     window.location.href = isAdmin ? "admin/dashboard.html" : "siswa/dashboard.html";
   }
 

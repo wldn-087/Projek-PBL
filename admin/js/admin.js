@@ -169,7 +169,8 @@
 
   function levelNames(levels) {
     return (levels || []).map(function (level) {
-      return { smp: "SMP", sma: "SMA / MA", smk: "SMK" }[level] || level;
+      return { sd: "SD", smp: "SMP", sma: "SMA", "sma-smk": "SMA", lainnya: "Lainnya",
+        ma: "SMA", smk: "SMA" }[String(level).toLowerCase()] || level;
     }).join(", ");
   }
 
@@ -278,7 +279,10 @@
     var route = currentPanel();
     if (route === "materi") renderMaterialList();
     if (route === "materi-review") renderMaterialReview(contentRouteId());
-    if (route === "soal") renderQuestionList();
+    if (route === "soal") {
+      renderQuestionList();
+      renderTryoutPackageList();
+    }
     if (route === "soal-review") renderQuestionReview(contentRouteId());
   }
 
@@ -339,6 +343,54 @@
         '<a class="btn btn-sm btn-outline-secondary rounded-3" href="soal-form.html?edit=' + id + '" aria-label="Edit soal"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
         "</td></tr>";
     }).join("");
+  }
+
+  function renderTryoutPackageList() {
+    if (!quizData) return;
+    document.getElementById("package-count").textContent = String(quizData.packages.length);
+    document.getElementById("package-empty").hidden = quizData.packages.length !== 0;
+    document.getElementById("package-list").innerHTML = quizData.packages.map(function (quizPackage) {
+      var packageId = escapeHTML(encodeURIComponent(quizPackage.id));
+      var status = statusInfo(quizPackage.status || "published");
+      return "<tr>" +
+        '<td class="px-4 fw-semibold">' + escapeHTML(quizPackage.title) + "</td>" +
+        "<td>" + quizPackage.questionIds.length + "</td>" +
+        "<td>" + escapeHTML(quizPackage.durationMinutes) + " menit</td>" +
+        '<td><span class="badge rounded-pill ' + status.badge + '">' + status.label + "</span></td>" +
+        '<td class="text-end px-4 text-nowrap">' +
+        '<a class="btn btn-sm btn-outline-secondary rounded-3 me-1" href="tryout-form.html?edit=' + packageId +
+        '" aria-label="Edit paket ' + escapeHTML(quizPackage.title) + '"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        '<button class="btn btn-sm btn-outline-danger rounded-3" type="button" data-delete-package="' +
+        escapeHTML(quizPackage.id) + '" aria-label="Hapus paket ' + escapeHTML(quizPackage.title) +
+        '"><i class="bi bi-trash" aria-hidden="true"></i></button>' +
+        "</td></tr>";
+    }).join("");
+  }
+
+  function deleteTryoutPackage(event) {
+    var button = event.target.closest("[data-delete-package]");
+    if (!button) return;
+    var packageId = button.dataset.deletePackage;
+    var quizPackage = quizData.packages.find(function (item) { return item.id === packageId; });
+    if (!quizPackage || !window.confirm('Hapus paket "' + quizPackage.title + '"?')) return;
+
+    var candidate = JSON.parse(JSON.stringify(quizData));
+    candidate.packages = candidate.packages.filter(function (item) {
+      return item.id !== packageId;
+    });
+    try {
+      localStorage.setItem(QUIZ_KEY, JSON.stringify(candidate));
+    } catch (error) {
+      var message = document.getElementById("package-error");
+      message.hidden = false;
+      message.textContent = "Paket Try Out tidak dapat dihapus. Periksa ruang penyimpanan lalu coba lagi.";
+      console.error("Gagal menghapus paket Try Out:", error);
+      return;
+    }
+    quizData = candidate;
+    document.getElementById("package-error").hidden = true;
+    document.getElementById("question-package-count").textContent = String(quizData.packages.length);
+    renderTryoutPackageList();
   }
 
   function renderQuestionReview(id) {
@@ -420,6 +472,7 @@
         populateSubjectFilter("question-subject-filter");
         document.getElementById("question-status-filter").addEventListener("change", renderQuestionList);
         document.getElementById("question-subject-filter").addEventListener("change", renderQuestionList);
+        document.getElementById("package-list").addEventListener("click", deleteTryoutPackage);
         renderMaterialList();
         renderQuestionList();
         renderPanel();
@@ -439,9 +492,9 @@
     { name: "Aulia Rahma", level: "SMP", subject: "Matematika", completed: 20, total: 24, practices: 36, score: 88, lastActiveDays: 0 },
     { name: "Raka Maulana", level: "SMA", subject: "IPA", completed: 16, total: 24, practices: 24, score: 82, lastActiveDays: 1 },
     { name: "Nanda Putri", level: "SMP", subject: "Bahasa Indonesia", completed: 10, total: 24, practices: 12, score: 65, lastActiveDays: 5 },
-    { name: "Dimas Pratama", level: "SMK", subject: "Bahasa Inggris", completed: 18, total: 24, practices: 29, score: 79, lastActiveDays: 2 },
+    { name: "Dimas Pratama", level: "SMA", subject: "Bahasa Inggris", completed: 18, total: 24, practices: 29, score: 79, lastActiveDays: 2 },
     { name: "Siti Maharani", level: "SMA", subject: "Matematika", completed: 23, total: 24, practices: 45, score: 94, lastActiveDays: 0 },
-    { name: "Fajar Ramadhan", level: "SMK", subject: "IPA", completed: 9, total: 24, practices: 10, score: 58, lastActiveDays: 7 },
+    { name: "Fajar Ramadhan", level: "SMA", subject: "IPA", completed: 9, total: 24, practices: 10, score: 58, lastActiveDays: 7 },
     { name: "Putri Lestari", level: "SMP", subject: "Bahasa Inggris", completed: 14, total: 24, practices: 18, score: 74, lastActiveDays: 3 },
     { name: "Bima Saputra", level: "SMA", subject: "Bahasa Indonesia", completed: 6, total: 24, practices: 8, score: 61, lastActiveDays: 9 }
   ];
@@ -652,8 +705,34 @@
     });
   });
 
-  document.querySelector(".app-logout").addEventListener("click", function () {
-    localStorage.removeItem("siaplulusRole");
+  var accountMenu = document.querySelector(".app-user-menu");
+  document.addEventListener("click", function (event) {
+    var toggle = event.target.closest && event.target.closest(".app-user-menu-toggle");
+    if (toggle && accountMenu) {
+      event.stopPropagation();
+      var isOpen = accountMenu.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    } else if (accountMenu) {
+      accountMenu.classList.remove("open");
+      var activeToggle = accountMenu.querySelector(".app-user-menu-toggle");
+      if (activeToggle) activeToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !accountMenu) return;
+    accountMenu.classList.remove("open");
+    var toggle = accountMenu.querySelector(".app-user-menu-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+    }
+  });
+
+  document.querySelectorAll(".app-logout, .app-dropdown-logout").forEach(function (link) {
+    link.addEventListener("click", function () {
+      localStorage.removeItem("siaplulusRole");
+    });
   });
 
   window.addEventListener("hashchange", renderPanel);

@@ -12,7 +12,7 @@
           "topics": [
             {
               "id": "persamaan-linear",
-              "levels": ["smp", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Persamaan Linear Dua Variabel",
               "duration": "15 menit",
               "intro": "Pelajari cara mengenali dan menyelesaikan dua persamaan linear dengan dua variabel.",
@@ -35,7 +35,7 @@
             },
             {
               "id": "operasi-bentuk-aljabar",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Operasi Bentuk Aljabar",
               "duration": "12 menit",
               "intro": "Pahami variabel, koefisien, konstanta, dan cara menyederhanakan bentuk aljabar.",
@@ -60,7 +60,7 @@
           "topics": [
             {
               "id": "teorema-pythagoras",
-              "levels": ["smp", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Teorema Pythagoras",
               "duration": "10 menit",
               "intro": "Gunakan hubungan sisi-sisi pada segitiga siku-siku untuk menentukan panjang sisi yang belum diketahui.",
@@ -78,7 +78,7 @@
             },
             {
               "id": "luas-bangun-datar",
-              "levels": ["smp", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Luas Bangun Datar",
               "duration": "12 menit",
               "intro": "Kenali rumus luas bangun datar dan pilih rumus yang sesuai dengan informasi pada soal.",
@@ -96,6 +96,34 @@
               "summary": "Pilih rumus berdasarkan bentuk bangun dan pastikan hasil luas ditulis dalam satuan kuadrat."
             }
           ]
+        },
+        {
+          "id": "bilangan-sd",
+          "name": "Bilangan (SD)",
+          "topics": [
+            {
+              "id": "operasi-hitung-sd",
+              "levels": ["sd"],
+              "title": "Penjumlahan dan Perkalian Bilangan",
+              "duration": "10 menit",
+              "intro": "Berlatih memahami penjumlahan dan perkalian melalui contoh benda sehari-hari.",
+              "sections": [
+                {
+                  "title": "Penjumlahan",
+                  "paragraphs": ["Penjumlahan menggabungkan dua kelompok atau lebih. Jika ada 12 kelereng lalu ditambah 7 kelereng, jumlahnya menjadi 19 kelereng."]
+                },
+                {
+                  "title": "Perkalian sebagai penjumlahan berulang",
+                  "paragraphs": ["Perkalian dapat digunakan untuk menjumlahkan kelompok yang sama berulang kali. Tiga kantong yang masing-masing berisi 4 jeruk dapat dihitung sebagai 4 + 4 + 4 = 3 × 4 = 12 jeruk."]
+                },
+                {
+                  "title": "Memeriksa jawaban",
+                  "paragraphs": ["Baca kembali cerita soal, tentukan apakah jumlah kelompok atau banyak benda tiap kelompok yang diketahui, lalu periksa hasil hitungan."]
+                }
+              ],
+              "summary": "Penjumlahan menggabungkan jumlah, sedangkan perkalian membantu menghitung kelompok-kelompok yang sama."
+            }
+          ]
         }
       ]
     },
@@ -110,7 +138,7 @@
           "topics": [
             {
               "id": "tata-surya",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Tata Surya",
               "duration": "15 menit",
               "intro": "Kenali Matahari sebagai pusat tata surya serta benda-benda langit yang bergerak mengitarinya.",
@@ -132,7 +160,7 @@
             },
             {
               "id": "rotasi-dan-revolusi-bumi",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Rotasi dan Revolusi Bumi",
               "duration": "12 menit",
               "intro": "Pelajari gerak Bumi dan kaitannya dengan pergantian siang-malam serta perubahan musim.",
@@ -156,7 +184,7 @@
           "topics": [
             {
               "id": "komponen-ekosistem",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Komponen Ekosistem",
               "duration": "10 menit",
               "intro": "Pahami hubungan antara makhluk hidup dan lingkungan tempat mereka tinggal.",
@@ -174,7 +202,7 @@
             },
             {
               "id": "rantai-makanan",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Rantai Makanan",
               "duration": "10 menit",
               "intro": "Telusuri perpindahan energi melalui hubungan makan dan dimakan dalam ekosistem.",
@@ -191,6 +219,34 @@
               "summary": "Dalam rantai makanan, energi berpindah dari organisme yang dimakan menuju organisme pemakan."
             }
           ]
+        },
+        {
+          "id": "tumbuhan-sd",
+          "name": "Tumbuhan (SD)",
+          "topics": [
+            {
+              "id": "bagian-tumbuhan-sd",
+              "levels": ["sd"],
+              "title": "Bagian Tumbuhan dan Fungsinya",
+              "duration": "10 menit",
+              "intro": "Kenali bagian utama tumbuhan dan kegunaannya dalam membantu tumbuhan hidup.",
+              "sections": [
+                {
+                  "title": "Akar dan batang",
+                  "paragraphs": ["Akar membantu tumbuhan berdiri kuat dan menyerap air dari tanah. Batang menopang tumbuhan serta menyalurkan air ke bagian lain."]
+                },
+                {
+                  "title": "Daun dan bunga",
+                  "paragraphs": ["Daun membantu tumbuhan membuat makanan dengan bantuan cahaya Matahari. Bunga berperan dalam perkembangbiakan pada banyak jenis tumbuhan."]
+                },
+                {
+                  "title": "Mengamati tumbuhan",
+                  "paragraphs": ["Amati tumbuhan dengan hati-hati. Bentuk setiap bagian dapat berbeda, tetapi bagian-bagian itu membantu tumbuhan tumbuh dan bertahan hidup."]
+                }
+              ],
+              "summary": "Akar menyerap air dan menguatkan tumbuhan, batang menopang, daun membantu membuat makanan, dan bunga membantu perkembangbiakan."
+            }
+          ]
         }
       ]
     },
@@ -205,7 +261,7 @@
           "topics": [
             {
               "id": "gagasan-utama",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Gagasan Utama dan Gagasan Pendukung",
               "duration": "10 menit",
               "intro": "Temukan inti pembahasan paragraf dan bedakan informasi utama dari penjelasnya.",
@@ -227,7 +283,7 @@
             },
             {
               "id": "simpulan-teks",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Menyimpulkan Isi Teks",
               "duration": "10 menit",
               "intro": "Rangkum informasi penting dengan tetap menjaga makna teks.",
@@ -248,7 +304,7 @@
           "topics": [
             {
               "id": "teks-eksplanasi",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Teks Eksplanasi",
               "duration": "12 menit",
               "intro": "Kenali teks yang menjelaskan proses terjadinya suatu peristiwa atau fenomena.",
@@ -266,7 +322,7 @@
             },
             {
               "id": "teks-persuasif",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Teks Persuasif",
               "duration": "12 menit",
               "intro": "Pelajari cara teks persuasif menyampaikan ajakan atau bujukan yang didukung alasan.",
@@ -283,6 +339,34 @@
               "summary": "Teks persuasif menyampaikan ajakan yang diperkuat alasan atau informasi pendukung."
             }
           ]
+        },
+        {
+          "id": "bacaan-anak-sd",
+          "name": "Bacaan (SD)",
+          "topics": [
+            {
+              "id": "unsur-cerita-anak",
+              "levels": ["sd"],
+              "title": "Mengenal Tokoh dan Latar Cerita",
+              "duration": "10 menit",
+              "intro": "Temukan tokoh, tempat, dan waktu dalam cerita sederhana.",
+              "sections": [
+                {
+                  "title": "Tokoh cerita",
+                  "paragraphs": ["Tokoh adalah orang atau hewan yang mengalami peristiwa dalam cerita. Tokoh utama biasanya paling banyak diceritakan."]
+                },
+                {
+                  "title": "Latar cerita",
+                  "paragraphs": ["Latar menunjukkan tempat dan waktu terjadinya peristiwa. Kata-kata seperti di taman dan pada pagi hari memberi petunjuk tentang latar."]
+                },
+                {
+                  "title": "Menceritakan kembali",
+                  "paragraphs": ["Setelah membaca, sebutkan tokoh dan latarnya, lalu ceritakan peristiwa penting dengan urutan yang mudah dipahami."]
+                }
+              ],
+              "summary": "Tokoh adalah pelaku cerita, sedangkan latar menjelaskan tempat dan waktu terjadinya peristiwa."
+            }
+          ]
         }
       ]
     },
@@ -297,7 +381,7 @@
           "topics": [
             {
               "id": "simple-past",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Simple Past Tense",
               "duration": "12 menit",
               "intro": "Gunakan Simple Past Tense untuk membicarakan kejadian yang telah selesai di masa lampau.",
@@ -316,7 +400,7 @@
             },
             {
               "id": "present-continuous",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Present Continuous Tense",
               "duration": "10 menit",
               "intro": "Pelajari bentuk kalimat untuk menyatakan kegiatan yang sedang berlangsung.",
@@ -341,7 +425,7 @@
           "topics": [
             {
               "id": "descriptive-text",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Descriptive Text",
               "duration": "10 menit",
               "intro": "Pahami teks yang menggambarkan orang, tempat, atau benda secara khusus.",
@@ -359,7 +443,7 @@
             },
             {
               "id": "main-idea",
-              "levels": ["smp", "sma", "smk"],
+              "levels": ["smp", "sma"],
               "title": "Finding the Main Idea",
               "duration": "10 menit",
               "intro": "Latih kemampuan menemukan ide utama dari sebuah paragraf berbahasa Inggris.",
@@ -374,6 +458,69 @@
                 }
               ],
               "summary": "The main idea states the paragraph's central point; supporting details explain it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ips",
+      "name": "Ilmu Pengetahuan Sosial",
+      "icon": "bi-globe-asia-australia",
+      "chapters": [
+        {
+          "id": "interaksi-sosial",
+          "name": "Interaksi Sosial",
+          "topics": [
+            {
+              "id": "interaksi-sosial-sma",
+              "levels": ["sma"],
+              "title": "Bentuk Interaksi Sosial",
+              "duration": "12 menit",
+              "intro": "Pahami bagaimana individu dan kelompok saling berhubungan dalam kehidupan masyarakat.",
+              "sections": [
+                {
+                  "title": "Pengertian interaksi sosial",
+                  "paragraphs": ["Interaksi sosial adalah hubungan timbal balik antara individu atau kelompok. Interaksi dapat terjadi secara langsung maupun melalui media komunikasi."]
+                },
+                {
+                  "title": "Syarat interaksi",
+                  "paragraphs": ["Interaksi sosial terjadi jika ada kontak sosial dan komunikasi. Kontak membuka hubungan, sedangkan komunikasi menyampaikan pesan yang dapat dipahami pihak lain."]
+                },
+                {
+                  "title": "Bentuk interaksi",
+                  "paragraphs": ["Kerja sama merupakan contoh interaksi yang mendorong tujuan bersama. Persaingan dan konflik juga dapat terjadi, sehingga diperlukan aturan dan sikap saling menghormati."]
+                }
+              ],
+              "summary": "Interaksi sosial adalah hubungan timbal balik yang melibatkan kontak dan komunikasi, dengan bentuk seperti kerja sama, persaingan, dan konflik."
+            }
+          ]
+        },
+        {
+          "id": "ekonomi-sma",
+          "name": "Kegiatan Ekonomi",
+          "topics": [
+            {
+              "id": "kegiatan-ekonomi-sma",
+              "levels": ["sma"],
+              "title": "Pelaku dan Kegiatan Ekonomi",
+              "duration": "12 menit",
+              "intro": "Kenali peran rumah tangga, perusahaan, dan pemerintah dalam kegiatan ekonomi.",
+              "sections": [
+                {
+                  "title": "Produksi dan distribusi",
+                  "paragraphs": ["Perusahaan dan produsen mengolah sumber daya menjadi barang atau jasa. Distributor menyalurkan hasil produksi agar dapat dijangkau konsumen."]
+                },
+                {
+                  "title": "Konsumsi dan rumah tangga",
+                  "paragraphs": ["Rumah tangga menggunakan barang dan jasa untuk memenuhi kebutuhan. Rumah tangga juga dapat menyediakan tenaga kerja dan menerima pendapatan."]
+                },
+                {
+                  "title": "Peran pemerintah",
+                  "paragraphs": ["Pemerintah membuat aturan, menyediakan layanan publik, dan dapat menjaga agar kegiatan ekonomi berjalan tertib serta memperhatikan kepentingan masyarakat."]
+                }
+              ],
+              "summary": "Produsen menghasilkan barang atau jasa, distributor menyalurkannya, rumah tangga mengonsumsi, dan pemerintah mengatur serta menyediakan layanan publik."
             }
           ]
         }

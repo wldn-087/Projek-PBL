@@ -4,7 +4,7 @@
   var subjectNav = document.getElementById("materi-subject-nav");
   var chapterList = document.getElementById("materi-chapters");
   var searchInput = document.getElementById("materi-search");
-  var levelFilter = document.getElementById("materi-level-filter");
+  var levelSelect = document.getElementById("materi-level-select");
   var resultCount = document.getElementById("materi-result-count");
   var topicCount = document.getElementById("materi-count");
   var emptyMessage = document.getElementById("materi-empty");
@@ -37,6 +37,17 @@
 
   function cloneTemplate(id) {
     return document.getElementById(id).content.firstElementChild.cloneNode(true);
+  }
+
+  function normalizeLevel(level) {
+    var value = String(level || "").toLowerCase();
+    if (value === "sma-smk" || value === "ma" || value === "smk") return "sma";
+    return value;
+  }
+
+  function levelName(level) {
+    var normalized = normalizeLevel(level);
+    return { sd: "SD", smp: "SMP", sma: "SMA", lainnya: "Lainnya" }[normalized] || level;
   }
 
   function groupFor(subjectId, subjectName) {
@@ -152,9 +163,7 @@
           article.querySelector("[data-topic-chapter]").textContent = chapter.name;
           article.querySelector("[data-topic-duration]").textContent = durationText;
           article.querySelector("[data-topic-levels]").textContent =
-            "Disarankan: " + levels.map(function (level) {
-              return { smp: "SMP", sma: "SMA / MA", smk: "SMK" }[level] || level;
-            }).join(", ");
+            "Disarankan: " + levels.map(levelName).join(", ");
           article.querySelector("[data-topic-intro]").textContent = topic.intro || "";
           article.querySelector("[data-topic-summary]").textContent = topic.summary || "";
           updateSections(article, Array.isArray(topic.sections) ? topic.sections : []);
@@ -173,8 +182,9 @@
   }
 
   function isRecommended(link) {
-    return levelFilter.value === "all" ||
-      link.dataset.levels.split(/\s+/).indexOf(levelFilter.value) !== -1;
+    if (!levelSelect.value) return false;
+    var normalizedLevels = link.dataset.levels.split(/\s+/).map(normalizeLevel);
+    return normalizedLevels.indexOf(normalizeLevel(levelSelect.value)) !== -1;
   }
 
   function renderList() {
@@ -216,7 +226,7 @@
     emptyMessage.hidden = visibleCount > 0;
     emptyMessage.textContent = query
       ? "Tidak ada judul materi yang cocok. Coba kata kunci lain."
-      : "Belum ada materi untuk filter ini. Coba jenjang lain.";
+      : "Belum ada materi untuk mata pelajaran dan jenjang ini.";
   }
 
   function updateCompletion() {
@@ -239,6 +249,7 @@
     var quizUrl = new URL("latihan.html", window.location.href);
     quizUrl.searchParams.set("mapel", link.dataset.subjectId);
     quizUrl.searchParams.set("topik", topicId);
+    if (levelSelect.value) quizUrl.searchParams.set("jenjang", levelSelect.value);
     quizLink.href = quizUrl.href;
     articles().forEach(function (item) { item.hidden = item !== article; });
     renderList();
@@ -246,7 +257,7 @@
 
     var subjectLinks = links().filter(function (item) {
       return item.dataset.subjectId === link.dataset.subjectId &&
-        item.dataset.published !== "false";
+        item.dataset.published !== "false" && isRecommended(item);
     });
     var index = subjectLinks.indexOf(link);
     previousButton.disabled = index <= 0;
@@ -289,11 +300,17 @@
 
   function initializePage() {
     applyAdminMaterials();
+    links().forEach(function (link) {
+      link.dataset.levels = link.dataset.levels.split(/\s+/).map(normalizeLevel).join(" ");
+    });
+    articles().forEach(function (article) {
+      article.dataset.levels = article.dataset.levels.split(/\s+/).map(normalizeLevel).join(" ");
+    });
     var registeredLevel = localStorage.getItem("siaplulusLevel");
-    if (["smp", "sma", "smk"].indexOf(registeredLevel) !== -1) {
-      levelFilter.value = registeredLevel;
+    var normalizedRegisteredLevel = normalizeLevel(registeredLevel);
+    if (["sd", "smp", "sma"].indexOf(normalizedRegisteredLevel) !== -1) {
+      levelSelect.value = normalizedRegisteredLevel;
     }
-
     var requestedTopic = new URLSearchParams(window.location.search).get("topik");
     var requestedLink = requestedTopic ? findByTopic(links(), requestedTopic) : null;
     renderList();
@@ -335,12 +352,7 @@
     if (link && !link.hidden) selectTopic(link.dataset.topicId, true);
   });
   searchInput.addEventListener("input", renderList);
-  levelFilter.addEventListener("change", function () {
-    renderList();
-    var activeLink = findByTopic(links(), activeTopicId);
-    if (activeLink && !isRecommended(activeLink)) activeTopicId = "";
-    renderList();
-  });
+  levelSelect.addEventListener("change", renderList);
 
   backButton.addEventListener("click", showTopicPicker);
 
@@ -354,7 +366,7 @@
     var current = findByTopic(links(), activeTopicId);
     var items = links().filter(function (link) {
       return current && link.dataset.subjectId === current.dataset.subjectId &&
-        link.dataset.published !== "false";
+        link.dataset.published !== "false" && isRecommended(link);
     });
     var index = items.indexOf(current);
     if (index > 0) selectTopic(items[index - 1].dataset.topicId, true);
@@ -363,7 +375,7 @@
     var current = findByTopic(links(), activeTopicId);
     var items = links().filter(function (link) {
       return current && link.dataset.subjectId === current.dataset.subjectId &&
-        link.dataset.published !== "false";
+        link.dataset.published !== "false" && isRecommended(link);
     });
     var index = items.indexOf(current);
     if (index !== -1 && index < items.length - 1) {

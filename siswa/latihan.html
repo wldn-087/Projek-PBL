@@ -58,8 +58,18 @@
       <header class="mb-4">
         <p class="text-primary fw-semibold mb-1">ASAH PEMAHAMANMU</p>
         <h1 class="h3 mb-1" id="page-title">Latihan Soal</h1>
-        <p class="text-secondary mb-0">Pilih mata pelajaran atau judul materi yang ingin kamu latih.</p>
+        <p class="text-secondary mb-0">Pilih jenjang, mata pelajaran, atau judul materi yang ingin kamu latih.</p>
       </header>
+
+      <div class="col-md-5 mb-4">
+        <label class="form-label fw-semibold" for="quiz-level-select">Pilih jenjang pendidikan</label>
+        <select class="form-select" id="quiz-level-select">
+          <option value="">Pilih jenjang</option>
+          <option value="sd">SD</option>
+          <option value="smp">SMP</option>
+          <option value="sma">SMA</option>
+        </select>
+      </div>
 
       <div class="alert alert-danger" id="latihan-selection-error" role="alert" hidden></div>
       <nav class="nav nav-pills gap-2 mb-4" role="tablist" aria-label="Jenis latihan">
@@ -85,6 +95,7 @@
                     <option value="ipa">Ilmu Pengetahuan Alam</option>
                     <option value="bahasa-indonesia">Bahasa Indonesia</option>
                     <option value="bahasa-inggris">Bahasa Inggris</option>
+                    <option value="ips">Ilmu Pengetahuan Sosial</option>
                   </select>
                 </div>
                 <div class="col-md-5">
@@ -107,6 +118,11 @@
                     <option value="present-continuous" data-subject-id="bahasa-inggris">Present Continuous Tense</option>
                     <option value="descriptive-text" data-subject-id="bahasa-inggris">Descriptive Text</option>
                     <option value="main-idea" data-subject-id="bahasa-inggris">Finding the Main Idea</option>
+                    <option value="operasi-hitung-sd" data-subject-id="matematika">Penjumlahan dan Perkalian Bilangan</option>
+                    <option value="bagian-tumbuhan-sd" data-subject-id="ipa">Bagian Tumbuhan dan Fungsinya</option>
+                    <option value="unsur-cerita-anak" data-subject-id="bahasa-indonesia">Mengenal Tokoh dan Latar Cerita</option>
+                    <option value="interaksi-sosial-sma" data-subject-id="ips">Bentuk Interaksi Sosial</option>
+                    <option value="kegiatan-ekonomi-sma" data-subject-id="ips">Pelaku dan Kegiatan Ekonomi</option>
                   </select>
                 </div>
                 <div class="col-md-2 d-grid">

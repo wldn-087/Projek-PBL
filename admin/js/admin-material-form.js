@@ -147,8 +147,12 @@
     document.getElementById("material-intro").value = entry.topic.intro;
     document.getElementById("material-summary").value = entry.topic.summary;
     document.getElementById("material-status").value = entry.topic.status || "published";
-    Array.prototype.forEach.call(document.getElementById("material-levels").options, function (option) {
-      option.selected = entry.topic.levels.indexOf(option.value) !== -1;
+    Array.prototype.forEach.call(document.querySelectorAll("#material-levels input[type=\"checkbox\"]"), function (input) {
+      input.checked = entry.topic.levels.some(function (level) {
+        var value = String(level).toLowerCase();
+        var normalized = value === "sma-smk" || value === "ma" || value === "smk" ? "sma" : value;
+        return normalized === input.value;
+      });
     });
     entry.topic.sections.forEach(addSection);
   }
@@ -160,10 +164,10 @@
   function save(event) {
     event.preventDefault();
     errorElement.hidden = true;
-    var selectedLevels = Array.prototype.filter.call(
-      document.getElementById("material-levels").options,
-      function (option) { return option.selected; }
-    ).map(function (option) { return option.value; });
+    var selectedLevels = Array.prototype.map.call(
+      document.querySelectorAll("#material-levels input[type=\"checkbox\"]:checked"),
+      function (input) { return input.value; }
+    );
     var sections = Array.prototype.map.call(document.querySelectorAll("#material-sections > section"), function (card) {
       return {
         title: card.querySelector(".material-section-title").value.trim(),

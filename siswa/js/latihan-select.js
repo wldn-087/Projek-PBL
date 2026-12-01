@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  var pilihJenjang = document.getElementById("quiz-level-select");
   var pilihMapel = document.getElementById("practice-subject");
   var pilihTopik = document.getElementById("practice-topic");
   var formLatihan = document.getElementById("practice-selection-form");
@@ -12,6 +13,8 @@
   var daftarPaketTryout = document.getElementById("tryout-packages");
   var statusMemuatPaket = document.getElementById("tryout-packages-loading");
   var pesanPaketKosong = document.getElementById("tryout-packages-empty");
+  var topikAktif = null;
+  var quizDataAktif = null;
 
   function cariPilihan(select, value) {
     return Array.from(select.options).find(function (option) {
@@ -19,10 +22,24 @@
     });
   }
 
+  function normalizeLevel(level) {
+    var value = String(level || "").toLowerCase();
+    return ["sma-smk", "ma", "smk"].indexOf(value) !== -1 ? "sma" : value;
+  }
+
+  var initialUrl = new URLSearchParams(window.location.search);
+  var initialLevel = normalizeLevel(initialUrl.get("jenjang") ||
+    localStorage.getItem("siaplulusLevel") || "");
+  if (["sd", "smp", "sma"].indexOf(initialLevel) !== -1) {
+    pilihJenjang.value = initialLevel;
+  }
+
   function filterTopik() {
     Array.from(pilihTopik.options).forEach(function (option) {
       option.hidden = option.value !== "all" &&
-        option.dataset.subjectId !== pilihMapel.value;
+        (option.dataset.subjectId !== pilihMapel.value ||
+          (pilihJenjang.value &&
+            (option.dataset.levels || "").split(/\s+/).indexOf(pilihJenjang.value) === -1));
     });
 
     var selected = pilihTopik.selectedOptions[0];
@@ -65,8 +82,12 @@
           pilihanTopikDiminta.value = topic.id;
           pilihanTopikDiminta.textContent = topic.title;
           pilihanTopikDiminta.dataset.subjectId = subject.id;
+          var levels = Array.isArray(topic.levels) ? topic.levels.map(normalizeLevel) : [];
+          pilihanTopikDiminta.dataset.levels = levels.join(" ");
           pilihanTopikDiminta.disabled = Boolean(topic.status && topic.status !== "published");
-          if (!pilihanTopikDiminta.disabled) topikAktif[topic.id] = true;
+          if (!pilihanTopikDiminta.disabled) {
+            topikAktif[topic.id] = { levels: levels };
+          }
         });
       });
     });
@@ -85,6 +106,13 @@
       throw new Error("Data paket Try Out tidak valid.");
     }
 
+    daftarPaketTryout.replaceChildren();
+    if (!pilihJenjang.value) {
+      pesanPaketKosong.textContent = "Pilih jenjang pendidikan untuk melihat paket Try Out.";
+      pesanPaketKosong.hidden = false;
+      return;
+    }
+
     var soalBerdasarkanId = Object.create(null);
     quizData.questions.forEach(function (question) {
       if (question.id) soalBerdasarkanId[question.id] = question;
@@ -98,8 +126,10 @@
 
       var idSoalTersedia = paketTryout.questionIds.filter(function (questionId) {
         var question = soalBerdasarkanId[questionId];
+        var topic = question && topikAktif && topikAktif[question.topicId];
         return question && (!question.status || question.status === "published") &&
-          (!topikAktif || topikAktif[question.topicId]);
+          (!topikAktif || topic) &&
+          topic && topic.levels.indexOf(pilihJenjang.value) !== -1;
       });
       if (!idSoalTersedia.length) return;
 
@@ -112,12 +142,16 @@
       var urlTujuan = new URL("kerjakan-latihan.html", window.location.href);
       urlTujuan.searchParams.set("mode", "tryout");
       urlTujuan.searchParams.set("paket", paketTryout.id);
+      if (pilihJenjang.value) {
+        urlTujuan.searchParams.set("jenjang", pilihJenjang.value);
+      }
       var tautan = card.querySelector("[data-package-link]");
       tautan.href = urlTujuan.href;
       tautan.setAttribute("aria-label", "Mulai Try Out " + paketTryout.title);
       daftarPaketTryout.appendChild(card);
     });
 
+    pesanPaketKosong.textContent = "Belum ada paket Try Out untuk jenjang ini.";
     pesanPaketKosong.hidden = daftarPaketTryout.children.length > 0;
   }
 
@@ -136,49 +170,22 @@
     window.history.replaceState(null, "", url);
   }
 
-  var topikAktif = null;
-  try {
-    topikAktif = muatMateriAdmin();
-  } catch (error) {
-    pesanError.hidden = false;
-    pesanError.textContent = "Daftar materi dari admin tidak dapat dimuat. Coba muat ulang atau hubungi admin.";
-    console.error("Gagal memuat kategori latihan:", error);
-  }
-
-  var parameterUrl = new URLSearchParams(window.location.search);
-  var topikDiminta = parameterUrl.get("topik");
-  var mapelDiminta = parameterUrl.get("mapel");
-
-  if (mapelDiminta && cariPilihan(pilihMapel, mapelDiminta)) {
-    pilihMapel.value = mapelDiminta;
-  }
-  if (topikDiminta && topikDiminta !== "all" && !mapelDiminta) {
-    var pilihanDiminta = cariPilihan(pilihTopik, topikDiminta);
-    if (pilihanDiminta) pilihMapel.value = pilihanDiminta.dataset.subjectId;
-  }
-  filterTopik();
-
-  if (topikDiminta) {
-    if (topikDiminta === "all") {
-      pilihTopik.value = "all";
-    } else {
-      var pilihanTopikDiminta = cariPilihan(pilihTopik, topikDiminta);
-      if (pilihanTopikDiminta && !pilihanTopikDiminta.disabled &&
-          pilihanTopikDiminta.dataset.subjectId === pilihMapel.value) {
-        pilihTopik.value = topikDiminta;
-      } else {
-        pesanError.hidden = false;
-        pesanError.textContent = "Materi yang dipilih tidak tersedia. Silakan pilih kategori latihan.";
-      }
-    }
-  }
-
   pilihMapel.addEventListener("change", filterTopik);
+  pilihJenjang.addEventListener("change", function () {
+    pesanError.hidden = true;
+    filterTopik();
+    if (quizDataAktif) tampilkanPaketTryout(quizDataAktif, topikAktif);
+  });
   tabLatihan.addEventListener("click", function () { tampilkanMenu("practice"); });
   tabTryout.addEventListener("click", function () { tampilkanMenu("tryout"); });
   formLatihan.addEventListener("submit", function (event) {
     event.preventDefault();
     var topic = pilihTopik.selectedOptions[0];
+    if (!pilihJenjang.value) {
+      pesanError.hidden = false;
+      pesanError.textContent = "Pilih jenjang pendidikan terlebih dahulu.";
+      return;
+    }
     if (!topic || topic.disabled || topic.hidden) {
       pesanError.hidden = false;
       pesanError.textContent = "Pilih materi yang tersedia untuk mata pelajaran ini.";
@@ -188,6 +195,7 @@
     var urlTujuan = new URL("kerjakan-latihan.html", window.location.href);
     urlTujuan.searchParams.set("mapel", pilihMapel.value);
     urlTujuan.searchParams.set("topik", pilihTopik.value);
+    urlTujuan.searchParams.set("jenjang", pilihJenjang.value);
     window.location.href = urlTujuan.href;
   });
 
@@ -197,8 +205,36 @@
 
   window.SiapLulusData.initialize(["siaplulusMateriaData", "siaplulusLatihanData"])
     .then(function () {
-      var quizData = JSON.parse(localStorage.getItem("siaplulusLatihanData"));
-      tampilkanPaketTryout(quizData, topikAktif);
+      topikAktif = muatMateriAdmin();
+      quizDataAktif = JSON.parse(localStorage.getItem("siaplulusLatihanData"));
+      var parameterUrl = new URLSearchParams(window.location.search);
+
+      var topikDiminta = parameterUrl.get("topik");
+      var mapelDiminta = parameterUrl.get("mapel");
+      if (mapelDiminta && cariPilihan(pilihMapel, mapelDiminta)) {
+        pilihMapel.value = mapelDiminta;
+      }
+      if (topikDiminta && topikDiminta !== "all" && !mapelDiminta) {
+        var pilihanDiminta = cariPilihan(pilihTopik, topikDiminta);
+        if (pilihanDiminta) pilihMapel.value = pilihanDiminta.dataset.subjectId;
+      }
+      filterTopik();
+
+      if (topikDiminta === "all") {
+        pilihTopik.value = "all";
+      } else if (topikDiminta) {
+        var pilihanTopikDiminta = cariPilihan(pilihTopik, topikDiminta);
+        if (pilihanTopikDiminta && !pilihanTopikDiminta.disabled &&
+            !pilihanTopikDiminta.hidden &&
+            pilihanTopikDiminta.dataset.subjectId === pilihMapel.value) {
+          pilihTopik.value = topikDiminta;
+        } else {
+          pesanError.hidden = false;
+          pesanError.textContent = "Materi yang dipilih tidak tersedia. Silakan pilih kategori latihan.";
+        }
+      }
+
+      tampilkanPaketTryout(quizDataAktif, topikAktif);
       statusMemuatPaket.hidden = true;
     })
     .catch(function (error) {

@@ -46,6 +46,12 @@
   var intervalTimer = null;
   var tryoutSelesai = false;
   var judulLatihan = "";
+  var jenjangAktif = normalizeLevel(new URLSearchParams(window.location.search).get("jenjang"));
+
+  function normalizeLevel(level) {
+    var value = String(level || "").toLowerCase();
+    return ["sma-smk", "ma", "smk"].indexOf(value) !== -1 ? "sma" : value;
+  }
 
   function salinTemplate(id) {
     return document.getElementById(id).content.firstElementChild.cloneNode(true);
@@ -95,6 +101,9 @@
             option.value = topic.id;
             option.textContent = topic.title;
             option.dataset.subjectId = subject.id;
+            option.dataset.levels = Array.isArray(topic.levels)
+              ? topic.levels.map(normalizeLevel).join(" ")
+              : "";
             option.disabled = Boolean(topic.status && topic.status !== "published");
             if (!option.disabled) activeTopics[topic.id] = true;
           });
@@ -166,6 +175,8 @@
         elemenDaftarSoal.appendChild(questionElement);
       }
       isiKontenSoal(questionElement, question);
+      var topicOption = cariPilihanTopik(question.topicId);
+      questionElement.dataset.levels = topicOption ? topicOption.dataset.levels : "";
       questionElement.dataset.published = "true";
     });
 
@@ -180,7 +191,11 @@
 
   function ambilSemuaSoal() {
     return Array.from(elemenDaftarSoal.querySelectorAll("[data-question-id]"))
-      .filter(function (question) { return question.dataset.published !== "false"; });
+      .filter(function (question) {
+        return question.dataset.published !== "false" &&
+          (!jenjangAktif ||
+            (question.dataset.levels || "").split(/\s+/).indexOf(jenjangAktif) !== -1);
+      });
   }
 
   function tampilkanSesi(selectedMode, title) {
@@ -425,7 +440,10 @@
       durationMinutes: Number(quizPackage.durationMinutes),
       questionIds: quizPackage.questionIds.slice()
     };
-    daftarSoalAktif = paketAktif.questionIds.map(cariSoal).filter(Boolean);
+    daftarSoalAktif = paketAktif.questionIds.map(cariSoal).filter(function (question) {
+      return question && (!jenjangAktif ||
+        (question.dataset.levels || "").split(/\s+/).indexOf(jenjangAktif) !== -1);
+    });
     if (!daftarSoalAktif.length) {
       var loadError = document.getElementById("latihan-load-error");
       loadError.hidden = false;
@@ -504,10 +522,13 @@
   function filterTopik() {
     Array.from(pilihTopik.options).forEach(function (option) {
       option.hidden = option.value !== "all" &&
-        option.dataset.subjectId !== pilihMapel.value;
+        (option.dataset.subjectId !== pilihMapel.value ||
+          (jenjangAktif &&
+            (option.dataset.levels || "").split(/\s+/).indexOf(jenjangAktif) === -1));
     });
     var firstTopic = Array.from(pilihTopik.options).find(function (option) {
-      return !option.disabled && option.dataset.subjectId === pilihMapel.value;
+      return !option.disabled && !option.hidden &&
+        option.dataset.subjectId === pilihMapel.value;
     });
     var selectedTopic = pilihTopik.selectedOptions[0];
     if (!selectedTopic || selectedTopic.hidden || selectedTopic.disabled) {
