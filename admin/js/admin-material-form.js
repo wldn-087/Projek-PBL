@@ -252,24 +252,22 @@
     window.location.href = "dashboard.html#materi-review/" + encodeURIComponent(topicId);
   }
 
-  window.SiapLulusData.initialize([MATERIAL_KEY])
-    .then(function () {
-      data = JSON.parse(localStorage.getItem(MATERIAL_KEY));
-      if (!data || !Array.isArray(data.subjects) || !data.subjects.length ||
-          data.subjects.some(function (subject) {
-            return !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
-              return !Array.isArray(chapter.topics);
-            });
-          })) {
-        throw new Error("Format data materi tidak valid.");
-      }
-      loadForm();
-    })
-    .catch(function (error) {
-      showError("Data materi tidak dapat dimuat. " + error.message);
-      form.querySelector('button[type="submit"]').disabled = true;
-      console.error("Gagal memuat data materi:", error);
-    });
+  try {
+    data = JSON.parse(localStorage.getItem(MATERIAL_KEY));
+    if (!data || !Array.isArray(data.subjects) || !data.subjects.length ||
+        data.subjects.some(function (subject) {
+          return !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
+            return !Array.isArray(chapter.topics);
+          });
+        })) {
+      throw new Error("Format data materi tidak valid.");
+    }
+    loadForm();
+  } catch (error) {
+    showError("Data materi tidak dapat dimuat. " + error.message);
+    form.querySelector('button[type="submit"]').disabled = true;
+    console.error("Gagal memuat data materi:", error);
+  }
 
   document.getElementById("material-add-section").addEventListener("click", function () {
     addSection();

@@ -26,19 +26,7 @@ select { font: inherit; }
 .auth-shell {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: minmax(320px, .9fr) 1.1fr;
-}
-
-.auth-shell.login-page,
-.auth-shell.register-page { grid-template-columns: 1fr; }
-
-.auth-aside {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 40px clamp(32px, 5vw, 76px);
-  color: #fff;
-  background: var(--auth-blue-dark);
+  grid-template-columns: 1fr;
 }
 
 .brand {
@@ -61,57 +49,6 @@ select { font: inherit; }
   border-radius: 8px;
   background: #fff;
   object-fit: contain;
-}
-
-.aside-copy {
-  width: 100%;
-  max-width: 460px;
-  margin: 56px 0;
-}
-
-.aside-copy h1 {
-  margin: 0 0 18px;
-  font-size: clamp(2rem, 3.5vw, 3.25rem);
-  line-height: 1.17;
-}
-
-.aside-copy > p {
-  margin: 0;
-  color: #dce5fb;
-  line-height: 1.7;
-}
-
-.feature-list {
-  display: grid;
-  gap: 14px;
-  margin: 30px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.feature-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #f1f4fc;
-}
-
-.feature-number {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 8px;
-  color: #fff;
-  font-size: .75rem;
-  font-weight: 700;
-}
-
-.aside-foot {
-  color: #cbd6f0;
-  font-size: .85rem;
 }
 
 .auth-main {
@@ -163,6 +100,13 @@ select { font: inherit; }
   margin: 0;
   color: var(--auth-muted);
   line-height: 1.6;
+}
+
+.data-load-error {
+  margin: 0 0 16px;
+  color: #b42318;
+  font-size: .9rem;
+  text-align: center;
 }
 
 .form-stack { display: grid; gap: 16px; }
@@ -325,13 +269,10 @@ select { font: inherit; }
 }
 
 @media (max-width: 900px) {
-  .auth-shell { grid-template-columns: minmax(280px, .8fr) 1.2fr; }
-  .auth-aside { padding: 32px 28px; }
   .auth-card { padding: 30px; }
 }
 
 @media (max-width: 700px) {
-  .auth-shell.register-page { grid-template-columns: 1fr; }
   .auth-main { padding: 24px 16px; }
   .auth-card { width: min(100%, 500px); padding: 24px; }
   .login-page .auth-card,

@@ -646,26 +646,24 @@
     }
   }
 
-  window.SiapLulusData.initialize(["siaplulusMateriaData", "siaplulusLatihanData"])
-    .then(function () {
-      var quizData = bacaDataTersimpan("siaplulusLatihanData");
-      if (!quizData || !Array.isArray(quizData.questions) ||
-          !Array.isArray(quizData.packages)) {
-        throw new Error("Format data latihan tidak valid.");
-      }
+  try {
+    var quizData = bacaDataTersimpan("siaplulusLatihanData");
+    if (!quizData || !Array.isArray(quizData.questions) ||
+        !Array.isArray(quizData.packages)) {
+      throw new Error("Format data latihan tidak valid.");
+    }
 
-      var savedMaterials = bacaDataTersimpan("siaplulusMateriaData");
-      perbaruiPilihanTopik(savedMaterials);
-      perbaruiSoal(quizData, savedMaterials);
-      document.getElementById("latihan-loading").hidden = true;
-      mulaiDariAlamat(quizData);
-    })
-    .catch(function (error) {
-      document.getElementById("latihan-loading").hidden = true;
-      var loadError = document.getElementById("latihan-load-error");
-      loadError.hidden = false;
-      loadError.textContent =
-        "Data soal gagal dimuat. Pastikan aplikasi dijalankan melalui web server, lalu muat ulang halaman.";
-      console.error("Gagal memuat data latihan:", error);
-    });
+    var savedMaterials = bacaDataTersimpan("siaplulusMateriaData");
+    perbaruiPilihanTopik(savedMaterials);
+    perbaruiSoal(quizData, savedMaterials);
+    document.getElementById("latihan-loading").hidden = true;
+    mulaiDariAlamat(quizData);
+  } catch (error) {
+    document.getElementById("latihan-loading").hidden = true;
+    var loadError = document.getElementById("latihan-load-error");
+    loadError.hidden = false;
+    loadError.textContent =
+      "Data soal tidak dapat ditampilkan. Buka ulang halaman login untuk memperbarui data.";
+    console.error("Gagal memuat data latihan:", error);
+  }
 })();

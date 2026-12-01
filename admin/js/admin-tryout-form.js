@@ -203,21 +203,19 @@
     window.location.href = "dashboard.html#soal";
   }
 
-  window.SiapLulusData.initialize([MATERIAL_KEY, QUIZ_KEY])
-    .then(function () {
-      materialData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
-      quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
-      if (!materialData || !Array.isArray(materialData.subjects) ||
-          !quizData || !Array.isArray(quizData.questions) ||
-          !Array.isArray(quizData.packages)) {
-        throw new Error("Struktur data materi atau Try Out tidak valid.");
-      }
-      loadForm();
-    })
-    .catch(function (error) {
-      showError("Data paket Try Out tidak dapat dimuat. " + error.message);
-      console.error("Gagal memuat form paket Try Out:", error);
-    });
+  try {
+    materialData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
+    quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
+    if (!materialData || !Array.isArray(materialData.subjects) ||
+        !quizData || !Array.isArray(quizData.questions) ||
+        !Array.isArray(quizData.packages)) {
+      throw new Error("Struktur data materi atau Try Out tidak valid.");
+    }
+    loadForm();
+  } catch (error) {
+    showError("Data paket Try Out tidak dapat dimuat. " + error.message);
+    console.error("Gagal memuat form paket Try Out:", error);
+  }
 
   questionSearch.addEventListener("input", filterQuestions);
   form.addEventListener("submit", save);

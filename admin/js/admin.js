@@ -442,50 +442,48 @@
   }
 
   function initializeContent() {
-    window.SiapLulusData.initialize([MATERIAL_KEY, QUIZ_KEY])
-      .then(function () {
-        materialsData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
-        quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
-        if (!materialsData || !Array.isArray(materialsData.subjects) ||
-            materialsData.subjects.some(function (subject) {
-              return !subject || !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
-                return !chapter || !Array.isArray(chapter.topics);
+    try {
+      materialsData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
+      quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
+      if (!materialsData || !Array.isArray(materialsData.subjects) ||
+          materialsData.subjects.some(function (subject) {
+            return !subject || !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
+              return !chapter || !Array.isArray(chapter.topics);
+            });
+          }) ||
+          !quizData || !Array.isArray(quizData.questions) || !Array.isArray(quizData.packages) ||
+          quizData.questions.some(function (question) {
+            return !question || typeof question.id !== "string" || typeof question.prompt !== "string" ||
+              !Array.isArray(question.options) || !question.options.some(function (option) {
+                return option && option.id === question.correctOptionId;
               });
-            }) ||
-            !quizData || !Array.isArray(quizData.questions) || !Array.isArray(quizData.packages) ||
-            quizData.questions.some(function (question) {
-              return !question || typeof question.id !== "string" || typeof question.prompt !== "string" ||
-                !Array.isArray(question.options) || !question.options.some(function (option) {
-                  return option && option.id === question.correctOptionId;
-                });
-            }) ||
-            quizData.packages.some(function (quizPackage) {
-              return !quizPackage || !Array.isArray(quizPackage.questionIds);
-            })) {
-          throw new Error("Struktur data materi atau latihan tidak valid.");
-        }
-        document.getElementById("material-search").addEventListener("input", renderMaterialList);
-        populateSubjectFilter("material-subject-filter");
-        document.getElementById("material-status-filter").addEventListener("change", renderMaterialList);
-        document.getElementById("material-subject-filter").addEventListener("change", renderMaterialList);
-        document.getElementById("question-search").addEventListener("input", renderQuestionList);
-        populateSubjectFilter("question-subject-filter");
-        document.getElementById("question-status-filter").addEventListener("change", renderQuestionList);
-        document.getElementById("question-subject-filter").addEventListener("change", renderQuestionList);
-        document.getElementById("package-list").addEventListener("click", deleteTryoutPackage);
-        renderMaterialList();
-        renderQuestionList();
-        renderPanel();
-      })
-      .catch(function (error) {
-        var message = "Data materi atau latihan tidak dapat dimuat. " + error.message;
-        ["material-error", "material-review-error", "question-error", "question-review-error"].forEach(function (id) {
-          var alert = document.getElementById(id);
-          alert.hidden = false;
-          alert.textContent = message;
-        });
-        console.error("Gagal memuat data admin:", error);
+          }) ||
+          quizData.packages.some(function (quizPackage) {
+            return !quizPackage || !Array.isArray(quizPackage.questionIds);
+          })) {
+        throw new Error("Struktur data materi atau latihan tidak valid.");
+      }
+      document.getElementById("material-search").addEventListener("input", renderMaterialList);
+      populateSubjectFilter("material-subject-filter");
+      document.getElementById("material-status-filter").addEventListener("change", renderMaterialList);
+      document.getElementById("material-subject-filter").addEventListener("change", renderMaterialList);
+      document.getElementById("question-search").addEventListener("input", renderQuestionList);
+      populateSubjectFilter("question-subject-filter");
+      document.getElementById("question-status-filter").addEventListener("change", renderQuestionList);
+      document.getElementById("question-subject-filter").addEventListener("change", renderQuestionList);
+      document.getElementById("package-list").addEventListener("click", deleteTryoutPackage);
+      renderMaterialList();
+      renderQuestionList();
+      renderPanel();
+    } catch (error) {
+      var message = "Data materi atau latihan tidak dapat dimuat. " + error.message;
+      ["material-error", "material-review-error", "question-error", "question-review-error"].forEach(function (id) {
+        var alert = document.getElementById(id);
+        alert.hidden = false;
+        alert.textContent = message;
       });
+      console.error("Gagal memuat data admin:", error);
+    }
   }
 
   var demoProgressStudents = [
@@ -702,36 +700,6 @@
     button.addEventListener("click", function () {
       document.getElementById("admin-toast-text").textContent = button.dataset.adminToast;
       bootstrap.Toast.getOrCreateInstance(document.getElementById("admin-toast")).show();
-    });
-  });
-
-  var accountMenu = document.querySelector(".app-user-menu");
-  document.addEventListener("click", function (event) {
-    var toggle = event.target.closest && event.target.closest(".app-user-menu-toggle");
-    if (toggle && accountMenu) {
-      event.stopPropagation();
-      var isOpen = accountMenu.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    } else if (accountMenu) {
-      accountMenu.classList.remove("open");
-      var activeToggle = accountMenu.querySelector(".app-user-menu-toggle");
-      if (activeToggle) activeToggle.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape" || !accountMenu) return;
-    accountMenu.classList.remove("open");
-    var toggle = accountMenu.querySelector(".app-user-menu-toggle");
-    if (toggle) {
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.focus();
-    }
-  });
-
-  document.querySelectorAll(".app-logout, .app-dropdown-logout").forEach(function (link) {
-    link.addEventListener("click", function () {
-      localStorage.removeItem("siaplulusRole");
     });
   });
 

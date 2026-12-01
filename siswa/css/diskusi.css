@@ -53,10 +53,6 @@
   background: linear-gradient(135deg, #4e6e96, #91a9c6);
 }
 
-.diskusi-thread-actions {
-  margin-left: auto;
-}
-
 .diskusi-title {
   color: var(--app-ink);
   font-size: 16px;
@@ -142,10 +138,6 @@
 
   .diskusi-compose .btn {
     font-size: 12px;
-  }
-
-  .diskusi-thread-actions {
-    display: none;
   }
 
   .diskusi-reply-form {

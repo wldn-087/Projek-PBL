@@ -163,12 +163,5 @@
     }
   }
 
-  window.SiapLulusData.initialize(["siaplulusMateriaData"])
-    .then(initializePage)
-    .catch(function (error) {
-      errorMessage.hidden = false;
-      errorMessage.textContent = "Data awal materi tidak dapat dimuat. Katalog bawaan tetap digunakan.";
-      console.error("Gagal menyiapkan penyimpanan progress:", error);
-      initializePage();
-    });
+  initializePage();
 })();

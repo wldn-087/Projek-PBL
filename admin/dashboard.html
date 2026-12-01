@@ -33,15 +33,15 @@
     <header class="app-topbar">
       <div class="app-crumb">SiapLulus <span>/</span> <strong id="admin-page-title">Dashboard</strong></div>
       <div class="app-top-right">
-        <span class="app-avatar" aria-hidden="true">A</span>
-        <span class="app-user-name">Administrator</span>
+        <span class="app-avatar" data-user-initials aria-hidden="true">A</span>
+        <span class="app-user-name" data-user-name>Administrator</span>
         <div class="app-user-menu">
           <button class="app-user-menu-toggle" type="button" aria-label="Menu akun" aria-expanded="false" aria-controls="app-user-dropdown">
-            <span class="app-mobile-avatar" aria-hidden="true">A</span>
+            <span class="app-mobile-avatar" data-user-initials aria-hidden="true">A</span>
             <i class="app-dropdown-chevron bi bi-chevron-down" aria-hidden="true"></i>
           </button>
           <div class="app-user-dropdown" id="app-user-dropdown" role="menu">
-            <span class="app-dropdown-name">Administrator</span>
+            <span class="app-dropdown-name" data-user-name>Administrator</span>
             <a class="app-dropdown-logout" href="../login.html" role="menuitem"><i class="app-icon bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span></a>
           </div>
         </div>
@@ -476,7 +476,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/data-storage.js"></script>
+
+  <script src="../js/app-nav.js"></script>
   <script src="js/admin-teachers-data.js"></script>
   <script src="js/admin.js"></script>
 </body>

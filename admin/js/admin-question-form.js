@@ -183,21 +183,19 @@
     window.location.href = "dashboard.html#soal-review/" + encodeURIComponent(questionId);
   }
 
-  window.SiapLulusData.initialize([MATERIAL_KEY, QUIZ_KEY])
-    .then(function () {
-      materialData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
-      quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
-      if (!materialData || !Array.isArray(materialData.subjects) ||
-          !quizData || !Array.isArray(quizData.questions)) {
-        throw new Error("Struktur data materi atau latihan tidak valid.");
-      }
-      loadForm();
-    })
-    .catch(function (error) {
-      showError("Data soal tidak dapat dimuat. " + error.message);
-      form.querySelector('button[type="submit"]').disabled = true;
-      console.error("Gagal memuat form soal:", error);
-    });
+  try {
+    materialData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
+    quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
+    if (!materialData || !Array.isArray(materialData.subjects) ||
+        !quizData || !Array.isArray(quizData.questions)) {
+      throw new Error("Struktur data materi atau latihan tidak valid.");
+    }
+    loadForm();
+  } catch (error) {
+    showError("Data soal tidak dapat dimuat. " + error.message);
+    form.querySelector('button[type="submit"]').disabled = true;
+    console.error("Gagal memuat form soal:", error);
+  }
 
   form.addEventListener("submit", save);
 })();

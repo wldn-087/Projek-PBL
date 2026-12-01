@@ -383,14 +383,12 @@
     }
   });
 
-  renderList();
-  window.SiapLulusData.initialize(["siaplulusMateriaData"])
-    .then(initializePage)
-    .catch(function (error) {
-      var loadError = document.getElementById("materi-load-error");
-      loadError.hidden = false;
-      loadError.textContent = "Data awal materi tidak dapat dimuat. Materi bawaan tetap tersedia.";
-      console.error("Gagal menyiapkan penyimpanan materi:", error);
-      renderList();
-    });
+  try {
+    initializePage();
+  } catch (error) {
+    var loadError = document.getElementById("materi-load-error");
+    loadError.hidden = false;
+    loadError.textContent = "Data materi tidak dapat ditampilkan. Muat ulang data dari halaman login.";
+    console.error("Gagal memuat materi:", error);
+  }
 })();

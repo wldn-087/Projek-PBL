@@ -9,6 +9,21 @@
   const confirmPassword = document.querySelector("#confirm-password");
   const strengthMeter = document.querySelector(".password-strength");
 
+  if (!isRegistration) {
+    const submitButton = authForm.querySelector('button[type="submit"]');
+    const loadError = document.getElementById("data-load-error");
+    submitButton.disabled = true;
+    window.SiapLulusData.refresh()
+      .then(function () {
+        submitButton.disabled = false;
+      })
+      .catch(function (error) {
+        loadError.hidden = false;
+        loadError.textContent = "Data materi dan latihan gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
+        console.error("Gagal memuat data SiapLulus:", error);
+      });
+  }
+
   function togglePassword(button) {
     const input = document.getElementById(button.dataset.toggle);
     const isVisible = input.type === "text";

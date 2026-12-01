@@ -49,4 +49,10 @@
       }
     }
   });
+
+  document.querySelectorAll(".app-logout, .app-dropdown-logout").forEach(function (link) {
+    link.addEventListener("click", function () {
+      localStorage.removeItem("siaplulusRole");
+    });
+  });
 })();

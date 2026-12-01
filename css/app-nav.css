@@ -1,4 +1,4 @@
-/* Navigasi siswa bersama (sidebar, bottom nav, dan topbar). */
+/* Navigasi bersama untuk panel admin dan siswa. */
 :root {
   --app-blue: #295cd1;
   --app-blue-dark: #1e3a80;
@@ -111,17 +111,6 @@ body {
   flex: 0 0 auto;
   font-size: 20px;
   line-height: 1;
-}
-
-.app-link.is-soon,
-.app-tab.is-soon {
-  opacity: .55;
-  cursor: default;
-}
-
-.app-link.is-soon:hover {
-  color: var(--app-muted);
-  background: transparent;
 }
 
 .app-link:focus-visible,
@@ -336,8 +325,6 @@ body {
     gap: 8px;
   }
 
-  .app-top-text,
-  .app-dot,
   .app-user-name,
   .app-avatar {
     display: none;
