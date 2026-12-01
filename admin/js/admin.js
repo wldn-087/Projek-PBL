@@ -482,14 +482,14 @@
   }
 
   var demoProgressStudents = [
-    { name: "Aulia Rahma", level: "SMP", subject: "Matematika", completed: 20, total: 24, practices: 36, score: 88, lastActiveDays: 0 },
-    { name: "Raka Maulana", level: "SMA", subject: "IPA", completed: 16, total: 24, practices: 24, score: 82, lastActiveDays: 1 },
-    { name: "Nanda Putri", level: "SMP", subject: "Bahasa Indonesia", completed: 10, total: 24, practices: 12, score: 65, lastActiveDays: 5 },
-    { name: "Dimas Pratama", level: "SMA", subject: "Bahasa Inggris", completed: 18, total: 24, practices: 29, score: 79, lastActiveDays: 2 },
-    { name: "Siti Maharani", level: "SMA", subject: "Matematika", completed: 23, total: 24, practices: 45, score: 94, lastActiveDays: 0 },
-    { name: "Fajar Ramadhan", level: "SMA", subject: "IPA", completed: 9, total: 24, practices: 10, score: 58, lastActiveDays: 7 },
-    { name: "Putri Lestari", level: "SMP", subject: "Bahasa Inggris", completed: 14, total: 24, practices: 18, score: 74, lastActiveDays: 3 },
-    { name: "Bima Saputra", level: "SMA", subject: "Bahasa Indonesia", completed: 6, total: 24, practices: 8, score: 61, lastActiveDays: 9 }
+    { name: "Justin Bieber", level: "SMP", subject: "Matematika", completed: 20, total: 24, practices: 36, score: 88, lastActiveDays: 0 },
+    { name: "Cristiano Ronaldo", level: "SMA", subject: "IPA", completed: 16, total: 24, practices: 24, score: 82, lastActiveDays: 1 },
+    { name: "Hermione Granger", level: "SMP", subject: "Bahasa Indonesia", completed: 10, total: 24, practices: 12, score: 65, lastActiveDays: 5 },
+    { name: "Naruto Uzumaki", level: "SMA", subject: "Bahasa Inggris", completed: 18, total: 24, practices: 29, score: 79, lastActiveDays: 2 },
+    { name: "Lionel Messi", level: "SMA", subject: "Matematika", completed: 23, total: 24, practices: 45, score: 94, lastActiveDays: 0 },
+    { name: "Lisa (BLACKPINK)", level: "SMA", subject: "IPA", completed: 9, total: 24, practices: 10, score: 58, lastActiveDays: 7 },
+    { name: "Taylor Swift", level: "SMP", subject: "Bahasa Inggris", completed: 14, total: 24, practices: 18, score: 74, lastActiveDays: 3 },
+    { name: "MrBeast", level: "SMA", subject: "Bahasa Indonesia", completed: 6, total: 24, practices: 8, score: 61, lastActiveDays: 9 }
   ];
 
   function progressPercent(student) {

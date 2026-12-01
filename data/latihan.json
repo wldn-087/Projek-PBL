@@ -121,15 +121,15 @@
     {
       "id": "q-simpulan-teks",
       "topicId": "simpulan-teks",
-      "prompt": "Perpustakaan sekolah membuka layanan peminjaman digital. Siswa dapat memesan buku melalui katalog daring dan mengambilnya saat jam istirahat. Simpulan yang tepat adalah ...",
+      "prompt": "Dalam simulasi bazar sekolah, MrBeast memesan barang lewat katalog daring lalu mengambilnya saat istirahat. Simpulan yang tepat adalah ...",
       "options": [
-        { "id": "a", "text": "Semua buku sekolah hanya tersedia secara digital" },
-        { "id": "b", "text": "Layanan digital memudahkan siswa memesan buku untuk dipinjam" },
-        { "id": "c", "text": "Siswa tidak boleh datang ke perpustakaan" },
-        { "id": "d", "text": "Jam istirahat adalah satu-satunya waktu belajar" }
+        { "id": "a", "text": "Katalog daring menghilangkan kebutuhan mengambil barang" },
+        { "id": "b", "text": "Katalog daring memudahkan pemesanan barang untuk diambil kemudian" },
+        { "id": "c", "text": "Pemesanan barang hanya dapat dilakukan saat istirahat" },
+        { "id": "d", "text": "Barang hanya tersedia secara daring" }
       ],
       "correctOptionId": "b",
-      "explanation": "Informasi menyebut pemesanan melalui katalog daring dan pengambilan buku di sekolah, sehingga layanan tersebut memudahkan proses peminjaman."
+      "explanation": "Informasi menyebut pemesanan melalui katalog daring dan pengambilan barang saat istirahat, sehingga katalog membantu proses pemesanan."
     },
     {
       "id": "q-teks-eksplanasi",

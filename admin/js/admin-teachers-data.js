@@ -5,18 +5,18 @@
 
   function seed() {
     return [
-      { name: "Hana Puspita, S.Pd.", subject: "Bahasa Inggris", active: true },
-      { name: "Budi Santoso, M.Pd.", subject: "Matematika", active: true },
-      { name: "Rina Kartika, S.Pd.", subject: "IPA", active: true },
-      { name: "Dimas Prasetyo, S.Pd.", subject: "IPS", active: true },
-      { name: "Sinta Maharani, S.Pd.", subject: "Bahasa Indonesia", active: true },
-      { name: "Arif Nugraha, S.Pd.", subject: "Matematika", active: true },
-      { name: "Yuni Astuti, S.Pd.", subject: "IPA", active: true },
-      { name: "Fajar Ramadhan, S.Pd.", subject: "Bahasa Inggris", active: true },
-      { name: "Maya Putri, S.Pd.", subject: "IPS", active: true },
-      { name: "Eko Wibowo, S.Pd.", subject: "Matematika", active: false },
-      { name: "Linda Kusuma, S.Pd.", subject: "Bahasa Indonesia", active: true },
-      { name: "Andi Saputra, S.Pd.", subject: "IPA", active: true }
+      { name: "Taylor Swift", subject: "Bahasa Inggris", active: true },
+      { name: "Cristiano Ronaldo", subject: "Matematika", active: true },
+      { name: "Naruto Uzumaki", subject: "IPA", active: true },
+      { name: "Prabowo Subianto", subject: "IPS", active: true },
+      { name: "Justin Bieber", subject: "Bahasa Indonesia", active: true },
+      { name: "Lionel Messi", subject: "Matematika", active: true },
+      { name: "Lisa", subject: "IPA", active: true },
+      { name: "MrBeast", subject: "Bahasa Inggris", active: true },
+      { name: "Hermione Granger", subject: "IPS", active: true },
+      { name: "Monkey D. Luffy", subject: "Matematika", active: false },
+      { name: "Raisa Andriana", subject: "Bahasa Indonesia", active: true },
+      { name: "SpongeBob SquarePants", subject: "IPA", active: true }
     ];
   }
 
