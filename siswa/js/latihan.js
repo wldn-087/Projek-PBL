@@ -106,10 +106,11 @@
       if (topic !== "all") return question.dataset.topicId === topic;
       if (!subject) return true;
       var subjectTopics = {
-        matematika: ["persamaan-linear", "operasi-bentuk-aljabar", "teorema-pythagoras", "luas-bangun-datar", "operasi-hitung-sd"],
-        ipa: ["tata-surya", "rotasi-dan-revolusi-bumi", "komponen-ekosistem", "rantai-makanan", "bagian-tumbuhan-sd"],
-        "bahasa-indonesia": ["gagasan-utama", "simpulan-teks", "teks-eksplanasi", "teks-persuasif", "unsur-cerita-anak"],
-        "bahasa-inggris": ["simple-past", "present-continuous", "descriptive-text", "main-idea"]
+        matematika: ["persamaan-linear", "operasi-bentuk-aljabar", "teorema-pythagoras", "luas-bangun-datar", "operasi-hitung-sd", "pecahan-sd"],
+        ipa: ["tata-surya", "rotasi-dan-revolusi-bumi", "komponen-ekosistem", "rantai-makanan", "bagian-tumbuhan-sd", "energi-benda-sd"],
+        "bahasa-indonesia": ["gagasan-utama", "simpulan-teks", "teks-eksplanasi", "teks-persuasif", "unsur-cerita-anak", "kalimat-perintah-sd"],
+        "bahasa-inggris": ["simple-past", "present-continuous", "descriptive-text", "main-idea", "greetings-sd", "colors-numbers-sd"],
+        ips: ["interaksi-sosial-sma", "kegiatan-ekonomi-sma"]
       };
       return (subjectTopics[subject] || []).indexOf(question.dataset.topicId) !== -1;
     });
