@@ -47,14 +47,10 @@
     if (hasEdit) teachers[editIndex] = teacher;
     else teachers.push(teacher);
 
-    try {
-      window.SiapLulusAdminTeachers.save(teachers);
-    } catch (error) {
-      showError("Data pengajar tidak dapat disimpan. " + error.message);
-      console.error("Gagal menyimpan data pengajar:", error);
-      return;
-    }
-    window.location.href = "dashboard.html#pengajar";
+    teachers = window.SiapLulusAdminTeachers.save(teachers);
+    errorElement.className = "alert alert-success";
+    errorElement.hidden = false;
+    errorElement.textContent = "Perubahan pengajar disimulasikan untuk halaman ini. Perubahan sementara dan hilang saat halaman dimuat ulang.";
   }
 
   try {

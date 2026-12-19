@@ -1,277 +1,51 @@
 (function () {
   "use strict";
 
-  var MATERIAL_KEY = "siaplulusMateriaData";
-  var data;
-  var editingId = new URLSearchParams(window.location.search).get("edit");
-  var sectionNumber = 0;
   var form = document.getElementById("material-form");
-  var errorElement = document.getElementById("material-form-error");
+  var error = document.getElementById("material-form-error");
+  var sections = document.getElementById("material-sections");
+  var subjects = [
+    { id: "matematika", name: "Matematika" },
+    { id: "ipa", name: "Ilmu Pengetahuan Alam" },
+    { id: "bahasa-indonesia", name: "Bahasa Indonesia" },
+    { id: "bahasa-inggris", name: "Bahasa Inggris" }
+  ];
+  var subjectSelect = document.getElementById("material-subject");
+  subjects.forEach(function (subject) {
+    subjectSelect.appendChild(new Option(subject.name, subject.id));
+  });
 
-  function showError(message) {
-    errorElement.hidden = false;
-    errorElement.textContent = message;
-  }
-
-  function entries(source) {
-    var result = [];
-    source.subjects.forEach(function (subject) {
-      subject.chapters.forEach(function (chapter) {
-        chapter.topics.forEach(function (topic) {
-          result.push({ subject: subject, chapter: chapter, topic: topic });
-        });
-      });
-    });
-    return result;
-  }
-
-  function findEntry(id, source) {
-    if (!id) return null;
-    return entries(source).find(function (entry) { return entry.topic.id === id; }) || null;
-  }
-
-  function createSectionEditor(section) {
-    sectionNumber++;
+  function addSection() {
     var card = document.createElement("section");
-    card.className = "card border rounded-3";
-    var body = document.createElement("div");
-    body.className = "card-body";
-
-    var heading = document.createElement("div");
-    heading.className = "d-flex align-items-center justify-content-between gap-2 mb-3";
-    var title = document.createElement("h2");
-    title.className = "h6 mb-0";
-    title.textContent = "Bagian pembahasan";
-    var remove = document.createElement("button");
-    remove.className = "btn btn-sm btn-outline-danger";
-    remove.type = "button";
-    remove.dataset.removeSection = "true";
-    remove.textContent = "Hapus bagian";
-    heading.appendChild(title);
-    heading.appendChild(remove);
-    body.appendChild(heading);
-
-    function addField(labelText, className, rows, value, required, maxLength, helpText) {
-      var id = "material-section-" + className + "-" + sectionNumber;
-      var label = document.createElement("label");
-      label.className = "form-label small fw-semibold";
-      label.htmlFor = id;
-      label.textContent = labelText;
-      var field = rows
-        ? document.createElement("textarea")
-        : document.createElement("input");
-      field.className = "form-control " + className + (helpText ? " mb-3" : "");
-      field.id = id;
-      field.required = required;
-      field.maxLength = maxLength;
-      field.value = value;
-      if (rows) field.rows = rows;
-      body.appendChild(label);
-      body.appendChild(field);
-      if (helpText) {
-        var help = document.createElement("div");
-        help.className = "form-text mb-3";
-        help.textContent = helpText;
-        body.appendChild(help);
-      }
-    }
-
-    addField("Judul bagian", "material-section-title", 0, section.title || "", true, 140, "");
-    addField(
-      "Paragraf (pisahkan paragraf dengan baris kosong)",
-      "material-section-paragraphs",
-      4,
-      (section.paragraphs || []).join("\n\n"),
-      true,
-      5000,
-      "Pisahkan paragraf dengan satu baris kosong."
-    );
-    addField(
-      "Poin-poin (opsional, satu poin per baris)",
-      "material-section-bullets",
-      2,
-      (section.bullets || []).join("\n"),
-      false,
-      2000,
-      ""
-    );
-    card.appendChild(body);
-    return card;
+    card.className = "card border rounded-3 p-3";
+    card.innerHTML =
+      '<label class="form-label fw-semibold">Judul bagian</label>' +
+      '<input class="form-control mb-3 section-title" required>' +
+      '<label class="form-label fw-semibold">Isi bagian</label>' +
+      '<textarea class="form-control section-content" rows="3" required></textarea>';
+    sections.appendChild(card);
   }
 
-  function updateRemoveButtons() {
-    var buttons = document.querySelectorAll("#material-sections [data-remove-section]");
-    Array.prototype.forEach.call(buttons, function (button) {
-      button.disabled = buttons.length === 1;
-    });
+  function message(text, isError) {
+    error.className = "alert " + (isError ? "alert-danger" : "alert-success");
+    error.hidden = false;
+    error.textContent = text;
   }
 
-  function addSection(section) {
-    document.getElementById("material-sections").appendChild(createSectionEditor(section || {
-      title: "",
-      paragraphs: [""],
-      bullets: []
-    }));
-    updateRemoveButtons();
-  }
-
-  function loadForm() {
-    var subjectSelect = document.getElementById("material-subject");
-    data.subjects.forEach(function (subject) {
-      var option = document.createElement("option");
-      option.value = subject.id;
-      option.textContent = subject.name;
-      subjectSelect.appendChild(option);
-    });
-
-    var entry = findEntry(editingId, data);
-    document.getElementById("material-form-heading").textContent = entry ? "Edit Materi" : "Tambah Materi";
-    form.querySelector('button[type="submit"]').disabled = Boolean(editingId && !entry);
-    if (editingId && !entry) {
-      showError("Materi yang akan diedit tidak ditemukan. Kembali ke daftar materi dan pilih materi yang tersedia.");
-    }
-    if (!entry) {
-      document.getElementById("material-status").value = "draft";
-      addSection();
-      return;
-    }
-
-    subjectSelect.value = entry.subject.id;
-    document.getElementById("material-title").value = entry.topic.title;
-    document.getElementById("material-duration").value = entry.topic.duration;
-    document.getElementById("material-intro").value = entry.topic.intro;
-    document.getElementById("material-summary").value = entry.topic.summary;
-    document.getElementById("material-status").value = entry.topic.status || "published";
-    Array.prototype.forEach.call(document.querySelectorAll("#material-levels input[type=\"checkbox\"]"), function (input) {
-      input.checked = entry.topic.levels.some(function (level) {
-        var value = String(level).toLowerCase();
-        var normalized = value === "sma-smk" || value === "ma" || value === "smk" ? "sma" : value;
-        return normalized === input.value;
-      });
-    });
-    entry.topic.sections.forEach(addSection);
-  }
-
-  function slugify(value) {
-    return value.toLocaleLowerCase("id").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  }
-
-  function save(event) {
+  addSection();
+  document.getElementById("material-add-section").addEventListener("click", addSection);
+  form.addEventListener("submit", function (event) {
     event.preventDefault();
-    errorElement.hidden = true;
-    var selectedLevels = Array.prototype.map.call(
-      document.querySelectorAll("#material-levels input[type=\"checkbox\"]:checked"),
-      function (input) { return input.value; }
-    );
-    var sections = Array.prototype.map.call(document.querySelectorAll("#material-sections > section"), function (card) {
-      return {
-        title: card.querySelector(".material-section-title").value.trim(),
-        paragraphs: card.querySelector(".material-section-paragraphs").value
-          .split(/\n\s*\n/).map(function (value) { return value.trim(); }).filter(Boolean),
-        bullets: card.querySelector(".material-section-bullets").value
-          .split(/\n/).map(function (value) { return value.trim(); }).filter(Boolean)
-      };
+    var levels = Array.from(document.querySelectorAll("#material-levels input:checked")).map(function (input) {
+      return input.value;
     });
-    if (!selectedLevels.length || !sections.length || sections.some(function (section) {
-      return !section.title || !section.paragraphs.length;
-    })) {
-      showError("Pilih minimal satu jenjang dan pastikan setiap bagian memiliki judul serta paragraf.");
+    if (!levels.length) {
+      message("Pilih minimal satu jenjang.", true);
       return;
     }
-    var title = document.getElementById("material-title").value.trim();
-    var duration = document.getElementById("material-duration").value.trim();
-    var intro = document.getElementById("material-intro").value.trim();
-    var summary = document.getElementById("material-summary").value.trim();
-    if (!title || !duration || !intro || !summary) {
-      showError("Judul materi, estimasi waktu, pengantar, dan ringkasan wajib diisi.");
-      return;
-    }
-
-    var candidate = JSON.parse(JSON.stringify(data));
-    var previous = findEntry(editingId, candidate);
-    if (editingId && !previous) {
-      showError("Materi tidak ditemukan. Muat ulang halaman lalu coba lagi.");
-      return;
-    }
-    var subjectId = document.getElementById("material-subject").value;
-    var subject = candidate.subjects.find(function (item) {
-      return item.id === subjectId;
-    });
-    if (!subject) {
-      showError("Mata pelajaran tidak valid. Pilih mata pelajaran yang tersedia.");
-      return;
-    }
-
-    var topicId = editingId || slugify(title) || "materi";
-    var baseTopicId = topicId;
-    var suffix = 2;
-    while (entries(candidate).some(function (entry) {
-      return entry.topic.id === topicId && topicId !== editingId;
-    })) {
-      topicId = baseTopicId + "-" + suffix++;
-    }
-    if (previous) {
-      previous.chapter.topics = previous.chapter.topics.filter(function (topic) {
-        return topic.id !== editingId;
-      });
-      previous.subject.chapters = previous.subject.chapters.filter(function (chapter) {
-        return chapter.topics.length > 0;
-      });
-    }
-
-    var chapter = subject.chapters.find(function (item) {
-      return item.name === "Materi";
-    });
-    if (!chapter) {
-      chapter = { id: "materi", name: "Materi", topics: [] };
-      subject.chapters.push(chapter);
-    }
-    chapter.topics.push({
-      id: topicId,
-      levels: selectedLevels,
-      title: title,
-      duration: duration,
-      intro: intro,
-      sections: sections,
-      summary: summary,
-      status: document.getElementById("material-status").value
-    });
-
-    try {
-      localStorage.setItem(MATERIAL_KEY, JSON.stringify(candidate));
-    } catch (error) {
-      showError("Materi tidak dapat disimpan di penyimpanan browser. Periksa ruang penyimpanan lalu coba lagi.");
-      console.error("Gagal menyimpan materi:", error);
-      return;
-    }
-    window.location.href = "dashboard.html#materi-review/" + encodeURIComponent(topicId);
-  }
-
-  try {
-    data = JSON.parse(localStorage.getItem(MATERIAL_KEY));
-    if (!data || !Array.isArray(data.subjects) || !data.subjects.length ||
-        data.subjects.some(function (subject) {
-          return !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
-            return !Array.isArray(chapter.topics);
-          });
-        })) {
-      throw new Error("Format data materi tidak valid.");
-    }
-    loadForm();
-  } catch (error) {
-    showError("Data materi tidak dapat dimuat. " + error.message);
-    form.querySelector('button[type="submit"]').disabled = true;
-    console.error("Gagal memuat data materi:", error);
-  }
-
-  document.getElementById("material-add-section").addEventListener("click", function () {
-    addSection();
+    var cardCount = sections.querySelectorAll("section").length;
+    if (!cardCount) return;
+    message((new URLSearchParams(window.location.search).get("edit") ? "Perubahan materi" : "Materi baru") +
+      " disimulasikan untuk halaman ini. Perubahan sementara dan hilang saat halaman dimuat ulang.", false);
   });
-  document.getElementById("material-sections").addEventListener("click", function (event) {
-    var removeButton = event.target.closest("[data-remove-section]");
-    if (!removeButton || removeButton.disabled) return;
-    removeButton.closest("section").remove();
-    updateRemoveButtons();
-  });
-  form.addEventListener("submit", save);
 })();

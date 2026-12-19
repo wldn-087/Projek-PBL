@@ -1,8 +1,6 @@
 (function (global) {
   "use strict";
 
-  var STORAGE_KEY = "siaplulusTeachers";
-
   function seed() {
     return [
       { name: "Taylor Swift", subject: "Bahasa Inggris", active: true },
@@ -20,37 +18,12 @@
     ];
   }
 
-  function isValid(teachers) {
-    return Array.isArray(teachers) && teachers.every(function (teacher) {
-      return teacher &&
-        typeof teacher.name === "string" &&
-        typeof teacher.subject === "string" &&
-        typeof teacher.active === "boolean";
-    });
-  }
-
   function read() {
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === null) return seed();
-
-    var teachers;
-    try {
-      teachers = JSON.parse(raw);
-    } catch (error) {
-      console.error("Data pengajar tersimpan tidak dapat dibaca.", error);
-      throw new Error("Data pengajar tersimpan tidak dapat dibaca.");
-    }
-    if (!isValid(teachers)) {
-      throw new Error("Format data pengajar tersimpan tidak valid.");
-    }
-    return teachers;
+    return seed();
   }
 
   function save(teachers) {
-    if (!isValid(teachers)) {
-      throw new Error("Data pengajar yang akan disimpan tidak valid.");
-    }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(teachers));
+    return Array.isArray(teachers) ? teachers : seed();
   }
 
   global.SiapLulusAdminTeachers = {

@@ -1,8 +1,6 @@
 (function () {
   "use strict";
 
-  var MATERIAL_KEY = "siaplulusMateriaData";
-  var QUIZ_KEY = "siaplulusLatihanData";
   var materialsData = null;
   var quizData = null;
   var teachersData = [];
@@ -213,9 +211,21 @@
         '<td><span class="badge rounded-pill ' + status.badge + '">' + status.label + "</span></td>" +
         '<td class="text-end px-4 text-nowrap">' +
         '<a class="btn btn-sm btn-outline-primary rounded-3 me-1" href="#materi-review/' + safeId + '" aria-label="Review ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-eye" aria-hidden="true"></i></a>' +
-        '<a class="btn btn-sm btn-outline-secondary rounded-3" href="materi-form.html?edit=' + safeId + '" aria-label="Edit ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        '<a class="btn btn-sm btn-outline-secondary rounded-3 me-1" href="materi-form.html?edit=' + safeId + '" aria-label="Edit ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        '<button class="btn btn-sm btn-outline-danger rounded-3" type="button" data-delete-material="' + escapeHTML(entry.topic.id) + '" aria-label="Hapus ' + escapeHTML(entry.topic.title) + '"><i class="bi bi-trash" aria-hidden="true"></i></button>' +
         "</td></tr>";
     }).join("");
+  }
+
+  function deleteMaterial(event) {
+    var button = event.target.closest("[data-delete-material]");
+    if (!button) return;
+    var entry = findMaterial(button.dataset.deleteMaterial);
+    if (!entry || !window.confirm('Hapus materi "' + entry.topic.title + '" dari tampilan?')) return;
+    entry.subject.chapters.forEach(function (chapter) {
+      chapter.topics = chapter.topics.filter(function (topic) { return topic.id !== entry.topic.id; });
+    });
+    renderMaterialList();
   }
 
   function renderMaterialReview(id) {
@@ -335,9 +345,19 @@
         '<td><span class="badge rounded-pill ' + status.badge + '">' + status.label + "</span></td>" +
         '<td class="text-end px-4 text-nowrap">' +
         '<a class="btn btn-sm btn-outline-primary rounded-3 me-1" href="#soal-review/' + id + '" aria-label="Review soal"><i class="bi bi-eye" aria-hidden="true"></i></a>' +
-        '<a class="btn btn-sm btn-outline-secondary rounded-3" href="soal-form.html?edit=' + id + '" aria-label="Edit soal"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        '<a class="btn btn-sm btn-outline-secondary rounded-3 me-1" href="soal-form.html?edit=' + id + '" aria-label="Edit soal"><i class="bi bi-pencil" aria-hidden="true"></i></a>' +
+        '<button class="btn btn-sm btn-outline-danger rounded-3" type="button" data-delete-question="' + escapeHTML(entry.question.id) + '" aria-label="Hapus soal"><i class="bi bi-trash" aria-hidden="true"></i></button>' +
         "</td></tr>";
     }).join("");
+  }
+
+  function deleteQuestion(event) {
+    var button = event.target.closest("[data-delete-question]");
+    if (!button) return;
+    var question = findQuestion(button.dataset.deleteQuestion);
+    if (!question || !window.confirm("Hapus soal ini dari tampilan?")) return;
+    quizData.questions = quizData.questions.filter(function (item) { return item.id !== question.id; });
+    renderQuestionList();
   }
 
   function renderTryoutPackageList() {
@@ -369,20 +389,9 @@
     var quizPackage = quizData.packages.find(function (item) { return item.id === packageId; });
     if (!quizPackage || !window.confirm('Hapus paket "' + quizPackage.title + '"?')) return;
 
-    var candidate = JSON.parse(JSON.stringify(quizData));
-    candidate.packages = candidate.packages.filter(function (item) {
+    quizData.packages = quizData.packages.filter(function (item) {
       return item.id !== packageId;
     });
-    try {
-      localStorage.setItem(QUIZ_KEY, JSON.stringify(candidate));
-    } catch (error) {
-      var message = document.getElementById("package-error");
-      message.hidden = false;
-      message.textContent = "Paket Try Out tidak dapat dihapus. Periksa ruang penyimpanan lalu coba lagi.";
-      console.error("Gagal menghapus paket Try Out:", error);
-      return;
-    }
-    quizData = candidate;
     document.getElementById("package-error").hidden = true;
     document.getElementById("question-package-count").textContent = String(quizData.packages.length);
     renderTryoutPackageList();
@@ -438,26 +447,33 @@
 
   function initializeContent() {
     try {
-      materialsData = JSON.parse(localStorage.getItem(MATERIAL_KEY));
-      quizData = JSON.parse(localStorage.getItem(QUIZ_KEY));
-      if (!materialsData || !Array.isArray(materialsData.subjects) ||
-          materialsData.subjects.some(function (subject) {
-            return !subject || !Array.isArray(subject.chapters) || subject.chapters.some(function (chapter) {
-              return !chapter || !Array.isArray(chapter.topics);
-            });
-          }) ||
-          !quizData || !Array.isArray(quizData.questions) || !Array.isArray(quizData.packages) ||
-          quizData.questions.some(function (question) {
-            return !question || typeof question.id !== "string" || typeof question.prompt !== "string" ||
-              !Array.isArray(question.options) || !question.options.some(function (option) {
-                return option && option.id === question.correctOptionId;
-              });
-          }) ||
-          quizData.packages.some(function (quizPackage) {
-            return !quizPackage || !Array.isArray(quizPackage.questionIds);
-          })) {
-        throw new Error("Struktur data materi atau latihan tidak valid.");
-      }
+      materialsData = {
+        subjects: [
+          { id: "matematika", name: "Matematika", chapters: [
+            { id: "aljabar", name: "Aljabar", topics: [
+              { id: "persamaan-linear", title: "Persamaan Linear Dua Variabel", duration: "15 menit", levels: ["smp", "sma"], status: "published", intro: "Pengantar persamaan linear dua variabel.", summary: "SPLDV dapat diselesaikan dengan substitusi atau eliminasi.", sections: [{ title: "Konsep", paragraphs: ["Persamaan linear dua variabel memuat dua variabel berpangkat satu."], bullets: [] }] },
+              { id: "operasi-bentuk-aljabar", title: "Operasi Bentuk Aljabar", duration: "12 menit", levels: ["smp", "sma"], status: "published", intro: "Pengantar operasi bentuk aljabar.", summary: "Gabungkan suku sejenis untuk menyederhanakan bentuk aljabar.", sections: [{ title: "Konsep", paragraphs: ["Suku sejenis memiliki variabel dan pangkat yang sama."], bullets: [] }] }
+            ] },
+            { id: "geometri", name: "Geometri", topics: [
+              { id: "teorema-pythagoras", title: "Teorema Pythagoras", duration: "10 menit", levels: ["smp", "sma"], status: "published", intro: "Pengantar Teorema Pythagoras.", summary: "Pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat sisi lainnya.", sections: [{ title: "Konsep", paragraphs: ["Teorema Pythagoras berlaku pada segitiga siku-siku."], bullets: [] }] }
+            ] }
+          ] },
+          { id: "ipa", name: "Ilmu Pengetahuan Alam", chapters: [
+            { id: "ekosistem", name: "Ekosistem", topics: [
+              { id: "komponen-ekosistem", title: "Komponen Ekosistem", duration: "10 menit", levels: ["smp", "sma"], status: "published", intro: "Pengantar komponen ekosistem.", summary: "Ekosistem terdiri atas komponen biotik dan abiotik.", sections: [{ title: "Konsep", paragraphs: ["Komponen biotik adalah makhluk hidup dan komponen abiotik adalah unsur tak hidup."], bullets: [] }] }
+            ] }
+          ] }
+        ]
+      };
+      quizData = {
+        questions: [
+          { id: "q-persamaan-1", topicId: "persamaan-linear", prompt: "Jika x + y = 7 dan x - y = 1, maka nilai x adalah...", options: [{ id: "a", text: "3" }, { id: "b", text: "4" }, { id: "c", text: "5" }, { id: "d", text: "6" }], correctOptionId: "b", explanation: "2x = 8, sehingga x = 4.", status: "published" },
+          { id: "q-aljabar-1", topicId: "operasi-bentuk-aljabar", prompt: "Hasil sederhana dari 2x + 5x - 3 adalah...", options: [{ id: "a", text: "7x + 3" }, { id: "b", text: "3x - 3" }, { id: "c", text: "7x - 3" }, { id: "d", text: "10x - 3" }], correctOptionId: "c", explanation: "Gabungkan suku sejenis.", status: "published" }
+        ],
+        packages: [
+          { id: "tryout-matematika", title: "Try Out Matematika", durationMinutes: 10, questionIds: ["q-persamaan-1", "q-aljabar-1"], status: "published" }
+        ]
+      };
       document.getElementById("material-search").addEventListener("input", renderMaterialList);
       populateSubjectFilter("material-subject-filter");
       document.getElementById("material-status-filter").addEventListener("change", renderMaterialList);
@@ -467,6 +483,8 @@
       document.getElementById("question-status-filter").addEventListener("change", renderQuestionList);
       document.getElementById("question-subject-filter").addEventListener("change", renderQuestionList);
       document.getElementById("package-list").addEventListener("click", deleteTryoutPackage);
+      document.getElementById("material-list").addEventListener("click", deleteMaterial);
+      document.getElementById("question-list").addEventListener("click", deleteQuestion);
       renderMaterialList();
       renderQuestionList();
       renderPanel();
