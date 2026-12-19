@@ -22,6 +22,7 @@
   var completeButton = document.getElementById("materi-complete-toggle");
   var activeSubject = "";
   var activeTopicId = "";
+  var completedTopics = {};
 
   function links() {
     return Array.prototype.slice.call(chapterList.querySelectorAll("[data-topic-id]"));
@@ -35,154 +36,14 @@
     return items.find(function (item) { return item.dataset.topicId === topicId; });
   }
 
-  function cloneTemplate(id) {
-    return document.getElementById(id).content.firstElementChild.cloneNode(true);
-  }
-
   function normalizeLevel(level) {
     var value = String(level || "").toLowerCase();
     if (value === "sma-smk" || value === "ma" || value === "smk") return "sma";
     return value;
   }
 
-  function levelName(level) {
-    var normalized = normalizeLevel(level);
-    return { sd: "SD", smp: "SMP", sma: "SMA", lainnya: "Lainnya" }[normalized] || level;
-  }
-
-  function groupFor(subjectId, subjectName) {
-    var group = Array.prototype.slice.call(chapterList.querySelectorAll("[data-subject-group]"))
-      .find(function (item) { return item.dataset.subjectGroup === subjectId; });
-    if (group) return group;
-
-    group = cloneTemplate("materi-group-template");
-    group.dataset.subjectGroup = subjectId;
-    group.querySelector("[data-subject-heading]").textContent = subjectName;
-    chapterList.appendChild(group);
-    return group;
-  }
-
-  function updateSections(article, sections) {
-    var container = article.querySelector("[data-topic-sections]");
-    container.replaceChildren();
-
-    sections.forEach(function (section) {
-      var sectionElement = cloneTemplate("materi-section-template");
-      sectionElement.querySelector("[data-section-title]").textContent = section.title;
-      var content = sectionElement.querySelector("[data-section-content]");
-
-      (section.paragraphs || []).forEach(function (paragraph) {
-        var paragraphElement = document.getElementById("materi-paragraph-template")
-          .content.firstElementChild.cloneNode(true);
-        paragraphElement.textContent = paragraph;
-        content.appendChild(paragraphElement);
-      });
-
-      if (section.bullets && section.bullets.length) {
-        var list = document.getElementById("materi-list-template")
-          .content.firstElementChild.cloneNode(true);
-        section.bullets.forEach(function (bullet) {
-          var bulletElement = document.getElementById("materi-bullet-template")
-            .content.firstElementChild.cloneNode(true);
-          bulletElement.textContent = bullet;
-          list.appendChild(bulletElement);
-        });
-        content.appendChild(list);
-      }
-      container.appendChild(sectionElement);
-    });
-  }
-
-  function applyAdminMaterials() {
-    var saved = localStorage.getItem("siaplulusMateriaData");
-    if (!saved) return;
-
-    var data = JSON.parse(saved);
-    if (!data || !Array.isArray(data.subjects)) {
-      throw new Error("Format data materi tersimpan tidak valid.");
-    }
-
-    var savedIds = Object.create(null);
-    data.subjects.forEach(function (subject) {
-      if (!Array.isArray(subject.chapters)) {
-        throw new Error("Daftar materi tidak valid.");
-      }
-      subject.chapters.forEach(function (chapter) {
-        if (!Array.isArray(chapter.topics)) {
-          throw new Error("Daftar judul materi tidak valid.");
-        }
-        chapter.topics.forEach(function (topic) {
-          if (!topic.id || !topic.title) {
-            throw new Error("Materi tidak memiliki ID atau judul.");
-          }
-          savedIds[topic.id] = true;
-          var link = findByTopic(links(), topic.id);
-          var article = findByTopic(articles(), topic.id);
-
-          if (topic.status && topic.status !== "published") {
-            if (link) link.hidden = true;
-            if (article) article.hidden = true;
-            return;
-          }
-
-          var group = groupFor(subject.id, subject.name);
-          if (!link) {
-            link = cloneTemplate("materi-link-template");
-            link.dataset.topicId = topic.id;
-            group.querySelector("[data-dynamic-topic-list]").appendChild(link);
-          }
-          if (!article) {
-            article = cloneTemplate("materi-article-template");
-            article.dataset.topicId = topic.id;
-            topicContent.appendChild(article);
-          }
-
-          var levels = Array.isArray(topic.levels) ? topic.levels : [];
-          var durationText = topic.duration || "";
-          link.dataset.subjectId = subject.id;
-          link.dataset.chapter = chapter.name;
-          link.dataset.levels = levels.join(" ");
-          link.dataset.published = "true";
-          var linkTitle = link.querySelector("[data-link-title]") || link.querySelector(".fw-semibold");
-          var linkDuration = link.querySelector("[data-link-duration]") || link.querySelector(".small");
-          linkTitle.textContent = topic.title;
-          linkDuration.textContent = durationText;
-
-          article.dataset.subjectId = subject.id;
-          article.dataset.subjectName = subject.name;
-          article.dataset.chapter = chapter.name;
-          article.dataset.levels = levels.join(" ");
-          article.dataset.duration = durationText;
-          article.dataset.published = "true";
-          article.querySelectorAll("[data-topic-subject]").forEach(function (element) {
-            element.textContent = subject.name;
-          });
-          article.querySelectorAll("[data-topic-title]").forEach(function (element) {
-            element.textContent = topic.title;
-          });
-          article.querySelector("[data-topic-chapter]").textContent = chapter.name;
-          article.querySelector("[data-topic-duration]").textContent = durationText;
-          article.querySelector("[data-topic-levels]").textContent =
-            "Disarankan: " + levels.map(levelName).join(", ");
-          article.querySelector("[data-topic-intro]").textContent = topic.intro || "";
-          article.querySelector("[data-topic-summary]").textContent = topic.summary || "";
-          updateSections(article, Array.isArray(topic.sections) ? topic.sections : []);
-        });
-      });
-    });
-
-    links().forEach(function (link) {
-      if (!savedIds[link.dataset.topicId]) {
-        link.hidden = true;
-        link.dataset.published = "false";
-        var article = findByTopic(articles(), link.dataset.topicId);
-        if (article) article.hidden = true;
-      }
-    });
-  }
-
   function isRecommended(link) {
-    if (!levelSelect.value) return false;
+    if (!levelSelect.value) return true;
     var normalizedLevels = link.dataset.levels.split(/\s+/).map(normalizeLevel);
     return normalizedLevels.indexOf(normalizeLevel(levelSelect.value)) !== -1;
   }
@@ -230,7 +91,7 @@
   }
 
   function updateCompletion() {
-    var completed = window.SiapLulusProgress.isTopicCompleted(activeTopicId);
+    var completed = Boolean(completedTopics[activeTopicId]);
     completeButton.setAttribute("aria-pressed", completed ? "true" : "false");
     completeButton.textContent = completed ? "Batalkan selesai" : "Tandai selesai";
     completeButton.classList.toggle("btn-success", completed);
@@ -299,18 +160,14 @@
   }
 
   function initializePage() {
-    applyAdminMaterials();
     links().forEach(function (link) {
       link.dataset.levels = link.dataset.levels.split(/\s+/).map(normalizeLevel).join(" ");
     });
     articles().forEach(function (article) {
       article.dataset.levels = article.dataset.levels.split(/\s+/).map(normalizeLevel).join(" ");
     });
-    var registeredLevel = localStorage.getItem("siaplulusLevel");
-    var normalizedRegisteredLevel = normalizeLevel(registeredLevel);
-    if (["sd", "smp", "sma"].indexOf(normalizedRegisteredLevel) !== -1) {
-      levelSelect.value = normalizedRegisteredLevel;
-    }
+    var requestedLevel = normalizeLevel(new URLSearchParams(window.location.search).get("jenjang"));
+    if (["sd", "smp", "sma"].indexOf(requestedLevel) !== -1) levelSelect.value = requestedLevel;
     var requestedTopic = new URLSearchParams(window.location.search).get("topik");
     var requestedLink = requestedTopic ? findByTopic(links(), requestedTopic) : null;
     renderList();
@@ -357,8 +214,7 @@
   backButton.addEventListener("click", showTopicPicker);
 
   completeButton.addEventListener("click", function () {
-    var completed = !window.SiapLulusProgress.isTopicCompleted(activeTopicId);
-    window.SiapLulusProgress.setTopicCompleted(activeTopicId, completed);
+    completedTopics[activeTopicId] = !completedTopics[activeTopicId];
     updateCompletion();
   });
 
@@ -388,7 +244,7 @@
   } catch (error) {
     var loadError = document.getElementById("materi-load-error");
     loadError.hidden = false;
-    loadError.textContent = "Data materi tidak dapat ditampilkan. Muat ulang data dari halaman login.";
+    loadError.textContent = "Materi tidak dapat ditampilkan. Periksa struktur elemen materi pada halaman.";
     console.error("Gagal memuat materi:", error);
   }
 })();
