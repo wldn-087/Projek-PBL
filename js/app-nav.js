@@ -1,15 +1,8 @@
 (function () {
   "use strict";
 
-  var userName = (
-    localStorage.getItem("siaplulusUserName") ||
-    localStorage.getItem("siaplulusFullName") ||
-    "Siswa SiapLulus"
-  ).trim();
-  var fullName = (
-    localStorage.getItem("siaplulusFullName") ||
-    userName
-  ).trim();
+  var userName = "Siswa SiapLulus";
+  var fullName = "Siswa SiapLulus";
   var initials = userName.split(/\s+/).filter(Boolean).slice(0, 2)
     .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "S";
 
@@ -50,9 +43,4 @@
     }
   });
 
-  document.querySelectorAll(".app-logout, .app-dropdown-logout").forEach(function (link) {
-    link.addEventListener("click", function () {
-      localStorage.removeItem("siaplulusRole");
-    });
-  });
 })();

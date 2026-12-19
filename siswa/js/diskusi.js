@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "siaplulusDiscussionThreads";
   var feed = document.getElementById("discussion-feed");
   var empty = document.getElementById("discussion-empty");
   var search = document.getElementById("discussion-search");
@@ -13,11 +12,7 @@
   var threads;
 
   function currentName() {
-    return (
-      localStorage.getItem("siaplulusUserName") ||
-      localStorage.getItem("siaplulusFullName") ||
-      "Siswa SiapLulus"
-    ).trim();
+    return "Siswa SiapLulus";
   }
 
   function initials(name) {
@@ -53,22 +48,11 @@
   }
 
   function readThreads() {
-    var saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return readSeedThreads();
-    var parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed)) throw new Error("Data diskusi tersimpan tidak valid.");
-    return parsed;
+    return readSeedThreads();
   }
 
   function saveThreads() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
-      errorMessage.hidden = true;
-    } catch (error) {
-      errorMessage.hidden = false;
-      errorMessage.textContent = "Perubahan diskusi tidak dapat disimpan. Periksa ruang penyimpanan browser.";
-      console.error("Gagal menyimpan diskusi:", error);
-    }
+    errorMessage.hidden = true;
   }
 
   function relativeTime(value) {
@@ -283,7 +267,7 @@
     renderThreads();
   } catch (error) {
     errorMessage.hidden = false;
-    errorMessage.textContent = "Diskusi tidak dapat dimuat. Periksa penyimpanan browser lalu muat ulang halaman.";
+    errorMessage.textContent = "Diskusi tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.";
     console.error("Gagal memuat diskusi:", error);
   }
 })();

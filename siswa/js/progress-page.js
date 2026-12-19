@@ -12,31 +12,14 @@
   }
 
   function subjectCatalog() {
-    var saved = localStorage.getItem("siaplulusMateriaData");
-    if (!saved) {
-      return Array.prototype.slice.call(subjectContainer.querySelectorAll("[data-subject-card]"))
-        .map(function (card) {
-          return {
-            id: card.dataset.subjectId,
-            name: card.querySelector("[data-subject-name]").textContent,
-            topicIds: card.dataset.topicIds.split(/\s+/).filter(Boolean)
-          };
-        });
-    }
-
-    var data = JSON.parse(saved);
-    if (!data || !Array.isArray(data.subjects)) {
-      throw new Error("Data materi tersimpan tidak valid.");
-    }
-    return data.subjects.map(function (subject) {
-      var topicIds = [];
-      (subject.chapters || []).forEach(function (chapter) {
-        (chapter.topics || []).forEach(function (topic) {
-          if (!topic.status || topic.status === "published") topicIds.push(topic.id);
-        });
+    return Array.prototype.slice.call(subjectContainer.querySelectorAll("[data-subject-card]"))
+      .map(function (card) {
+        return {
+          id: card.dataset.subjectId,
+          name: card.querySelector("[data-subject-name]").textContent,
+          topicIds: card.dataset.topicIds.split(/\s+/).filter(Boolean)
+        };
       });
-      return { id: subject.id, name: subject.name, topicIds: topicIds };
-    });
   }
 
   function renderSubjects(catalog, completedTopics, attempts) {
@@ -158,7 +141,7 @@
       renderProgress(window.SiapLulusProgress.read());
     } catch (error) {
       errorMessage.hidden = false;
-      errorMessage.textContent = "Progress tidak dapat dimuat. Muat ulang halaman atau periksa penyimpanan browser.";
+      errorMessage.textContent = "Progress tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.";
       console.error("Gagal memuat progress belajar:", error);
     }
   }

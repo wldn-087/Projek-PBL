@@ -9,21 +9,6 @@
   const confirmPassword = document.querySelector("#confirm-password");
   const strengthMeter = document.querySelector(".password-strength");
 
-  if (!isRegistration) {
-    const submitButton = authForm.querySelector('button[type="submit"]');
-    const loadError = document.getElementById("data-load-error");
-    submitButton.disabled = true;
-    window.SiapLulusData.refresh()
-      .then(function () {
-        submitButton.disabled = false;
-      })
-      .catch(function (error) {
-        loadError.hidden = false;
-        loadError.textContent = "Data materi dan latihan gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
-        console.error("Gagal memuat data SiapLulus:", error);
-      });
-  }
-
   function togglePassword(button) {
     const input = document.getElementById(button.dataset.toggle);
     const isVisible = input.type === "text";
@@ -63,24 +48,13 @@
   }
 
   function register() {
-    const fullName = document.querySelector("#fullname").value.trim();
-    const userName = document.querySelector("#username").value.trim();
-    localStorage.setItem("siaplulusFullName", fullName);
-    localStorage.setItem("siaplulusUserName", userName);
-    localStorage.setItem("siaplulusLevel", document.querySelector("#level").value);
-    localStorage.setItem("siaplulusRole", "siswa");
+    window.alert("Pendaftaran demo berhasil. Silakan login untuk melanjutkan.");
     window.location.href = "login.html";
   }
 
   function login() {
     const identity = document.querySelector("#email").value.trim().toLocaleLowerCase("id");
     const isAdmin = ["admin", "admin@siaplulus.id"].includes(identity);
-    const role = isAdmin ? "admin" : "siswa";
-    const fullName = localStorage.getItem("siaplulusFullName") || "Seorang Siswa";
-    const userName = localStorage.getItem("siaplulusUserName") || fullName;
-
-    localStorage.setItem("siaplulusRole", role);
-    localStorage.setItem("siaplulusUserName", isAdmin ? "Administrator" : fullName);
     window.location.href = isAdmin ? "admin/dashboard.html" : "siswa/dashboard.html";
   }
 
