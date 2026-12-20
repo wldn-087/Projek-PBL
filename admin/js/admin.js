@@ -462,16 +462,44 @@
             { id: "ekosistem", name: "Ekosistem", topics: [
               { id: "komponen-ekosistem", title: "Komponen Ekosistem", duration: "10 menit", levels: ["smp", "sma"], status: "published", intro: "Pengantar komponen ekosistem.", summary: "Ekosistem terdiri atas komponen biotik dan abiotik.", sections: [{ title: "Konsep", paragraphs: ["Komponen biotik adalah makhluk hidup dan komponen abiotik adalah unsur tak hidup."], bullets: [] }] }
             ] }
+          ] },
+          { id: "bahasa-indonesia", name: "Bahasa Indonesia", chapters: [
+            { id: "memahami-teks", name: "Memahami Teks", topics: [
+              { id: "gagasan-utama", title: "Gagasan Utama dan Gagasan Pendukung", duration: "10 menit", levels: ["smp", "sma"], status: "published", intro: "Temukan inti dan detail pendukung paragraf.", summary: "Gagasan utama adalah inti paragraf.", sections: [{ title: "Konsep", paragraphs: ["Gagasan pendukung menjelaskan gagasan utama."], bullets: [] }] },
+              { id: "simpulan-teks", title: "Menyimpulkan Isi Teks", duration: "10 menit", levels: ["smp", "sma"], status: "published", intro: "Rangkum informasi penting teks.", summary: "Simpulan dibuat berdasarkan isi teks.", sections: [{ title: "Konsep", paragraphs: ["Simpulan harus ringkas dan sesuai teks."], bullets: [] }] }
+            ] }
+          ] },
+          { id: "bahasa-inggris", name: "Bahasa Inggris", chapters: [
+            { id: "grammar", name: "Grammar", topics: [
+              { id: "simple-past", title: "Simple Past Tense", duration: "12 menit", levels: ["smp", "sma"], status: "published", intro: "Gunakan bentuk lampau dalam kalimat.", summary: "Simple Past digunakan untuk kejadian lampau.", sections: [{ title: "Konsep", paragraphs: ["Kalimat positif menggunakan verb 2."], bullets: [] }] },
+              { id: "present-continuous", title: "Present Continuous Tense", duration: "10 menit", levels: ["smp", "sma"], status: "published", intro: "Ungkapkan kegiatan yang sedang berlangsung.", summary: "Gunakan am/is/are + verb-ing.", sections: [{ title: "Konsep", paragraphs: ["Pilih to be sesuai subjek."], bullets: [] }] }
+            ] }
+          ] },
+          { id: "ips", name: "Ilmu Pengetahuan Sosial", chapters: [
+            { id: "sosial-ekonomi", name: "Sosial dan Ekonomi", topics: [
+              { id: "interaksi-sosial-sma", title: "Bentuk Interaksi Sosial", duration: "12 menit", levels: ["sd", "smp", "sma"], status: "published", intro: "Pelajari bentuk hubungan antarindividu dan kelompok.", summary: "Interaksi sosial dapat berbentuk kerja sama dan konflik.", sections: [{ title: "Konsep", paragraphs: ["Gotong royong adalah bentuk kerja sama."], bullets: [] }] },
+              { id: "kegiatan-ekonomi-sma", title: "Pelaku dan Kegiatan Ekonomi", duration: "12 menit", levels: ["sd", "smp", "sma"], status: "published", intro: "Mengenali produksi, distribusi, dan konsumsi.", summary: "Kegiatan ekonomi melibatkan berbagai pelaku.", sections: [{ title: "Konsep", paragraphs: ["Produksi menghasilkan barang atau jasa."], bullets: [] }] }
+            ] }
           ] }
         ]
       };
       quizData = {
         questions: [
           { id: "q-persamaan-1", topicId: "persamaan-linear", prompt: "Jika x + y = 7 dan x - y = 1, maka nilai x adalah...", options: [{ id: "a", text: "3" }, { id: "b", text: "4" }, { id: "c", text: "5" }, { id: "d", text: "6" }], correctOptionId: "b", explanation: "2x = 8, sehingga x = 4.", status: "published" },
-          { id: "q-aljabar-1", topicId: "operasi-bentuk-aljabar", prompt: "Hasil sederhana dari 2x + 5x - 3 adalah...", options: [{ id: "a", text: "7x + 3" }, { id: "b", text: "3x - 3" }, { id: "c", text: "7x - 3" }, { id: "d", text: "10x - 3" }], correctOptionId: "c", explanation: "Gabungkan suku sejenis.", status: "published" }
+          { id: "q-aljabar-1", topicId: "operasi-bentuk-aljabar", prompt: "Hasil sederhana dari 2x + 5x - 3 adalah...", options: [{ id: "a", text: "7x + 3" }, { id: "b", text: "3x - 3" }, { id: "c", text: "7x - 3" }, { id: "d", text: "10x - 3" }], correctOptionId: "c", explanation: "Gabungkan suku sejenis.", status: "published" },
+          { id: "q-pythagoras-1", topicId: "teorema-pythagoras", prompt: "Segitiga siku-siku memiliki sisi 3 cm dan 4 cm. Panjang sisi miringnya adalah...", options: [{ id: "a", text: "5 cm" }, { id: "b", text: "6 cm" }, { id: "c", text: "7 cm" }, { id: "d", text: "12 cm" }], correctOptionId: "a", explanation: "3² + 4² = 25, sehingga sisi miring adalah 5 cm.", status: "published" },
+          { id: "q-ekosistem-1", topicId: "komponen-ekosistem", prompt: "Contoh komponen abiotik dalam ekosistem adalah...", options: [{ id: "a", text: "Tumbuhan" }, { id: "b", text: "Cahaya matahari" }, { id: "c", text: "Hewan" }, { id: "d", text: "Jamur" }], correctOptionId: "b", explanation: "Cahaya matahari adalah komponen tak hidup atau abiotik.", status: "published" },
+          { id: "q-gagasan-utama-1", topicId: "gagasan-utama", prompt: "Kalimat yang memuat inti pembahasan suatu paragraf disebut...", options: [{ id: "a", text: "Kalimat penutup" }, { id: "b", text: "Kalimat pendukung" }, { id: "c", text: "Kalimat utama" }, { id: "d", text: "Kalimat sapaan" }], correctOptionId: "c", explanation: "Kalimat utama memuat gagasan utama paragraf.", status: "published" },
+          { id: "q-simpulan-1", topicId: "simpulan-teks", prompt: "Simpulan isi teks sebaiknya dibuat berdasarkan...", options: [{ id: "a", text: "Pendapat orang lain yang tidak terkait" }, { id: "b", text: "Judul saja" }, { id: "c", text: "Informasi penting dalam teks" }, { id: "d", text: "Pengalaman pembaca saja" }], correctOptionId: "c", explanation: "Simpulan harus merangkum informasi penting yang terdapat dalam teks.", status: "published" },
+          { id: "q-simple-past-1", topicId: "simple-past", prompt: "Kalimat Simple Past yang tepat adalah...", options: [{ id: "a", text: "She visits her grandmother yesterday." }, { id: "b", text: "She visited her grandmother yesterday." }, { id: "c", text: "She is visit her grandmother yesterday." }, { id: "d", text: "She will visit her grandmother yesterday." }], correctOptionId: "b", explanation: "Kejadian lampau menggunakan verb 2, yaitu visited.", status: "published" },
+          { id: "q-present-continuous-1", topicId: "present-continuous", prompt: "Pola Present Continuous yang tepat adalah...", options: [{ id: "a", text: "subject + verb 2" }, { id: "b", text: "subject + am/is/are + verb-ing" }, { id: "c", text: "subject + did + verb 1" }, { id: "d", text: "subject + has + verb 3" }], correctOptionId: "b", explanation: "Present Continuous menggunakan am/is/are dan verb-ing.", status: "review" },
+          { id: "q-interaksi-1", topicId: "interaksi-sosial-sma", prompt: "Gotong royong merupakan contoh interaksi sosial berupa...", options: [{ id: "a", text: "Konflik" }, { id: "b", text: "Kerja sama" }, { id: "c", text: "Persaingan" }, { id: "d", text: "Pertikaian" }], correctOptionId: "b", explanation: "Gotong royong adalah bentuk kerja sama dalam masyarakat.", status: "published" },
+          { id: "q-ekonomi-1", topicId: "kegiatan-ekonomi-sma", prompt: "Kegiatan menghasilkan barang atau jasa disebut...", options: [{ id: "a", text: "Produksi" }, { id: "b", text: "Distribusi" }, { id: "c", text: "Konsumsi" }, { id: "d", text: "Investasi" }], correctOptionId: "a", explanation: "Produksi adalah kegiatan menghasilkan barang atau jasa.", status: "published" }
         ],
         packages: [
-          { id: "tryout-matematika", title: "Try Out Matematika", durationMinutes: 10, questionIds: ["q-persamaan-1", "q-aljabar-1"], status: "published" }
+          { id: "tryout-matematika", title: "Try Out Matematika", durationMinutes: 10, questionIds: ["q-persamaan-1", "q-aljabar-1", "q-pythagoras-1"], status: "published" },
+          { id: "tryout-ipa-bahasa", title: "Try Out IPA dan Bahasa", durationMinutes: 15, questionIds: ["q-ekosistem-1", "q-gagasan-utama-1", "q-simpulan-1"], status: "published" },
+          { id: "tryout-bahasa-ips", title: "Try Out Bahasa dan IPS", durationMinutes: 15, questionIds: ["q-simple-past-1", "q-present-continuous-1", "q-interaksi-1", "q-ekonomi-1"], status: "review" }
         ]
       };
       document.getElementById("material-search").addEventListener("input", renderMaterialList);

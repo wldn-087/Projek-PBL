@@ -1,8 +1,9 @@
 (function () {
   "use strict";
 
-  var userName = "Siswa SiapLulus";
-  var fullName = "Siswa SiapLulus";
+  var isAdminPage = window.location.pathname.toLowerCase().indexOf("/admin/") !== -1;
+  var userName = isAdminPage ? "Administrator" : "Siswa SiapLulus";
+  var fullName = userName;
   var initials = userName.split(/\s+/).filter(Boolean).slice(0, 2)
     .map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "S";
 
